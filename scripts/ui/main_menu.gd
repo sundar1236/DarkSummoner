@@ -25,6 +25,7 @@ signal settings_pressed()
 @export var lbl_version: Label
 @export var hero_pedestal: HeroPedestalView = null
 @export var lbl_active_hero: Label = null
+var _quit_confirmation: ConfirmationDialog = null
 
 func _ready() -> void:
 	_setup_signals()
@@ -67,9 +68,7 @@ func _setup_signals() -> void:
 			settings_pressed.emit()
 		)
 	if btn_quit:
-		btn_quit.pressed.connect(func():
-			get_tree().quit()
-		)
+		btn_quit.pressed.connect(_on_quit_pressed)
 		
 	if SaveManager:
 		SaveManager.shades_changed.connect(func(_s: int):
@@ -121,3 +120,19 @@ func _update_profile_label() -> void:
 	if display_name.is_empty():
 		display_name = "WANDERER"
 	lbl_player_name.text = "%s  •  Lv. %d" % [display_name, maxi(1, SaveManager.player_level)]
+
+func _on_quit_pressed() -> void:
+	if not is_instance_valid(_quit_confirmation):
+		_quit_confirmation = ConfirmationDialog.new()
+		_quit_confirmation.name = "QuitConfirmation"
+		_quit_confirmation.title = "Leave the Tower?"
+		_quit_confirmation.dialog_text = "Are you sure you want to quit DarkSummoner?"
+		_quit_confirmation.ok_button_text = "QUIT GAME"
+		_quit_confirmation.cancel_button_text = "STAY"
+		_quit_confirmation.confirmed.connect(func():
+			get_tree().quit()
+		)
+		add_child(_quit_confirmation)
+	if AudioManager:
+		AudioManager.play_sfx("ui_click")
+	_quit_confirmation.popup_centered(Vector2i(440, 190))
