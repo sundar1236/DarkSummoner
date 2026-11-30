@@ -140,6 +140,10 @@ func _update_single_card(slot_idx: int, offer: Dictionary, panel: PanelContainer
 	card_style.border_color = border_col
 	card_style.set_border_width_all(3 if is_leg else 2)
 	card_style.set_corner_radius_all(14)
+	card_style.set_content_margin(SIDE_LEFT, 12)
+	card_style.set_content_margin(SIDE_RIGHT, 12)
+	card_style.set_content_margin(SIDE_TOP, 12)
+	card_style.set_content_margin(SIDE_BOTTOM, 12)
 	card_style.shadow_color = Color(border_col.r, border_col.g, border_col.b, 0.4 if is_leg else 0.25)
 	card_style.shadow_size = 12 if is_leg else 8
 	panel.add_theme_stylebox_override("panel", card_style)
@@ -150,6 +154,10 @@ func _update_single_card(slot_idx: int, offer: Dictionary, panel: PanelContainer
 		ib_style.border_color = border_col
 		ib_style.set_border_width_all(2)
 		ib_style.set_corner_radius_all(12)
+		ib_style.set_content_margin(SIDE_LEFT, 4)
+		ib_style.set_content_margin(SIDE_RIGHT, 4)
+		ib_style.set_content_margin(SIDE_TOP, 4)
+		ib_style.set_content_margin(SIDE_BOTTOM, 4)
 		icon_box.add_theme_stylebox_override("panel", ib_style)
 		
 	if lbl_rarity:
@@ -257,6 +265,10 @@ func _populate_learned_drawer() -> void:
 		var is_leg: bool = (item.get("rarity", "") == "legendary")
 		style.border_color = Color(1.0, 0.85, 0.25, 0.8) if is_leg else Color(0.4, 0.6, 0.9, 0.7)
 		style.set_corner_radius_all(10)
+		style.set_content_margin(SIDE_LEFT, 10)
+		style.set_content_margin(SIDE_RIGHT, 10)
+		style.set_content_margin(SIDE_TOP, 8)
+		style.set_content_margin(SIDE_BOTTOM, 8)
 		card.add_theme_stylebox_override("panel", style)
 		
 		var hbox := HBoxContainer.new()
