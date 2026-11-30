@@ -146,9 +146,9 @@ func _connect_subsystems() -> void:
 
 	# 1c. Main Shell Signals (Chrome Hub)
 	if main_shell:
-		main_shell.start_run_requested.connect(func():
+		main_shell.start_run_requested.connect(func(floor_number: int):
 			var char_id: String = GameManager.current_character.id if GameManager.current_character else "kael_varyn"
-			_on_start_run_requested(char_id)
+			_on_start_run_requested(char_id, floor_number)
 		)
 		if main_shell.has_signal("settings_requested"):
 			main_shell.settings_requested.connect(func():
@@ -388,13 +388,13 @@ func _on_continue_pressed() -> void:
 		_show_screen("combat")
 		_spawn_combat_arena()
 
-func _on_start_run_requested(char_id: String) -> void:
+func _on_start_run_requested(char_id: String, start_floor: int = 1) -> void:
 	_clear_arena()
 	Engine.time_scale = 1.0
 	is_inventory_from_pause = false
 	if shop_view and shop_view.has_method("reset_stock"):
 		shop_view.reset_stock()
-	GameManager.start_new_run(char_id, 1)
+	GameManager.start_new_run(char_id, maxi(1, start_floor))
 
 func _on_level_started(_floor_num: int, _level_num: int, encounter_type: String) -> void:
 	_clear_arena()

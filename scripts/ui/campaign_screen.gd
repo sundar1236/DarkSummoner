@@ -5,7 +5,7 @@ extends Control
 # Features 2.5D floating diorama island, chapter shield, difficulty selector,
 # real daily-task navigation, patrol rewards, and primary Start (x5 Energy) CTA.
 
-signal start_run_requested()
+signal start_run_requested(floor_number: int)
 signal insufficient_energy()
 signal difficulty_changed(diff_name: String)
 signal hunt_clicked()
@@ -14,8 +14,11 @@ signal daily_tasks_requested()
 signal settings_requested()
 
 @onready var island_container: Control = $IslandStage/DioramaIsland
-@onready var chapter_label: Label = $IslandStage/ChapterHeader/ChapterShield/ChapterLabel
+@onready var chapter_label: Label = $IslandStage/ChapterHeader/FloorSelectorRow/ChapterShield/ChapterLabel
 @onready var start_button: Button = $BottomControls/MainActionRow/StartButton
+@onready var previous_floor_button: Button = $IslandStage/ChapterHeader/FloorSelectorRow/PreviousFloorButton
+@onready var next_floor_button: Button = $IslandStage/ChapterHeader/FloorSelectorRow/NextFloorButton
+@onready var floor_progress_label: Label = $IslandStage/ChapterHeader/FloorProgressLabel
 
 # Event Carousel
 @onready var banner_trophy: Label = $TopBannerSection/EventBanner/HBox/Trophy
@@ -39,14 +42,30 @@ signal settings_requested()
 
 var _t: float = 0.0
 var _diorama_base_y: float = 152.0
-var current_chapter: int = 1
-var is_cleared: bool = true
+const FLOOR_NAMES: Array[String] = [
+	"Abyssal Ruins",
+	"Ember Catacombs",
+	"Frostbound Crypt",
+	"Blighted Sanctum",
+	"Crimson Throne"
+]
+var selected_floor: int = 1
 var _toast_label: Label = null
 
 
 func _ready() -> void:
 	if start_button:
 		start_button.pressed.connect(_on_start_pressed)
+	if previous_floor_button:
+		previous_floor_button.pressed.connect(func(): _select_floor(selected_floor - 1))
+	if next_floor_button:
+		next_floor_button.pressed.connect(func(): _select_floor(selected_floor + 1))
+	if SaveManager and SaveManager.has_signal("profile_changed"):
+		SaveManager.profile_changed.connect(_refresh_campaign_progress)
+	visibility_changed.connect(func():
+		if visible:
+			_refresh_campaign_progress()
+	)
 	
 	var btn_hunt := $BottomControls/QuickAccessRow/HuntBtn as Button
 	if btn_hunt: btn_hunt.pressed.connect(_on_hunt_pressed)
@@ -81,9 +100,10 @@ func _ready() -> void:
 	)
 	
 	_nest_difficulty_buttons_in_scroll()
-	_refresh_stars_display()
+	selected_floor = _get_highest_unlocked_floor()
 	_setup_difficulty_buttons()
 	_setup_event_banner()
+	_refresh_campaign_progress()
 	_setup_sidebar_buttons()
 	_setup_toast_label()
 	if island_container:
@@ -96,8 +116,43 @@ func _nest_difficulty_buttons_in_scroll() -> void:
 		diff_hbox.get_parent().remove_child(diff_hbox)
 		scroll_bg.add_child(diff_hbox)
 
+func _get_highest_unlocked_floor() -> int:
+	return maxi(1, int(SaveManager.highest_floor_unlocked)) if SaveManager else 1
+
+
+func _select_floor(floor_number: int) -> void:
+	var next_floor := clampi(floor_number, 1, _get_highest_unlocked_floor())
+	if next_floor == selected_floor:
+		return
+	selected_floor = next_floor
+	if AudioManager:
+		AudioManager.play_sfx("ui_click")
+	_refresh_campaign_progress()
+
+
+func _refresh_campaign_progress() -> void:
+	selected_floor = clampi(selected_floor, 1, _get_highest_unlocked_floor())
+	var floor_index := posmod(selected_floor - 1, FLOOR_NAMES.size())
+	var floor_name := FLOOR_NAMES[floor_index]
+	if chapter_label:
+		chapter_label.text = "FLOOR %02d  •  %s" % [selected_floor, floor_name.to_upper()]
+	if floor_progress_label:
+		floor_progress_label.text = "5 STAGES  •  BOSS AT THE FINAL GATE"
+	if banner_title:
+		banner_title.text = "TOWER EXPEDITION  •  FLOOR %02d" % selected_floor
+	if banner_subtitle:
+		banner_subtitle.text = "Ascend %s. Clear four encounters and defeat the floor guardian." % floor_name
+	if start_button:
+		start_button.text = "START  •  FLOOR %02d" % selected_floor
+	if previous_floor_button:
+		previous_floor_button.disabled = selected_floor <= 1
+	if next_floor_button:
+		next_floor_button.disabled = selected_floor >= _get_highest_unlocked_floor()
+	_refresh_stars_display()
+
+
 func _refresh_stars_display() -> void:
-	var stars_count: int = SaveManager.chapter_stars.get(current_chapter, 3) if SaveManager else 3
+	var stars_count: int = int(SaveManager.chapter_stars.get(selected_floor, 0)) if SaveManager else 0
 	var gold_star := TextureLoader.get_texture("res://assets/art/ui_campaign/star_gold_single.png")
 	if not gold_star:
 		gold_star = TextureLoader.get_texture("res://assets/art/ui_campaign/star_gold.png")
@@ -288,7 +343,7 @@ func _on_start_pressed() -> void:
 	if SaveManager:
 		SaveManager.spend_energy(5)
 	if AudioManager: AudioManager.play_sfx("ui_click")
-	start_run_requested.emit()
+	start_run_requested.emit(selected_floor)
 
 func _on_hunt_pressed() -> void:
 	if not SaveManager:

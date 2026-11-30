@@ -9,7 +9,7 @@ extends Control
 # Tab 3: CollectibleScreen (Screen C: Talent Cards & Artifacts)
 # Tab 4: Events hub (dedicated event cards)
 
-signal start_run_requested()
+signal start_run_requested(floor_number: int)
 signal screen_selected(tab_index: int)
 signal settings_requested()
 
@@ -48,8 +48,8 @@ func _ready() -> void:
 			if nav_dock: nav_dock.select_tab(0)
 		)
 	if screen_campaign:
-		screen_campaign.start_run_requested.connect(func():
-			start_run_requested.emit()
+		screen_campaign.start_run_requested.connect(func(floor_number: int):
+			start_run_requested.emit(floor_number)
 		)
 		screen_campaign.camp_clicked.connect(func():
 			if nav_dock: nav_dock.select_tab(1)
