@@ -116,16 +116,24 @@ func refresh_badges() -> void:
 		var free_energy_available := not SaveManager.daily_free_energy_claimed
 		badge_shop.visible = free_energy_available or claimable_mission
 	if badge_gear:
-		# Character can be starred up
+		# Star-up is currently implemented for Shadow Hunter only. Show a badge
+		# only when that exact upgrade can be completed without a currency error.
 		var active_id: String = SaveManager.active_character_id if not SaveManager.active_character_id.is_empty() else "kael_varyn"
-		var shards: int = SaveManager.character_shards.get(active_id, 0)
-		var stars: int = SaveManager.character_stars.get(active_id, 1)
-		badge_gear.visible = (shards >= stars * 15 and stars < 6)
+		var stars: int = int(SaveManager.character_stars.get(active_id, 1))
+		var shards: int = int(SaveManager.character_shards.get(active_id, 0))
+		var shard_cost: int = stars * 15
+		var gold_cost: int = stars * 800
+		badge_gear.visible = (
+			active_id == "shadow_hunter"
+			and SaveManager.is_character_unlocked(active_id)
+			and stars < 6
+			and shards >= shard_cost
+			and int(SaveManager.profile_gold) >= gold_cost
+		)
 	if badge_collectible:
-		# Can claim/upgrade
-		var storm_card: Variant = SaveManager.talent_cards.get("storm_call", {})
-		var storm_unlocked: bool = storm_card.get("unlocked", false) if storm_card is Dictionary else false
-		badge_collectible.visible = (SaveManager.player_level >= 5 and not storm_unlocked)
+		# Talent-card activation and artifact progression are not implemented yet.
+		# Never advertise a collectible action that the screen cannot perform.
+		badge_collectible.visible = false
 
 func _update_tab_visuals() -> void:
 	for i in range(tab_containers.size()):
