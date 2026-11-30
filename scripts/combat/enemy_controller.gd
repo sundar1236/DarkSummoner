@@ -643,7 +643,26 @@ func take_damage(amount: float, is_crit: bool) -> void:
 	if is_instance_valid(player_ref):
 		recoil_direction = global_position - player_ref.global_position
 	_play_authored_animation("hurt", true)
-	CombatSpriteFeedbackClass.play_hit(visual_root, recoil_direction, 1.0)
+	# Enemy archetypes have distinct visual-only impact weight and recovery tint.
+	var hit_intensity := 1.0
+	var hit_tint := Color.WHITE
+	match enemy_type:
+		"swarmer":
+			hit_intensity = 0.78
+			hit_tint = Color(0.92, 0.98, 1.0, 1.0)
+		"cultist":
+			hit_intensity = 0.9
+			hit_tint = Color(0.88, 1.0, 0.98, 1.0)
+		"charger":
+			hit_intensity = 1.12
+			hit_tint = Color(1.0, 0.94, 0.86, 1.0)
+		"elite":
+			hit_intensity = 1.28
+			hit_tint = Color(1.0, 0.9, 0.88, 1.0)
+		"mini_boss":
+			hit_intensity = 1.42
+			hit_tint = Color(0.94, 0.88, 1.0, 1.0)
+	CombatSpriteFeedbackClass.play_hit(visual_root, recoil_direction, hit_intensity, hit_tint)
 	
 	if is_crit:
 		if AudioManager: AudioManager.play_sfx("crit_hit")
