@@ -26,6 +26,8 @@ static func play_hit(
 	var tween := _begin_tween(target)
 	target.scale = Vector2.ONE
 	target.rotation = 0.0
+	var rest_position := target.position
+	target.position = rest_position
 	target.modulate = Color(2.2, 2.2, 2.2, 1.0)
 	var direction := push_direction.normalized()
 	if direction.length_squared() < 0.001:
@@ -35,6 +37,9 @@ static func play_hit(
 	tween.set_parallel(true)
 	tween.tween_property(target, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_property(target, "rotation", 0.0, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	# Add a short directional visual recoil without moving the physics body.
+	tween.tween_property(target, "position", rest_position + direction * (7.0 * intensity), 0.035).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(target, "position", rest_position, 0.105).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	# Brief impact flash, then a softer recovery to the actor's normal tint.
 	tween.tween_property(target, "modulate", Color(1.65, 1.65, 1.65, 1.0), 0.045)
 	tween.tween_property(target, "modulate", rest_color, 0.095).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)

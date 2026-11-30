@@ -34,6 +34,7 @@ func _ready() -> void:
 	test_enemy_visual_distinctions_and_telegraphs()
 	test_elite_strike_telegraph()
 	test_enemy_death_burst()
+	test_enemy_damage_reaction_feedback()
 	test_impact_sparks_and_projectiles()
 	test_projectile_target_validation()
 	test_boss_controller_telegraphs()
@@ -407,6 +408,18 @@ func test_enemy_death_burst() -> void:
 	assert_true(source.contains("burst.tint = Color(0.88, 0.56, 1.0, 1.0)"), "Mini-boss death uses a distinct violet burst")
 	assert_true(source.contains("_spawn_enemy_death_burst()"), "Death burst is called from the death pipeline")
 	assert_true(source.contains("queue_free()"), "Burst automatically cleans itself up after animation")
+
+
+func test_enemy_damage_reaction_feedback() -> void:
+	print("\\n--- Test: Enemy Directional Damage Reaction ---")
+	var feedback_script := load("res://scripts/combat/combat_sprite_feedback.gd") as Script
+	var source := feedback_script.get_source_code() if feedback_script else ""
+	assert_true(source.contains("var rest_position := target.position"), "Hit reaction preserves visual wrapper's rest position")
+	assert_true(source.contains("rest_position + direction * (7.0 * intensity)"), "Enemy sprite recoils in hit direction with intensity-scaled offset")
+	assert_true(source.contains("tween_property(target, \"position\", rest_position, 0.105)"), "Directional recoil returns smoothly to rest")
+	assert_true(source.contains("target, \"scale\", Vector2.ONE, 0.14"), "Existing squash reaction returns to neutral scale")
+	assert_true(source.contains("target, \"modulate\", rest_color, 0.095"), "Hit flash restores archetype tint")
+	assert_true(source.contains("target, \"rotation\", 0.0, 0.14"), "Directional lean recovers without physics movement")
 
 
 func test_impact_sparks_and_projectiles() -> void:
