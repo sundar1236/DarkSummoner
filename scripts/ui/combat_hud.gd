@@ -78,6 +78,7 @@ func _ready() -> void:
 		btn_potion.expand_icon = true
 		
 	_connect_signals()
+	_apply_hud_readability()
 	_update_displays()
 
 func setup(player: PlayerController) -> void:
@@ -301,3 +302,30 @@ func _apply_safe_area() -> void:
 		action_btns.offset_bottom = -(bot_inset + 6.0)
 		action_btns.offset_top = -(bot_inset + 290.0)
 		action_btns.offset_right = -(right_inset + 6.0)
+
+func _apply_hud_readability() -> void:
+	# Keep combat-critical information readable across mobile resolutions.
+	_set_label_font_size(floor_level_label, 24)
+	_set_label_font_size(floor_theme_label, 16)
+	_set_label_font_size(player_hp_label, 19)
+	_set_label_font_size(gold_label, 20)
+	_set_label_font_size(shades_label, 20)
+	_set_label_font_size(xp_label, 18)
+	_set_label_font_size(timer_label, 20)
+	_set_label_font_size(wave_objective_label, 17)
+	_set_label_font_size(revive_objective_label, 17)
+	_set_label_font_size(feedback_label, 22)
+	_set_button_font_size(btn_dodge, 22)
+	_set_button_font_size(btn_skill, 22)
+	_set_button_font_size(btn_potion, 22)
+	_set_button_font_size(btn_pause, 22)
+	_set_button_font_size(btn_speed, 20)
+
+func _set_label_font_size(label: Label, size: int) -> void:
+	if label:
+		label.add_theme_font_size_override("font_size", size)
+
+func _set_button_font_size(button: Button, size: int) -> void:
+	if button:
+		button.add_theme_font_size_override("font_size", size)
+		button.focus_mode = Control.FOCUS_NONE
