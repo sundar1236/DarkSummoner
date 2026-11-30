@@ -162,6 +162,9 @@ var burn_tick_damage: float = 5.0
 
 var anim_time: float = 0.0
 var lunge_offset: Vector2 = Vector2.ZERO
+var cultist_strafe_sign: float = 1.0
+var cultist_strafe_timer: float = 0.0
+var cultist_strafe_interval: float = 1.35
 
 func _ready() -> void:
 	add_to_group("enemies")
@@ -493,12 +496,18 @@ func _physics_process(delta: float) -> void:
 				
 		"cultist":
 			if not is_telegraphing:
-				if dist > 220.0:
+				cultist_strafe_timer -= delta
+				if cultist_strafe_timer <= 0.0:
+					cultist_strafe_sign *= -1.0
+					cultist_strafe_timer = cultist_strafe_interval
+				if dist > 230.0:
 					velocity = dir * move_speed
-				elif dist < 140.0:
+				elif dist < 135.0:
 					velocity = -dir * move_speed
 				else:
-					velocity = Vector2.ZERO
+					var strafe_dir := dir.orthogonal() * cultist_strafe_sign
+					var radial_correction := dir * clampf((dist - 185.0) / 55.0, -0.35, 0.35)
+					velocity = (strafe_dir + radial_correction).normalized() * move_speed * 0.72
 				move_and_slide()
 			
 			# Levitating hovering bob

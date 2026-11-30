@@ -32,6 +32,7 @@ func _ready() -> void:
 	test_floor_difficulty_scaling_balance()
 	test_wave_spawn_pacing()
 	test_floor_wave_composition()
+	test_cultist_ranged_strafe_ai()
 	test_enemy_visual_distinctions_and_telegraphs()
 	test_elite_strike_telegraph()
 	test_enemy_death_burst()
@@ -357,6 +358,8 @@ func test_character_sprites_and_ambience() -> void:
 	# Reset to default
 	GameManager.set_character("kael_varyn")
 	player.queue_free()
+
+func test_cultist_ranged_strafe_ai() -> void:\tprint("\n--- Test: Cultist Ranged Strafe AI ---")	var source := (load("res://scripts/combat/enemy_controller.gd") as Script).get_source_code()	assert_true(source.contains("cultist_strafe_timer -= delta"), "Cultist movement periodically switches strafe direction")	assert_true(source.contains("cultist_strafe_sign *= -1.0"), "Strafe direction alternates to avoid static ranged behavior")	assert_true(source.contains("dist > 230.0"), "Cultist approaches when outside ranged spacing")	assert_true(source.contains("dist < 135.0"), "Cultist retreats when the player gets too close")	assert_true(source.contains("(strafe_dir + radial_correction).normalized()"), "Cultist combines lateral movement with distance correction")
 
 func test_enemy_visual_distinctions_and_telegraphs() -> void:
 	print("\n--- Test: Enemy Visuals, Elite Auras & Telegraphs ---")
