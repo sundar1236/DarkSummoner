@@ -779,20 +779,29 @@ func get_gear_upgrade_cost(slot_name: String) -> int:
 	return (item.upgrade_level + 1) * 50 * item.data.tier
 
 func upgrade_equipped_gear(slot_name: String) -> bool:
+	# Resolve the equipped instance to its persisted inventory entry before charging.
 	if not EQUIPMENT_SLOTS.has(slot_name):
 		return false
 	var item := get_equipped_gear(slot_name)
-	if not item or not item.data:
+	if not item or not item.data or item.uid.is_empty():
 		return false
-	var cost := get_gear_upgrade_cost(slot_name)
-	if profile_gold < cost:
-		return false
-	profile_gold -= cost
-	item.upgrade_level += 1
+
+	var inventory_index := -1
 	for index in range(gear_inventory.size()):
 		if str(gear_inventory[index].get("uid", "")) == item.uid:
-			gear_inventory[index] = item.to_dict()
+			inventory_index = index
 			break
+	if inventory_index < 0:
+		return false
+
+	var cost := (item.upgrade_level + 1) * 50 * item.data.tier
+	if cost <= 0 or profile_gold < cost:
+		return false
+
+	# Commit the currency and upgraded item together only after all guards pass.
+	item.upgrade_level += 1
+	gear_inventory[inventory_index] = item.to_dict()
+	profile_gold -= cost
 	save_profile()
 	gold_changed.emit(profile_gold)
 	profile_changed.emit()
