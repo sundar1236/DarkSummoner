@@ -54,8 +54,11 @@ const NAV_TAB_ICONS: Array[Dictionary] = [
 ]
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(0, 120)
+	custom_minimum_size = Vector2(0, 112)
 	_ensure_tab_icon_textures()
+	_apply_responsive_layout()
+	if not get_tree().root.size_changed.is_connected(_apply_responsive_layout):
+		get_tree().root.size_changed.connect(_apply_responsive_layout)
 	for i in range(tab_buttons.size()):
 		var idx := i
 		if tab_buttons[idx]:
@@ -66,6 +69,26 @@ func _ready() -> void:
 		SaveManager.energy_changed.connect(func(_c, _m): refresh_badges())
 	refresh_badges()
 	_update_tab_visuals()
+
+func _apply_responsive_layout() -> void:
+	var viewport_size := get_viewport_rect().size
+	var compact := viewport_size.x < 390.0 or viewport_size.y < 700.0
+	custom_minimum_size.y = 100.0 if compact else 112.0
+	for button in tab_buttons:
+		if button:
+			button.custom_minimum_size = Vector2(0, 56)
+			button.focus_mode = Control.FOCUS_NONE
+	for label in tab_labels:
+		if label:
+			label.add_theme_font_size_override("font_size", 13 if compact else 15)
+	for icon in tab_icons:
+		if icon:
+			icon.add_theme_font_size_override("font_size", 24 if compact else 26)
+	var tex_size := 44.0 if compact else 52.0
+	for container in tab_containers:
+		var texture := container.get_node_or_null("VBox/IconTex") as TextureRect
+		if texture:
+			texture.custom_minimum_size = Vector2(tex_size, tex_size)
 
 func _ensure_tab_icon_textures() -> void:
 	for i in range(tab_containers.size()):
@@ -80,7 +103,7 @@ func _ensure_tab_icon_textures() -> void:
 		if not vbox.get_node_or_null("IconTex"):
 			var tex_rect := TextureRect.new()
 			tex_rect.name = "IconTex"
-			tex_rect.custom_minimum_size = Vector2(56, 56)
+			tex_rect.custom_minimum_size = Vector2(52, 52)
 			tex_rect.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			tex_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			tex_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

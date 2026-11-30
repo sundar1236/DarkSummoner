@@ -31,6 +31,7 @@ signal settings_requested()
 const SafeAreaHelperClass = preload("res://scripts/ui/safe_area_helper.gd")
 
 var current_tab: int = 2
+var _tab_transition_tween: Tween = null
 
 func _ready() -> void:
 	_apply_safe_area()
@@ -187,18 +188,9 @@ func _switch_to_tab(tab_idx: int) -> void:
 		return
 	close_all_modals()
 	current_tab = tab_idx
-	if nav_dock and nav_dock.has_method("set_selected_tab"):
+	if nav_dock:
 		nav_dock.set_selected_tab(tab_idx)
 	_set_active_tab_screen(tab_idx)
-	if nav_dock and nav_dock.current_tab != tab_idx:
-		nav_dock.current_tab = tab_idx
-		nav_dock._update_tab_visuals()
-	if screen_shop: screen_shop.visible = (tab_idx == 0)
-	if screen_loadout: screen_loadout.visible = (tab_idx == 1)
-	if screen_campaign: screen_campaign.visible = (tab_idx == 2)
-	if screen_collectible: screen_collectible.visible = (tab_idx == 3)
-	if screen_sanctuary: screen_sanctuary.visible = (tab_idx == 4)
-	
 	if top_bar:
 		top_bar.refresh_display()
 	screen_selected.emit(tab_idx)
@@ -212,10 +204,24 @@ func _set_active_tab_screen(tab_idx: int) -> void:
 		screen_collectible,
 		screen_sanctuary
 	]
+	if is_instance_valid(_tab_transition_tween) and _tab_transition_tween.is_running():
+		_tab_transition_tween.kill()
+	var incoming: Control = null
 	for index in range(tab_screens.size()):
 		var screen := tab_screens[index] as Control
-		if is_instance_valid(screen):
-			screen.visible = (index == tab_idx)
+		if not is_instance_valid(screen):
+			continue
+		if index == tab_idx:
+			incoming = screen
+			screen.visible = true
+			screen.modulate.a = 0.0
+		else:
+			screen.visible = false
+			screen.modulate.a = 1.0
+	if incoming:
+		_tab_transition_tween = create_tween()
+		_tab_transition_tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_tab_transition_tween.tween_property(incoming, "modulate:a", 1.0, 0.14)
 
 func _apply_safe_area() -> void:
 	var safe: Dictionary = SafeAreaHelperClass.get_safe_margins()
@@ -223,21 +229,27 @@ func _apply_safe_area() -> void:
 	var bot_inset: float = safe.get("bottom", 28.0)
 	var left_inset: float = safe.get("left", 14.0)
 	var right_inset: float = safe.get("right", 14.0)
+	var viewport_size := get_viewport_rect().size
+	var chrome_scale := clampf(minf(viewport_size.x / 720.0, viewport_size.y / 1280.0), 0.78, 1.0)
+	var top_bar_height := clampf(116.0 * chrome_scale, 104.0, 116.0)
+	var nav_height := clampf(112.0 * chrome_scale, 100.0, 112.0)
+	if nav_dock:
+		nav_dock.custom_minimum_size.y = nav_height
 	
 	if top_bar:
 		top_bar.offset_top = top_inset
-		top_bar.offset_bottom = top_inset + 116.0
+		top_bar.offset_bottom = top_inset + top_bar_height
 		top_bar.offset_left = left_inset
 		top_bar.offset_right = -right_inset
 		
 	if nav_dock:
 		nav_dock.offset_bottom = -bot_inset
-		nav_dock.offset_top = -bot_inset - 120.0
+		nav_dock.offset_top = -bot_inset - nav_height
 		nav_dock.offset_left = left_inset
 		nav_dock.offset_right = -right_inset
 		
 	if screens_container:
-		screens_container.offset_top = top_inset + 116.0
-		screens_container.offset_bottom = -bot_inset - 120.0
+		screens_container.offset_top = top_inset + top_bar_height
+		screens_container.offset_bottom = -bot_inset - nav_height
 		screens_container.offset_left = 0.0
 		screens_container.offset_right = 0.0

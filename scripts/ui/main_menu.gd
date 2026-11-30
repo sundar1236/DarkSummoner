@@ -26,15 +26,64 @@ signal settings_pressed()
 @export var hero_pedestal: HeroPedestalView = null
 @export var lbl_active_hero: Label = null
 var _quit_confirmation: ConfirmationDialog = null
+var _layout_scale: float = 1.0
+const SafeAreaHelperClass = preload("res://scripts/ui/safe_area_helper.gd")
 
 func _ready() -> void:
 	_setup_signals()
 	_refresh_state()
+	_apply_responsive_layout()
+	if not get_tree().root.size_changed.is_connected(_apply_responsive_layout):
+		get_tree().root.size_changed.connect(_apply_responsive_layout)
 	
 	visibility_changed.connect(func():
 		if visible:
 			_refresh_state()
 	)
+
+func _apply_responsive_layout() -> void:
+	var viewport_size := get_viewport_rect().size
+	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+		return
+	var safe: Dictionary = SafeAreaHelperClass.get_safe_margins()
+	var top_inset := float(safe.get("top", 24.0))
+	var bottom_inset := float(safe.get("bottom", 16.0))
+	_layout_scale = clampf(minf(viewport_size.x / 720.0, viewport_size.y / 1280.0), 0.72, 1.0)
+	var layout := get_node_or_null("MainLayout") as VBoxContainer
+	if layout:
+		layout.offset_left = 16.0
+		layout.offset_right = -16.0
+		layout.offset_top = maxf(16.0, top_inset)
+		layout.offset_bottom = -maxf(12.0, bottom_inset)
+		layout.add_theme_constant_override("separation", roundi(12.0 * _layout_scale))
+	if logo_rect:
+		logo_rect.custom_minimum_size.y = clampf(viewport_size.y * 0.145, 112.0, 180.0)
+	if hero_pedestal:
+		hero_pedestal.custom_minimum_size = Vector2(minf(240.0, viewport_size.x * 0.52), clampf(viewport_size.y * 0.15, 112.0, 180.0))
+	for button in [btn_continue, btn_play]:
+		if button:
+			button.custom_minimum_size.y = 60.0 * _layout_scale
+			button.add_theme_font_size_override("font_size", roundi((24.0 if button == btn_continue else 26.0) * _layout_scale))
+	for button in [btn_characters, btn_sanctuary]:
+		if button:
+			button.custom_minimum_size.y = 54.0 * _layout_scale
+			button.add_theme_font_size_override("font_size", roundi(19.0 * _layout_scale))
+	for button in [btn_prologue, btn_settings]:
+		if button:
+			button.custom_minimum_size.y = 48.0 * _layout_scale
+			button.add_theme_font_size_override("font_size", roundi(17.0 * _layout_scale))
+	if btn_quit:
+		btn_quit.custom_minimum_size.y = 44.0 * _layout_scale
+		btn_quit.add_theme_font_size_override("font_size", roundi(16.0 * _layout_scale))
+	if lbl_active_hero:
+		lbl_active_hero.add_theme_font_size_override("font_size", roundi(20.0 * _layout_scale))
+	if lbl_player_name:
+		lbl_player_name.add_theme_font_size_override("font_size", roundi(18.0 * _layout_scale))
+	if lbl_shades_quick:
+		lbl_shades_quick.add_theme_font_size_override("font_size", roundi(19.0 * _layout_scale))
+	for row in [get_node_or_null("MainLayout/ButtonsVBox/QuickNavRow1"), get_node_or_null("MainLayout/ButtonsVBox/QuickNavRow2")]:
+		if row is HBoxContainer:
+			row.add_theme_constant_override("separation", 8 if viewport_size.x < 420.0 else 12)
 
 func _setup_signals() -> void:
 	if btn_continue:
@@ -83,9 +132,10 @@ func _refresh_state() -> void:
 		
 	_update_shades_label()
 	_update_profile_label()
+	_apply_responsive_layout()
 	
 	# Check if an ongoing run exists
-	var has_run: bool = GameManager.is_in_run
+	var has_run: bool = GameManager.is_in_run if GameManager else false
 	if btn_continue:
 		btn_continue.visible = has_run
 		if has_run:
@@ -118,16 +168,18 @@ func _update_active_hero_display() -> void:
 		lbl_active_hero.text = "✦ %s ✦" % character.name.to_upper()
 
 func _update_shades_label() -> void:
-	if lbl_shades_quick and SaveManager:
-		lbl_shades_quick.text = "◆ %d Shades Collected" % SaveManager.shades
+	if lbl_shades_quick:
+		var shades := SaveManager.shades if SaveManager else 0
+		lbl_shades_quick.text = "◆ %d Shades" % shades
 
 func _update_profile_label() -> void:
-	if not lbl_player_name or not SaveManager:
+	if not lbl_player_name:
 		return
-	var display_name := SaveManager.player_name.strip_edges()
+	var display_name := SaveManager.player_name.strip_edges() if SaveManager else ""
 	if display_name.is_empty():
 		display_name = "WANDERER"
-	lbl_player_name.text = "%s  •  Lv. %d" % [display_name, maxi(1, SaveManager.player_level)]
+	var level := maxi(1, SaveManager.player_level) if SaveManager else 1
+	lbl_player_name.text = "%s  •  Lv. %d" % [display_name, level]
 	_update_active_hero_display()
 
 func _on_quit_pressed() -> void:

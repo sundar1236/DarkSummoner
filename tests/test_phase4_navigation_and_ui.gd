@@ -19,6 +19,7 @@ func _ready() -> void:
 	await test_modals_functionality()
 	await test_pause_inventory_interaction()
 	await test_back_navigation_and_screen_leave_flows()
+	await test_responsive_menu_navigation_and_name_setup()
 	
 	print("\n==================================================")
 	print("  PHASE 4 TEST RESULTS: %d PASSED, %d FAILED" % [passed, failed])
@@ -612,4 +613,54 @@ func test_back_navigation_and_screen_leave_flows() -> void:
 	bs.free()
 
 	controller.queue_free()
+	await get_tree().process_frame
+
+# ---------------------------------------------------------------------
+# 10. Responsive Main Menu, Hub Navigation and First-Run Name Setup
+# ---------------------------------------------------------------------
+func test_responsive_menu_navigation_and_name_setup() -> void:
+	print("--- 10. Responsive Menu, Navigation & Name Setup ---")
+	var menu_scene := load("res://scenes/menus/main_menu.tscn") as PackedScene
+	assert_test(menu_scene != null, "Main menu scene loads for responsive layout")
+	if menu_scene:
+		var menu := menu_scene.instantiate() as MainMenu
+		add_child(menu)
+		await get_tree().process_frame
+		menu._apply_responsive_layout()
+		assert_test(menu.btn_play.custom_minimum_size.y >= 43.0, "Primary menu action retains a usable touch target")
+		assert_test(menu.hero_pedestal.custom_minimum_size.y >= 112.0, "Hero showcase keeps a visible minimum height")
+		assert_test(menu.lbl_player_name.text.contains("Lv."), "Menu profile badge always displays a safe profile fallback")
+		menu.queue_free()
+		await get_tree().process_frame
+
+	var shell_scene := load("res://scenes/main/main_shell.tscn") as PackedScene
+	var shell := shell_scene.instantiate() as MainShellUI
+	add_child(shell)
+	await get_tree().process_frame
+	for tab_index in range(5):
+		shell._switch_to_tab(tab_index)
+		await get_tree().process_frame
+		var visible_screens := 0
+		for screen in [shell.screen_shop, shell.screen_loadout, shell.screen_campaign, shell.screen_collectible, shell.screen_sanctuary]:
+			if is_instance_valid(screen) and screen.visible:
+				visible_screens += 1
+		assert_test(visible_screens == 1, "Navigation transition keeps exactly one visible tab (%d)" % tab_index)
+	assert_test(shell.handle_back_navigation() and shell.current_tab == 2, "Back navigation returns a hub tab to Campaign")
+	var touch_targets_valid := true
+	for nav_button in shell.nav_dock.tab_buttons:
+		if nav_button.custom_minimum_size.y < 56.0:
+			touch_targets_valid = false
+	assert_test(touch_targets_valid, "Every bottom navigation target meets the 56px touch height")
+	shell.queue_free()
+	await get_tree().process_frame
+
+	var name_scene := load("res://scenes/ui/player_name_setup_modal.tscn") as PackedScene
+	var name_modal := name_scene.instantiate() as PlayerNameSetupModal
+	add_child(name_modal)
+	await get_tree().process_frame
+	name_modal._apply_responsive_layout()
+	var name_card := name_modal.get_node("CenterContainer/Card") as PanelContainer
+	assert_test(name_card.custom_minimum_size.x >= 240.0, "Name setup card preserves a readable minimum width")
+	assert_test(name_modal.btn_confirm != null and name_modal.name_input.max_length == 16, "First-run name setup retains validation and a clear confirm action")
+	name_modal.queue_free()
 	await get_tree().process_frame

@@ -14,9 +14,14 @@ signal cancelled()
 
 var _is_edit_mode: bool = false
 var _has_attempted_submit: bool = false
+var _card: PanelContainer = null
 
 func _ready() -> void:
 	visible = false
+	_card = get_node_or_null("CenterContainer/Card") as PanelContainer
+	_apply_responsive_layout()
+	if not get_tree().root.size_changed.is_connected(_apply_responsive_layout):
+		get_tree().root.size_changed.connect(_apply_responsive_layout)
 	if btn_confirm and not btn_confirm.pressed.is_connected(_submit_name):
 		btn_confirm.pressed.connect(_submit_name)
 	if btn_cancel and not btn_cancel.pressed.is_connected(cancel_modal):
@@ -29,6 +34,24 @@ func _ready() -> void:
 			name_input.text_submitted.connect(_on_name_submitted)
 	if lbl_error:
 		lbl_error.visible = false
+
+func _apply_responsive_layout() -> void:
+	var viewport_size := get_viewport_rect().size
+	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+		return
+	var center := get_node_or_null("CenterContainer") as CenterContainer
+	if center:
+		center.offset_left = -8.0
+		center.offset_right = 8.0
+	if _card:
+		_card.custom_minimum_size = Vector2(maxf(240.0, minf(520.0, viewport_size.x - 16.0)), clampf(viewport_size.y * 0.34, 320.0, 390.0))
+	var scale := clampf(viewport_size.x / 420.0, 0.82, 1.0)
+	if lbl_title:
+		lbl_title.add_theme_font_size_override("font_size", roundi(25.0 * scale))
+	if lbl_description:
+		lbl_description.add_theme_font_size_override("font_size", roundi(15.0 * scale))
+	if name_input:
+		name_input.add_theme_font_size_override("font_size", roundi(21.0 * scale))
 
 func open_modal(champion_name: String = "", edit_mode: bool = false) -> void:
 	_is_edit_mode = edit_mode
