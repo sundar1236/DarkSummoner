@@ -40,6 +40,18 @@ func _process(delta: float) -> void:
 			shake_intensity = 0.0
 	offset = shake_offset
 
+func apply_critical_impact() -> void:
+	apply_impact(2.4, 0.09)
+
+func apply_boss_attack_impact() -> void:
+	apply_impact(6.0, 0.18)
+
+func apply_boss_phase_impact() -> void:
+	apply_impact(7.5, 0.28)
+
+func apply_boss_defeat_impact() -> void:
+	apply_impact(9.5, 0.42)
+
 func apply_impact(intensity: float = 4.5, duration: float = 0.12) -> void:
 	if SaveManager and (not bool(SaveManager.settings_data.get("screen_shake", true)) or bool(SaveManager.settings_data.get("reduced_motion", false))):
 		shake_intensity = 0.0
