@@ -27,6 +27,7 @@ func _ready() -> void:
 	test_character_sprites_and_ambience()
 	test_storm_reaper_passive_definition()
 	test_shadow_hunter_momentum_passive()
+	test_soul_binder_pet_passive()
 	test_enemy_visual_distinctions_and_telegraphs()
 	test_impact_sparks_and_projectiles()
 	test_projectile_target_validation()
@@ -557,3 +558,15 @@ func test_shadow_hunter_momentum_passive() -> void:
 	assert_true(source.contains("combo_streak_timer = 1.4"), "Momentum expires after the consecutive-hit window")
 	assert_true(source.contains("SHADOW MOMENTUM x%d"), "Milestone stacks announce the passive")
 	assert_true(source.contains("_spawn_afterimage()"), "High streak retains the afterimage visual effect")
+
+func test_soul_binder_pet_passive() -> void:
+	print("\n--- Test: Soul Binder Necrotic Bond Passive ---")
+	var pet_script := load("res://scripts/combat/pet_controller.gd") as Script
+	var projectile_script := load("res://scripts/combat/projectile_controller.gd") as Script
+	var pet_source := pet_script.get_source_code() if pet_script else ""
+	var projectile_source := projectile_script.get_source_code() if projectile_script else ""
+	assert_true(pet_source.contains("soul_binder"), "Soul Binder pet damage bonus is hero-exclusive")
+	assert_true(pet_source.contains("1.4 if is_soul_binder"), "Soul Binder pets deal 40% bonus damage")
+	assert_true(pet_source.contains("proj.life_steal_ratio = 0.15"), "Soul Binder pet hits heal 15% of damage")
+	assert_true(projectile_source.contains("GameManager.heal_player(damage * life_steal_ratio)"), "Projectile lifesteal uses configured ratio")
+	assert_true(pet_source.contains("kael_varyn"), "Kael's companion attack cadence remains distinct")

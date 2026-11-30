@@ -19,6 +19,7 @@ var homing_turn_speed: float = 4.0
 var has_burn: bool = false
 var burn_damage: float = 6.0
 var has_life_steal: bool = false
+var life_steal_ratio: float = 0.15
 
 var sprite: Sprite2D
 var timer: float = 0.0
@@ -216,7 +217,7 @@ func _handle_hit(target: Node) -> void:
 			if has_burn and target.has_method("apply_burn"):
 				target.apply_burn(burn_damage, 3)
 			if has_life_steal:
-				GameManager.heal_player(damage * 0.15)
+				GameManager.heal_player(damage * life_steal_ratio)
 				
 			pierce_count -= 1
 			if pierce_count <= 0:

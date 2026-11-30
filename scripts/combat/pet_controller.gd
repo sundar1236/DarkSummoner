@@ -8,6 +8,7 @@ extends Node2D
 var damage: float = 12.0
 var attack_cooldown: float = 1.3
 var attack_range: float = 380.0
+var life_steal_ratio: float = 0.0
 var target_offset: Vector2 = Vector2(-45, -30)
 
 var attack_timer: float = 0.0
@@ -33,11 +34,9 @@ func _update_appearance() -> void:
 	if pet_type == "hellhound":
 		tex_path = "res://assets/sprites/pets/pet_hellhound.png"
 		attack_cooldown = 1.1
-		damage = 24.0
 	elif pet_type == "demon":
 		tex_path = "res://assets/sprites/pets/pet_hellhound.png"
 		attack_cooldown = 1.2
-		damage = 18.0
 	sprite.texture = TextureLoader.get_texture(tex_path)
 
 func _physics_process(delta: float) -> void:
@@ -51,7 +50,11 @@ func _physics_process(delta: float) -> void:
 	global_position = global_position.lerp(desired_pos, 8.0 * delta)
 	
 	attack_timer += delta
-	if attack_timer >= attack_cooldown:
+	var effective_cooldown := attack_cooldown
+	var hero_id := GameManager.current_character.id if GameManager.current_character else ""
+	if hero_id == "kael_varyn":
+		effective_cooldown *= 0.9 # Soulbound Resonance: companions attack more frequently.
+	if attack_timer >= effective_cooldown:
 		var target := _find_nearest_enemy()
 		if target:
 			_attack_target(target)
@@ -84,7 +87,9 @@ func _attack_target(target: Node2D) -> void:
 	parent_node.add_child(proj)
 	proj.global_position = global_position
 	
-	var is_soul_binder: bool = (GameManager.current_character and GameManager.current_character.id in ["soul_binder", "kael_varyn"])
+	var hero_id := GameManager.current_character.id if GameManager.current_character else ""
+	var is_soul_binder: bool = hero_id == "soul_binder"
+	# Soul Binder: +40% pet damage and necrotic lifesteal. Kael: faster companion attack cadence.
 	var final_dmg: float = damage * (1.4 if is_soul_binder else 1.0)
 	
 	var p_type := "fireball" if pet_type == "hellhound" else "slash"
@@ -93,6 +98,7 @@ func _attack_target(target: Node2D) -> void:
 	# Soul Binder necrotic bond heals player on pet hits
 	if is_soul_binder:
 		proj.has_life_steal = true
+		proj.life_steal_ratio = 0.15
 		
 	if AudioManager:
 		AudioManager.play_sfx("pet_attack")
