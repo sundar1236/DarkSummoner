@@ -189,7 +189,7 @@ func _play_model_animation(clip: String) -> void:
 	if _model_ready and is_instance_valid(enemy_8dir):
 		if clip == "attack":
 			enemy_8dir.trigger_attack_pulse()
-		enemy_8dir.update_pose(clip, anim_time, 0.016, velocity)
+		enemy_8dir.update_pose(clip, anim_time, 0.016, velocity, enemy_type)
 
 func _setup_8dir_enemy_visual(p_floor: int) -> void:
 	if not is_instance_valid(enemy_8dir):
@@ -250,7 +250,7 @@ func _update_authored_locomotion() -> void:
 	var locomotion_clip := "move" if velocity.length_squared() > 1.0 else "idle"
 	if _model_ready and is_instance_valid(enemy_8dir):
 		var pose_clip := authored_locked_clip if not authored_locked_clip.is_empty() else locomotion_clip
-		enemy_8dir.update_pose(pose_clip, anim_time, 0.016, velocity)
+		enemy_8dir.update_pose(pose_clip, anim_time, 0.016, velocity, enemy_type)
 	if not authored_animation_active or not is_instance_valid(authored_animator):
 		return
 	if not authored_locked_clip.is_empty():
