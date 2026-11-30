@@ -730,18 +730,22 @@ func _fire_basic_attack() -> void:
 		final_dmg *= 1.30
 		_trigger_camera_impact(2.0, 0.1)
 		
-	# Shadow Hunter consecutive streak tracking / Kael Varyn Soulbound Resonance
+	# Hero passives: Shadow Hunter momentum, Storm Reaper discharge, Kael resonance.
 	var char_id := "kael_varyn"
 	if GameManager.current_character:
 		char_id = GameManager.current_character.id
 	if char_id == "shadow_hunter":
+		# Momentum scales consecutive hits by 2.5% per current stack (up to +25%).
+		final_dmg *= 1.0 + float(combo_streak) * 0.025
 		combo_streak = mini(combo_streak + 1, 10)
 		combo_streak_timer = 1.4
 		if combo_streak >= 2 and combo_streak_label:
-			combo_streak_label.text = "COMBO x%d!" % combo_streak
+			combo_streak_label.text = "COMBO x%d" % combo_streak
 			combo_streak_label.visible = true
-			if combo_streak >= 4:
-				_spawn_afterimage()
+		if combo_streak >= 4:
+			_spawn_afterimage()
+		if combo_streak in [5, 10]:
+			passive_triggered.emit("SHADOW MOMENTUM x%d" % combo_streak, Color(0.72, 0.35, 1.0))
 	elif char_id == "storm_reaper":
 		_storm_attack_count += 1
 		if _storm_attack_count >= 4:
@@ -817,8 +821,8 @@ func _trigger_storm_reaper_passive(base_damage: float) -> void:
 			continue
 		if global_position.distance_to(enemy.global_position) > pulse_radius:
 			continue
-			enemy.take_damage(pulse_damage, false)
-			hit_count += 1
+		enemy.take_damage(pulse_damage, false)
+		hit_count += 1
 	if hit_count > 0:
 		passive_triggered.emit("STATIC DISCHARGE", Color(0.2, 0.75, 1.0))
 
