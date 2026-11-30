@@ -59,6 +59,29 @@ static func play_telegraph(
 	tween.parallel().tween_property(target, "rotation", 0.0, duration * 0.55)
 	return tween
 
+
+static func play_attack_recovery(
+	target: Node2D,
+	intensity: float = 1.0,
+	direction: Vector2 = Vector2.UP
+) -> Tween:
+	if not is_instance_valid(target):
+		return null
+	var tween := _begin_tween(target)
+	var dir := direction.normalized()
+	if dir.length_squared() < 0.001:
+		dir = Vector2.UP
+	var lean := clampf(dir.x * 0.075, -0.075, 0.075) * intensity
+	target.scale = Vector2(1.08, 0.92)
+	target.rotation = lean
+	tween.set_parallel(true)
+	tween.tween_property(target, "scale", Vector2(0.96, 1.04), 0.075).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(target, "rotation", -lean * 0.35, 0.075).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.set_parallel(false)
+	tween.tween_property(target, "scale", Vector2.ONE, 0.13).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(target, "rotation", 0.0, 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	return tween
+
 static func play_death(
 	target: Node2D,
 	duration: float = 0.3,
