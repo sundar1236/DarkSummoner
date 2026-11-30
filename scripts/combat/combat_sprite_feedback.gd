@@ -31,11 +31,13 @@ static func play_hit(
 	if direction.length_squared() < 0.001:
 		direction = Vector2.UP
 	target.rotation = clampf(direction.x * 0.08, -0.08, 0.08) * intensity
-	target.scale = Vector2(1.0 + 0.08 * intensity, 1.0 - 0.07 * intensity)
+	target.scale = Vector2(1.0 + 0.06 * intensity, 1.0 - 0.05 * intensity)
 	tween.set_parallel(true)
 	tween.tween_property(target, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_property(target, "rotation", 0.0, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_property(target, "modulate", rest_color, 0.12)
+	# Brief impact flash, then a softer recovery to the actor's normal tint.
+	tween.tween_property(target, "modulate", Color(1.65, 1.65, 1.65, 1.0), 0.045)
+	tween.tween_property(target, "modulate", rest_color, 0.095).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	return tween
 
 static func play_telegraph(
