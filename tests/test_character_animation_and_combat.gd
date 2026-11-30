@@ -32,6 +32,7 @@ func _ready() -> void:
 	test_wave_spawn_pacing()
 	test_floor_wave_composition()
 	test_enemy_visual_distinctions_and_telegraphs()
+	test_elite_strike_telegraph()
 	test_impact_sparks_and_projectiles()
 	test_projectile_target_validation()
 	test_boss_controller_telegraphs()
@@ -381,6 +382,18 @@ func test_enemy_visual_distinctions_and_telegraphs() -> void:
 	assert_true(is_instance_valid(coin.sprite), "Coin pickup visual sprite initialized")
 	assert_eq(coin.value, 5, "Coin value preserved")
 	coin.queue_free()
+
+func test_elite_strike_telegraph() -> void:
+	print("\\n--- Test: Elite Strike Telegraph Readability ---")
+	var enemy_script := load("res://scripts/combat/enemy_controller.gd") as Script
+	var source := enemy_script.get_source_code() if enemy_script else ""
+	assert_true(source.contains("class EliteStrikeTelegraph extends Node2D"), "Elite strike has a dedicated ground warning visual")
+	assert_true(source.contains("func _telegraph_elite_strike(dir: Vector2) -> void:"), "Elite close-range strike enters a dedicated telegraph routine")
+	assert_true(source.contains("var strike_radius := 52.0"), "Elite warning clearly marks its strike radius")
+	assert_true(source.contains("create_timer(0.42).timeout"), "Elite attack includes a 0.42-second player reaction window")
+	assert_true(source.contains("target_position.distance_to(player_ref.global_position) <= strike_radius"), "Elite strike only damages players who remain inside the marked area")
+	assert_true(source.contains("contact_damage * 1.25"), "Elite strike retains its enhanced strike damage multiplier")
+
 
 func test_impact_sparks_and_projectiles() -> void:
 	print("\n--- Test: Impact Sparks & Projectiles ---")

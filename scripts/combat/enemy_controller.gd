@@ -53,6 +53,25 @@ class LineTelegraphVisual extends Node2D:
 		draw_circle(dir * length, 9.0 + pulse * 3.0, Color(1.0, 0.3, 0.2, 0.7 + pulse * 0.25))
 		draw_arc(dir * length, 16.0 + pulse * 4.0, 0.0, TAU, 24, Color(1.0, 0.48, 0.3, 0.75 + pulse * 0.2), 2.0)
 
+class EliteStrikeTelegraph extends Node2D:
+	var pulse_time: float = 0.0
+	var strike_radius: float = 52.0
+	func _process(delta: float) -> void:
+		pulse_time += delta
+		queue_redraw()
+	func _draw() -> void:
+		var pulse := 0.5 + 0.5 * sin(pulse_time * 15.0)
+		var radius := strike_radius * lerpf(0.92, 1.0, pulse)
+		var gold := Color(1.0, 0.66, 0.16, 0.7 + pulse * 0.25)
+		draw_circle(Vector2.ZERO, radius, Color(1.0, 0.55, 0.12, 0.1 + pulse * 0.1))
+		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 40, gold, 4.0)
+		draw_arc(Vector2.ZERO, radius * 0.68, 0.0, TAU, 40, Color(1.0, 0.82, 0.34, 0.35), 2.0)
+		for i in range(8):
+			var angle := TAU * float(i) / 8.0
+			var direction := Vector2.RIGHT.rotated(angle)
+			draw_line(direction * (radius - 7.0), direction * (radius + 6.0), gold, 3.0)
+		draw_circle(Vector2.ZERO, 5.0, Color(1.0, 0.85, 0.28, 0.75))
+
 class ChargeTelegraphVisual extends Node2D:
 	var dir: Vector2 = Vector2.RIGHT
 	var pulse_time: float = 0.0
@@ -493,15 +512,17 @@ func _physics_process(delta: float) -> void:
 				velocity = Vector2.ZERO
 
 		"elite":
-			velocity = dir * move_speed
-			move_and_slide()
+			if not is_telegraphing:
+				velocity = dir * move_speed
+				move_and_slide()
+			else:
+				velocity = Vector2.ZERO
 			# Heavy tectonic stomping motion
 			sprite.rotation = sin(anim_time * 8.0) * 0.06
 			sprite.position = Vector2(0, -10.0 + abs(sin(anim_time * 8.0)) * 3.0) + lunge_offset
 			
-			if dist < 48.0 and attack_timer >= attack_cooldown:
-				_lunge_attack(dir)
-				_deal_player_damage(contact_damage)
+			if dist < 48.0 and attack_timer >= attack_cooldown and not is_telegraphing:
+				_telegraph_elite_strike(dir)
 				attack_timer = 0.0
 		"mini_boss":
 			sprite.rotation = sin(anim_time * 5.0) * 0.045
@@ -517,6 +538,39 @@ func _physics_process(delta: float) -> void:
 
 	# Smoothly decay lunge offset
 	lunge_offset = lunge_offset.move_toward(Vector2.ZERO, 60.0 * delta)
+
+func _telegraph_elite_strike(dir: Vector2) -> void:
+	if is_dead or is_telegraphing or not is_instance_valid(player_ref) or not is_inside_tree():
+		return
+	is_telegraphing = true
+	velocity = Vector2.ZERO
+	var target_position := player_ref.global_position
+	var strike_radius := 52.0
+	var warning := EliteStrikeTelegraph.new()
+	warning.strike_radius = strike_radius
+	warning.global_position = target_position
+	warning.z_index = -1
+	var parent_node := get_parent()
+	if not parent_node:
+		is_telegraphing = false
+		return
+	parent_node.add_child(warning)
+	_play_authored_animation("attack", true)
+	CombatSpriteFeedbackClass.play_telegraph(visual_root, dir, 0.38, Vector2(1.14, 0.86))
+	if not is_inside_tree() or get_tree() == null:
+		warning.queue_free()
+		is_telegraphing = false
+		return
+	get_tree().create_timer(0.42).timeout.connect(func():
+		if is_instance_valid(warning):
+			warning.queue_free()
+		if is_instance_valid(self) and is_inside_tree():
+			if not is_dead and is_instance_valid(player_ref) and target_position.distance_to(player_ref.global_position) <= strike_radius:
+				_deal_player_damage(contact_damage * 1.25)
+				_lunge_attack(dir)
+			_play_attack_recovery(dir)
+			is_telegraphing = false
+	)
 
 func _telegraph_mini_boss_slam() -> void:
 	if is_dead or is_telegraphing or not is_instance_valid(player_ref) or not is_inside_tree():
