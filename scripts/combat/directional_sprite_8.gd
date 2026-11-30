@@ -19,6 +19,8 @@ var _base_tint: Color = Color.WHITE
 var _enraged: bool = false
 var _anim_state: String = "idle"
 var _attack_flash_timer: float = 0.0
+const ATTACK_FLASH_DURATION: float = 0.16
+const ATTACK_FLASH_TINT: Color = Color(1.0, 0.96, 0.82, 1.0)
 
 # Multi-state animation strip support
 var _multi_state_enabled: bool = false
@@ -176,7 +178,7 @@ func set_enraged(enraged: bool) -> void:
 		sprite.modulate = _resolved_tint()
 
 func trigger_attack_pulse() -> void:
-	_attack_flash_timer = 0.16
+	_attack_flash_timer = ATTACK_FLASH_DURATION
 
 func _resolved_tint() -> Color:
 	if _enraged:
@@ -301,6 +303,8 @@ func update_pose(state: String, anim_time: float, delta: float = 0.016, velocity
 		sx *= 1.08
 		sy *= 1.08
 
+	var flash_strength := clampf(_attack_flash_timer / ATTACK_FLASH_DURATION, 0.0, 1.0) * 0.9
+	sprite.modulate = _resolved_tint().lerp(ATTACK_FLASH_TINT, flash_strength)
 	sprite.position = Vector2(0.0, base_offset_y + bob_y)
 	sprite.scale = Vector2(base_scale.x * sx, base_scale.y * sy)
 	sprite.rotation = rot

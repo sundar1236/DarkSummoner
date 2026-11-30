@@ -5,6 +5,7 @@ const CharacterAnimationControllerClass = preload("res://scripts/combat/characte
 const OverheadHealthBarClass = preload("res://scripts/combat/overhead_health_bar.gd")
 const CoinPickupClass = preload("res://scripts/combat/coin_pickup.gd")
 const ImpactSparkVFXClass = preload("res://scripts/combat/impact_spark_vfx.gd")
+const DirectionalSprite8Class = preload("res://scripts/combat/directional_sprite_8.gd")
 
 # Comprehensive automated test suite for Phase 3:
 # Character Art, Animation, Combat Feedback, Readability, and Summoning Circle Presentation.
@@ -17,6 +18,7 @@ func _ready() -> void:
 	print("--- Running Phase 3 Character Animation & Combat Tests ---")
 	
 	test_animation_controller_state_machine()
+	test_directional_sprite_attack_flash()
 	test_timed_action_interrupts()
 	test_authored_character_visual_scenes()
 	test_authored_visual_action_tracks()
@@ -89,6 +91,35 @@ func test_animation_controller_state_machine() -> void:
 	
 	anim_ctrl.queue_free()
 	test_sprite.queue_free()
+
+
+func test_directional_sprite_attack_flash() -> void:
+	print("\n--- Test: Directional Sprite Attack Flash Feedback ---")
+	var directional := DirectionalSprite8Class.new()
+	add_child(directional)
+	var image := Image.create(8, 8, false, Image.FORMAT_RGBA8)
+	image.fill(Color.WHITE)
+	directional.sprite.texture = ImageTexture.create_from_image(image)
+	directional.is_loaded = true
+
+	directional.set_tint(Color(0.45, 0.55, 0.8, 1.0))
+	var normal_tint: Color = directional.sprite.modulate
+	directional.trigger_attack_pulse()
+	directional.update_pose("idle", 0.0, 0.016)
+	assert_true(directional.sprite.modulate != normal_tint, "Attack pulse visibly brightens the sprite")
+	assert_true(directional.sprite.modulate.r > normal_tint.r, "Attack flash raises red channel for clear impact readability")
+
+	directional.update_pose("idle", 0.2, 0.2)
+	assert_eq(directional.sprite.modulate, normal_tint, "Attack flash restores the original character tint after its duration")
+
+	directional.set_enraged(true)
+	var enraged_tint: Color = directional.sprite.modulate
+	directional.trigger_attack_pulse()
+	directional.update_pose("idle", 0.0, 0.016)
+	assert_true(directional.sprite.modulate != enraged_tint, "Attack flash remains visible while the character is enraged")
+	directional.update_pose("idle", 0.2, 0.2)
+	assert_eq(directional.sprite.modulate, enraged_tint, "Attack flash restores the enraged tint without losing the phase effect")
+	directional.queue_free()
 
 
 func test_timed_action_interrupts() -> void:
