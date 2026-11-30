@@ -192,7 +192,6 @@ func _play_model_animation(clip: String) -> void:
 	if _model_ready and is_instance_valid(enemy_8dir):
 		if clip == "attack":
 			enemy_8dir.trigger_attack_pulse()
-		enemy_8dir.update_pose(clip, anim_time, 0.016, velocity, enemy_type)
 
 func _get_attack_pose_duration() -> float:
 	match enemy_type:
@@ -263,12 +262,12 @@ func _play_authored_animation(clip_name: String, force_restart: bool = false) ->
 	if not authored_animator.animated_sprite.sprite_frames.get_animation_loop(resolved_clip):
 		authored_locked_clip = resolved_clip
 
-func _update_authored_locomotion() -> void:
+func _update_authored_locomotion(delta: float) -> void:
 	var locomotion_clip := "move" if velocity.length_squared() > 1.0 else "idle"
 	var model_clip := "attack" if _model_attack_timer > 0.0 else locomotion_clip
 	if _model_ready and is_instance_valid(enemy_8dir):
 		var pose_clip := authored_locked_clip if not authored_locked_clip.is_empty() else model_clip
-		enemy_8dir.update_pose(pose_clip, anim_time, 0.016, velocity, enemy_type)
+		enemy_8dir.update_pose(pose_clip, anim_time, delta, velocity, enemy_type)
 	if not authored_animation_active or not is_instance_valid(authored_animator):
 		return
 	if not authored_locked_clip.is_empty():
@@ -419,7 +418,7 @@ func _physics_process(delta: float) -> void:
 	attack_timer += delta
 	
 	# Keep authored clip state synchronized without changing enemy movement or timing.
-	_update_authored_locomotion()
+	_update_authored_locomotion(delta)
 	# 8-Directional and horizontal facing
 	if not is_telegraphing:
 		var face_dir := velocity if velocity.length_squared() > 9.0 else dir

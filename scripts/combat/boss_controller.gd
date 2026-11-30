@@ -195,7 +195,6 @@ func _play_model_animation(clip: String) -> void:
 	if _model_ready and is_instance_valid(boss_8dir):
 		if clip == "attack":
 			boss_8dir.trigger_attack_pulse()
-		boss_8dir.update_pose(clip, anim_time, 0.016, velocity)
 
 func _play_authored_animation(clip_name: String, force_restart: bool = false) -> void:
 	_play_model_animation(clip_name)
@@ -210,11 +209,11 @@ func _play_authored_animation(clip_name: String, force_restart: bool = false) ->
 	if not authored_animator.animated_sprite.sprite_frames.get_animation_loop(resolved_clip):
 		authored_locked_clip = resolved_clip
 
-func _update_authored_locomotion() -> void:
+func _update_authored_locomotion(delta: float) -> void:
 	var locomotion_clip := "move" if velocity.length_squared() > 1.0 else "idle"
 	if _model_ready and is_instance_valid(boss_8dir):
 		var pose_clip := authored_locked_clip if not authored_locked_clip.is_empty() else ("attack" if is_performing_attack else locomotion_clip)
-		boss_8dir.update_pose(pose_clip, anim_time, 0.016, velocity)
+		boss_8dir.update_pose(pose_clip, anim_time, delta, velocity)
 	if not authored_animation_active or not is_instance_valid(authored_animator):
 		return
 	if not authored_locked_clip.is_empty():
@@ -240,7 +239,7 @@ func _physics_process(delta: float) -> void:
 		_enter_enraged_phase()
 		
 	# The authored idle/move clip is presentation-only; movement logic remains unchanged.
-	_update_authored_locomotion()
+	_update_authored_locomotion(delta)
 	# Floating bobbing animation
 	var float_y := sin(anim_time * 2.5) * 6.0
 	sprite.position = Vector2(0, -10.0 + float_y)
