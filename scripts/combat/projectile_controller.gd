@@ -126,7 +126,7 @@ func setup(p_damage: float, p_is_crit: bool, p_dir: Vector2, p_speed: float = 55
 			tint = Color(0.78, 1.0, 0.84, 1.0)
 		elif p_type == "fireball":
 			tint = Color(1.0, 0.88, 0.72, 1.0)
-		 sprite.modulate = tint
+	sprite.modulate = tint
 	rotation = direction.angle()
 
 func _physics_process(delta: float) -> void:
