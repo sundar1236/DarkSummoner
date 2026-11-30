@@ -68,7 +68,13 @@ static func play_death(
 	if not is_instance_valid(target):
 		return null
 	var tween := _begin_tween(target)
-	tween.tween_property(target, "scale", pop_scale, duration * 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_property(target, "scale", final_scale, duration * 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-	tween.parallel().tween_property(target, "modulate:a", 0.0, duration * 0.7)
+	# Brief soul-colored death flash, then a controlled dissolve; visual wrapper only.
+	target.rotation = 0.0
+	tween.set_parallel(true)
+	tween.tween_property(target, "scale", pop_scale, duration * 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(target, "modulate", Color(1.35, 1.18, 1.55, 1.0), duration * 0.16)
+	tween.set_parallel(false)
+	tween.tween_property(target, "scale", final_scale, duration * 0.76).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	tween.parallel().tween_property(target, "modulate:a", 0.0, duration * 0.76).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.parallel().tween_property(target, "rotation", 0.12, duration * 0.76).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	return tween
