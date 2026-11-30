@@ -192,6 +192,17 @@ func complete_initial_character_selection(char_id: String) -> bool:
 	profile_changed.emit()
 	return true
 
+func set_active_character(char_id: String) -> bool:
+	# Persist the selected champion independently of whether a run has started.
+	if not unlocked_characters.has(char_id):
+		return false
+	if active_character_id == char_id:
+		return true
+	active_character_id = char_id
+	save_profile()
+	profile_changed.emit()
+	return true
+
 func unlock_character(char_id: String, shade_cost: int = 0) -> bool:
 	if is_character_unlocked(char_id):
 		return true

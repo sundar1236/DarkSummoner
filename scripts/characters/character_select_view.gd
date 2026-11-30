@@ -413,6 +413,10 @@ func _on_action_pressed() -> void:
 
 	var is_unlocked: bool = SaveManager.is_character_unlocked(ch.id) if SaveManager else true
 	if is_unlocked:
+		if SaveManager and not SaveManager.set_active_character(ch.id):
+			if AudioManager: AudioManager.play_sfx("ui_error")
+			return
+		GameManager.current_character = ch
 		if AudioManager: AudioManager.play_sfx("ui_click")
 		start_run_requested.emit(ch.id)
 	else:
