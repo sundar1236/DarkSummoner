@@ -53,6 +53,35 @@ class LineTelegraphVisual extends Node2D:
 		draw_circle(dir * length, 9.0 + pulse * 3.0, Color(1.0, 0.3, 0.2, 0.7 + pulse * 0.25))
 		draw_arc(dir * length, 16.0 + pulse * 4.0, 0.0, TAU, 24, Color(1.0, 0.48, 0.3, 0.75 + pulse * 0.2), 2.0)
 
+class EnemyDeathBurstVFX extends Node2D:
+	var age: float = 0.0
+	var duration: float = 0.28
+	var tint: Color = Color(0.72, 0.88, 1.0, 1.0)
+	var shard_count: int = 10
+	func _process(delta: float) -> void:
+		age += delta
+		if age >= duration:
+			queue_free()
+			return
+		queue_redraw()
+	func _draw() -> void:
+		var t := clampf(age / duration, 0.0, 1.0)
+		var fade := 1.0 - t
+		var radius := lerpf(8.0, 38.0, t)
+		var core := tint
+		core.a = fade * 0.8
+		draw_circle(Vector2.ZERO, lerpf(7.0, 1.0, t), core)
+		for i in range(shard_count):
+			var angle := TAU * float(i) / float(shard_count) + 0.13
+			var dir := Vector2.RIGHT.rotated(angle)
+			var inner := radius * 0.35
+			var outer := radius + (6.0 if i % 2 == 0 else -2.0)
+			var shard_color := tint
+			shard_color.a = fade * (0.9 if i % 2 == 0 else 0.55)
+			draw_line(dir * inner, dir * outer, shard_color, 3.0 if i % 3 == 0 else 2.0, true)
+			if i % 2 == 0:
+				draw_circle(dir * outer, lerpf(3.0, 0.8, t), shard_color)
+
 class EliteStrikeTelegraph extends Node2D:
 	var pulse_time: float = 0.0
 	var strike_radius: float = 52.0
@@ -793,6 +822,25 @@ func take_damage(amount: float, is_crit: bool) -> void:
 		
 	if hp <= 0.0:
 		_on_death()
+
+func _spawn_enemy_death_burst() -> void:
+	if not is_inside_tree() or not get_parent():
+		return
+	var burst := EnemyDeathBurstVFX.new()
+	burst.global_position = global_position
+	burst.z_index = 36
+	match enemy_type:
+		"swarmer":
+			burst.tint = Color(0.72, 0.95, 0.88, 1.0)
+		"cultist":
+			burst.tint = Color(0.65, 0.9, 1.0, 1.0)
+		"charger":
+			burst.tint = Color(1.0, 0.62, 0.35, 1.0)
+		"elite":
+			burst.tint = Color(1.0, 0.78, 0.3, 1.0)
+		"mini_boss":
+			burst.tint = Color(0.88, 0.56, 1.0, 1.0)
+	get_parent().add_child(burst)
 
 func _on_death() -> void:
 	if is_dead:

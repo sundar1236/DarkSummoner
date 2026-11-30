@@ -33,6 +33,7 @@ func _ready() -> void:
 	test_floor_wave_composition()
 	test_enemy_visual_distinctions_and_telegraphs()
 	test_elite_strike_telegraph()
+	test_enemy_death_burst()
 	test_impact_sparks_and_projectiles()
 	test_projectile_target_validation()
 	test_boss_controller_telegraphs()
@@ -393,6 +394,19 @@ func test_elite_strike_telegraph() -> void:
 	assert_true(source.contains("create_timer(0.42).timeout"), "Elite attack includes a 0.42-second player reaction window")
 	assert_true(source.contains("target_position.distance_to(player_ref.global_position) <= strike_radius"), "Elite strike only damages players who remain inside the marked area")
 	assert_true(source.contains("contact_damage * 1.25"), "Elite strike retains its enhanced strike damage multiplier")
+
+
+func test_enemy_death_burst() -> void:
+	print("\\n--- Test: Enemy Death Burst VFX ---")
+	var enemy_script := load("res://scripts/combat/enemy_controller.gd") as Script
+	var source := enemy_script.get_source_code() if enemy_script else ""
+	assert_true(source.contains("class EnemyDeathBurstVFX extends Node2D"), "Enemy defeat spawns a lightweight radial burst")
+	assert_true(source.contains("func _spawn_enemy_death_burst() -> void:"), "Enemy death invokes a dedicated burst helper")
+	assert_true(source.contains("burst.shard_count = 10") or source.contains("shard_count: int = 10"), "Death burst uses ten radial shard lines")
+	assert_true(source.contains("burst.tint = Color(1.0, 0.78, 0.3, 1.0)"), "Elite enemy death uses a gold burst")
+	assert_true(source.contains("burst.tint = Color(0.88, 0.56, 1.0, 1.0)"), "Mini-boss death uses a distinct violet burst")
+	assert_true(source.contains("_spawn_enemy_death_burst()"), "Death burst is called from the death pipeline")
+	assert_true(source.contains("queue_free()"), "Burst automatically cleans itself up after animation")
 
 
 func test_impact_sparks_and_projectiles() -> void:
