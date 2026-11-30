@@ -471,10 +471,12 @@ func _physics_process(delta: float) -> void:
 					charge_hit_player = true
 					is_charging = false
 					velocity = Vector2.ZERO
+					_play_attack_recovery(charge_direction)
 					attack_timer = 0.0
 				elif charge_timer <= 0.0:
 					is_charging = false
 					velocity = Vector2.ZERO
+					_play_attack_recovery(charge_direction)
 					attack_timer = 0.0
 			elif not is_telegraphing:
 				if dist > 190.0:
@@ -544,12 +546,28 @@ func _telegraph_mini_boss_slam() -> void:
 		if is_instance_valid(self) and is_inside_tree():
 			if not is_dead and is_instance_valid(player_ref) and target_position.distance_to(player_ref.global_position) <= danger_radius:
 				_deal_player_damage(contact_damage * 1.35)
+			_play_attack_recovery(Vector2.UP)
 			is_telegraphing = false
 	)
+
+func _play_attack_recovery(direction: Vector2) -> void:
+	if not is_instance_valid(visual_root) or is_dead:
+		return
+	var intensity := 1.0
+	match enemy_type:
+		"elite":
+			intensity = 1.2
+		"mini_boss":
+			intensity = 1.45
+		"charger":
+			intensity = 1.15
+	CombatSpriteFeedbackClass.play_attack_recovery(visual_root, intensity, direction)
+
 
 func _lunge_attack(dir: Vector2) -> void:
 	_play_authored_animation("attack", true)
 	lunge_offset = dir * 14.0
+	_play_attack_recovery(dir)
 
 func _telegraph_cultist_attack(dir: Vector2) -> void:
 	if is_dead or is_telegraphing or not is_inside_tree():
@@ -577,6 +595,7 @@ func _telegraph_cultist_attack(dir: Vector2) -> void:
 		is_telegraphing = false
 		if is_instance_valid(self) and is_inside_tree() and hp > 0.0:
 			_fire_cultist_projectile(dir)
+			_play_attack_recovery(dir)
 	)
 
 
