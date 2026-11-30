@@ -17,6 +17,7 @@ var lifetime: float = 2.0
 var is_homing: bool = false
 var homing_turn_speed: float = 4.0
 var has_burn: bool = false
+var burn_damage: float = 6.0
 var has_life_steal: bool = false
 
 var sprite: Sprite2D
@@ -213,7 +214,7 @@ func _handle_hit(target: Node) -> void:
 				spark.setup(is_crit, global_position, -direction, p_tint)
 				get_parent().add_child(spark)
 			if has_burn and target.has_method("apply_burn"):
-				target.apply_burn(6.0, 3)
+				target.apply_burn(burn_damage, 3)
 			if has_life_steal:
 				GameManager.heal_player(damage * 0.15)
 				

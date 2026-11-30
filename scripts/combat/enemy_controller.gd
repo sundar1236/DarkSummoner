@@ -110,6 +110,7 @@ var health_bar: ProgressBar
 var elite_aura: Node2D
 var burn_stacks: int = 0
 var burn_timer: float = 0.0
+var burn_tick_damage: float = 5.0
 
 var anim_time: float = 0.0
 var lunge_offset: Vector2 = Vector2.ZERO
@@ -645,7 +646,10 @@ func _deal_player_damage(amount: float) -> void:
 		player_ref.take_player_damage(amount)
 
 func apply_burn(amount: float, duration: int) -> void:
-	burn_stacks = max(burn_stacks, duration)
+	if is_dead or amount <= 0.0 or duration <= 0:
+		return
+	burn_stacks = maxi(burn_stacks, duration)
+	burn_tick_damage = maxf(burn_tick_damage, amount)
 	take_damage(amount, false)
 
 func _handle_burn(delta: float) -> void:
@@ -655,7 +659,9 @@ func _handle_burn(delta: float) -> void:
 	if burn_timer >= 1.0:
 		burn_timer = 0.0
 		burn_stacks -= 1
-		take_damage(5.0, false)
+		take_damage(burn_tick_damage, false)
+		if burn_stacks <= 0:
+			burn_tick_damage = 5.0
 
 
 func _apply_enemy_health_bar_style(hp_ratio: float) -> void:

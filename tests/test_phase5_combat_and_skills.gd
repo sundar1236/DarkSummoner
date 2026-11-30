@@ -471,6 +471,32 @@ func test_skill_stat_application_and_progression() -> void:
 	GameManager.apply_run_skill("void_aegis") # Rank 2
 	GameManager.apply_run_skill("void_aegis") # Rank 3 (Mastery: +1 Revive)
 	assert_true(GameManager.get_available_revives() >= 1, "Void Aegis Mastery granted an extra revive")
+	var aegis_stats := GameManager.get_player_effective_stats()
+	assert_true(is_equal_approx(float(aegis_stats.get("damage_reduction", 0.0)), 0.35), "Void Aegis mastery applies 35% incoming damage reduction")
+	assert_true(is_equal_approx(float(aegis_stats.get("reflect_damage", 0.0)), 0.25), "Void Aegis reflects 25% of prevented damage")
+	var hp_before_aegis_hit := GameManager.player_hp
+	GameManager.damage_player(20.0)
+	assert_true(is_equal_approx(hp_before_aegis_hit - GameManager.player_hp, 13.0), "Aegis damage reduction is applied to actual incoming damage")
+	GameManager.run_learned_skills.clear()
+	GameManager.run_skill_modifiers.clear()
+	GameManager.run_skill_evolutions.clear()
+	GameManager.run_skill_evolution_modifiers.clear()
+	GameManager.apply_run_skill("hellfire_infusion")
+	assert_true(is_equal_approx(float(GameManager.get_player_effective_stats().get("burn_damage", 0.0)), 6.0), "Hellfire rank 1 applies its advertised burn damage")
+	GameManager.apply_run_skill("hellfire_infusion")
+	assert_true(is_equal_approx(float(GameManager.get_player_effective_stats().get("burn_damage", 0.0)), 10.0), "Hellfire rank 2 increases burn damage")
+	GameManager.apply_run_skill("hellfire_infusion")
+	assert_true(is_equal_approx(float(GameManager.get_player_effective_stats().get("burn_damage", 0.0)), 15.0), "Hellfire mastery increases burn damage to 15")
+	GameManager.run_learned_skills.clear()
+	GameManager.run_skill_modifiers.clear()
+	GameManager.apply_run_skill("thunder_tempest")
+	assert_true(int(GameManager.get_player_effective_stats().get("lightning_extra_pierce", 0)) == 1, "Thunder Tempest rank 1 adds a lightning pierce")
+	GameManager.apply_run_skill("thunder_tempest")
+	assert_true(int(GameManager.get_player_effective_stats().get("lightning_extra_pierce", 0)) == 3, "Thunder Tempest rank 2 scales lightning pierce to three")
+	GameManager.run_learned_skills.clear()
+	GameManager.run_skill_modifiers.clear()
+	GameManager.apply_run_skill("phantom_dash")
+	assert_true(is_equal_approx(float(GameManager.get_player_effective_stats().get("dodge_cdr", 0.0)), 0.25), "Phantom Dash rank 1 reduces dodge cooldown by 25%")
 
 
 # 6. Test skill evolution recipes and fallback choices

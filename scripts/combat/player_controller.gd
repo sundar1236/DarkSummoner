@@ -767,6 +767,7 @@ func _fire_basic_attack() -> void:
 	
 	if stats.get("burn_on_hit", false) or stats.get("synergies", {}).get("has_burn_on_hit", false):
 		proj.has_burn = true
+		proj.burn_damage = float(stats.get("burn_damage", 6.0))
 	if stats.get("life_steal", false) or stats.get("synergies", {}).get("has_life_steal", false):
 		proj.has_life_steal = true
 		
@@ -782,7 +783,9 @@ func _fire_basic_attack() -> void:
 		get_parent().add_child(extra_proj)
 		extra_proj.global_position = attack_origin
 		extra_proj.setup(final_dmg * 0.75, is_crit, side_dir, p_speed, attack_type, true)
-		if proj.has_burn: extra_proj.has_burn = true
+		if proj.has_burn:
+			extra_proj.has_burn = true
+			extra_proj.burn_damage = proj.burn_damage
 		if proj.has_life_steal: extra_proj.has_life_steal = true
 		
 	if AudioManager:
@@ -1052,12 +1055,31 @@ func _handle_autonomous_projectiles(delta: float) -> void:
 				get_parent().add_child(proj)
 				proj.global_position = global_position
 				proj.setup(float(stats.get("atk", 20.0)) * 0.8, true, dir, 750.0, "lightning", true)
+				proj.pierce_count = 1 + int(stats.get("lightning_extra_pierce", 0))
 
 func take_player_damage(amount: float) -> void:
 	if is_invulnerable or GameManager.player_hp <= 0:
 		return
 		
+	var combat_stats: Dictionary = GameManager.get_player_effective_stats()
+	var defense: float = clampf(float(combat_stats.get("damage_reduction", 0.0)), 0.0, 0.75)
+	var reflect_ratio: float = clampf(float(combat_stats.get("reflect_damage", 0.0)), 0.0, 1.0)
 	GameManager.damage_player(amount)
+	var reflected_damage := amount * defense * reflect_ratio
+	if reflected_damage > 0.0:
+		var nearest_enemy: Node2D = null
+		var nearest_distance := 280.0 * 280.0
+		for candidate in get_tree().get_nodes_in_group("enemies"):
+			if not is_instance_valid(candidate) or not candidate is Node2D:
+				continue
+			if ("is_dead" in candidate and candidate.is_dead) or ("hp" in candidate and candidate.hp <= 0.0):
+				continue
+			var distance := global_position.distance_squared_to(candidate.global_position)
+			if distance < nearest_distance:
+				nearest_distance = distance
+				nearest_enemy = candidate
+		if nearest_enemy and nearest_enemy.has_method("take_damage"):
+			nearest_enemy.take_damage(reflected_damage, false)
 	_trigger_camera_impact(5.5, 0.16)
 	
 	# Hurt interrupt in animation controller

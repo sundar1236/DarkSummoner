@@ -243,7 +243,11 @@ func get_player_effective_stats() -> Dictionary:
 		"crit_chance": final_crit,
 		"attack_rate": final_atk_rate,
 		"burn_on_hit": run_skill_modifiers.get("burn_on_hit", false) or run_skill_evolution_modifiers.get("burn_on_hit", false),
+		"burn_damage": maxf(6.0, float(run_skill_modifiers.get("burn_damage", 6.0)) + float(run_skill_evolution_modifiers.get("burn_damage", 0.0))),
 		"chain_lightning": run_skill_modifiers.get("chain_lightning", false) or run_skill_evolution_modifiers.get("chain_lightning", false),
+		"lightning_extra_pierce": int(run_skill_modifiers.get("lightning_extra_pierce", 0)) + int(run_skill_evolution_modifiers.get("lightning_extra_pierce", 0)),
+		"damage_reduction": clampf(float(run_skill_modifiers.get("damage_reduction", 0.0)) + float(run_skill_evolution_modifiers.get("damage_reduction", 0.0)), 0.0, 0.75),
+		"reflect_damage": clampf(float(run_skill_modifiers.get("reflect_damage", 0.0)) + float(run_skill_evolution_modifiers.get("reflect_damage", 0.0)), 0.0, 1.0),
 		"life_steal": run_skill_modifiers.get("life_steal", false) or run_skill_evolution_modifiers.get("life_steal", false),
 		"dodge_cdr": float(run_skill_modifiers.get("dodge_cdr", 0.0)),
 		"extra_projectiles": int(run_skill_modifiers.get("extra_projectiles", 0)) + int(run_skill_evolution_modifiers.get("extra_projectiles", 0)),
@@ -412,9 +416,11 @@ func heal_player(amount: float) -> void:
 	player_hp_changed.emit(player_hp, player_max_hp)
 
 func damage_player(amount: float) -> void:
-	if player_hp <= 0:
+	if player_hp <= 0 or amount <= 0.0:
 		return
-	player_hp = maxf(0.0, player_hp - amount)
+	var defense: float = clampf(float(get_player_effective_stats().get("damage_reduction", 0.0)), 0.0, 0.75)
+	var applied_damage := amount * (1.0 - defense)
+	player_hp = maxf(0.0, player_hp - applied_damage)
 	player_hp_changed.emit(player_hp, player_max_hp)
 	if player_hp <= 0:
 		on_player_death()

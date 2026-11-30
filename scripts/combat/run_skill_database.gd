@@ -24,17 +24,17 @@ static func init_database() -> void:
 	s_flurry.stat_type = "atk"
 	s_flurry.ranks = [
 		{
-			"desc": "Unleashes 2 extra piercing obsidian blades with every combo swing.",
+			"desc": "Adds one piercing obsidian blade to each basic attack.",
 			"stat_arrow": "ATK PWR ↑↑↑↑",
 			"mods": {"bonus_atk": 15.0, "bonus_atk_speed": 0.15, "extra_projectiles": 1}
 		},
 		{
-			"desc": "Fires 4 extra piercing blades and widens projectile arc by 30%.",
+			"desc": "Adds two piercing blades to each basic attack.",
 			"stat_arrow": "ATK PWR ↑↑↑↑↑",
 			"mods": {"bonus_atk": 30.0, "bonus_atk_speed": 0.30, "extra_projectiles": 2}
 		},
 		{
-			"desc": "Mastery: Blade storm creates an explosive 8-blade nova on every 3rd strike.",
+			"desc": "Mastery: Adds four piercing blades to each basic attack and +50 ATK.",
 			"stat_arrow": "MAX MASTERY ★★★",
 			"mods": {"bonus_atk": 50.0, "bonus_atk_speed": 0.45, "extra_projectiles": 4}
 		}
@@ -52,19 +52,19 @@ static func init_database() -> void:
 	s_thunder.stat_type = "chain_lightning"
 	s_thunder.ranks = [
 		{
-			"desc": "Calls down fork lightning every 3s, arcing across 3 nearby enemies.",
+			"desc": "Fires a piercing lightning bolt at the nearest enemy every 2.5 seconds.",
 			"stat_arrow": "LIGHTNING PWR ↑↑↑",
-			"mods": {"chain_lightning": true, "bonus_crit": 0.08}
+			"mods": {"chain_lightning": true, "lightning_extra_pierce": 1, "bonus_crit": 0.08}
 		},
 		{
-			"desc": "Lightning strikes 5 targets, dealing +50% shock damage with brief stun.",
+			"desc": "Lightning bolts pierce up to 4 enemies.",
 			"stat_arrow": "LIGHTNING PWR ↑↑↑↑",
-			"mods": {"chain_lightning": true, "bonus_crit": 0.16, "bonus_atk": 12.0}
+			"mods": {"chain_lightning": true, "lightning_extra_pierce": 3, "bonus_crit": 0.16, "bonus_atk": 12.0}
 		},
 		{
-			"desc": "Mastery: Fork lightning strikes twice per burst with guaranteed critical hits.",
+			"desc": "Mastery: Lightning bolts pierce up to 6 enemies and gain +25 ATK.",
 			"stat_arrow": "MAX MASTERY ★★★",
-			"mods": {"chain_lightning": true, "bonus_crit": 0.25, "bonus_atk": 25.0}
+			"mods": {"chain_lightning": true, "lightning_extra_pierce": 5, "bonus_crit": 0.25, "bonus_atk": 25.0}
 		}
 	]
 	_register(s_thunder)
@@ -80,19 +80,19 @@ static func init_database() -> void:
 	s_fire.stat_type = "burn"
 	s_fire.ranks = [
 		{
-			"desc": "Attacks ignite enemies, dealing burning damage over 3 seconds.",
+			"desc": "Attacks ignite enemies for 3 seconds; burn ticks deal 6 damage.",
 			"stat_arrow": "BURN DMG ↑↑",
-			"mods": {"burn_on_hit": true, "bonus_atk": 6.0}
+			"mods": {"burn_on_hit": true, "burn_damage": 6.0, "bonus_atk": 6.0}
 		},
 		{
-			"desc": "Burn damage doubled; burning targets deal 20% reduced contact damage.",
+			"desc": "Burn ticks deal 10 damage and your attacks gain +14 ATK.",
 			"stat_arrow": "BURN DMG ↑↑↑",
-			"mods": {"burn_on_hit": true, "bonus_atk": 14.0}
+			"mods": {"burn_on_hit": true, "burn_damage": 10.0, "bonus_atk": 14.0}
 		},
 		{
-			"desc": "Mastery: Slaying a burning foe triggers a scorching fiery detonation.",
+			"desc": "Mastery: Burn ticks deal 15 damage and your attacks gain +25 ATK.",
 			"stat_arrow": "MAX MASTERY ★★★",
-			"mods": {"burn_on_hit": true, "bonus_atk": 25.0}
+			"mods": {"burn_on_hit": true, "burn_damage": 15.0, "bonus_atk": 25.0}
 		}
 	]
 	_register(s_fire)
@@ -108,19 +108,19 @@ static func init_database() -> void:
 	s_aegis.stat_type = "hp"
 	s_aegis.ranks = [
 		{
-			"desc": "Null-matter ward increases Max HP by +40 and absorbs 15% incoming damage.",
+			"desc": "Null-matter ward adds 40 Max HP and reduces incoming damage by 15%.",
 			"stat_arrow": "DEF & HP ↑↑↑",
-			"mods": {"bonus_hp": 40.0}
+			"mods": {"bonus_hp": 40.0, "damage_reduction": 0.15}
 		},
 		{
-			"desc": "Increases Max HP by +80 and reflects 25% absorbed damage back to attackers.",
+			"desc": "Adds 80 Max HP, reduces incoming damage by 25%, and reflects 25% of the prevented damage.",
 			"stat_arrow": "DEF & HP ↑↑↑↑",
-			"mods": {"bonus_hp": 80.0, "bonus_atk": 8.0}
+			"mods": {"bonus_hp": 80.0, "bonus_atk": 8.0, "damage_reduction": 0.25, "reflect_damage": 0.25}
 		},
 		{
-			"desc": "Mastery: Grants an arcane shield that completely negates one fatal hit per floor.",
+			"desc": "Mastery: Adds 130 Max HP, reduces incoming damage by 35%, and grants one extra revive.",
 			"stat_arrow": "MAX MASTERY ★★★",
-			"mods": {"bonus_hp": 130.0, "bonus_atk": 16.0, "extra_revive": 1}
+			"mods": {"bonus_hp": 130.0, "bonus_atk": 16.0, "damage_reduction": 0.35, "reflect_damage": 0.25, "extra_revive": 1}
 		}
 	]
 	_register(s_aegis)
@@ -136,17 +136,17 @@ static func init_database() -> void:
 	s_blood.stat_type = "life_steal"
 	s_blood.ranks = [
 		{
-			"desc": "Defeating enemies restores 5 HP and grants +10% move speed for 2 seconds.",
+			"desc": "Defeating an enemy restores 5 HP.",
 			"stat_arrow": "SUSTAIN & SPD ↑↑",
 			"mods": {"life_steal": true, "hp_on_kill": 5.0}
 		},
 		{
-			"desc": "HP restore increased to 10 per kill; weapon strikes siphon 8% life.",
+			"desc": "Defeating an enemy restores 10 HP; attacks also restore 15% of projectile damage as HP.",
 			"stat_arrow": "LIFE STEAL ↑↑↑",
 			"mods": {"life_steal": true, "hp_on_kill": 10.0, "bonus_atk": 10.0}
 		},
 		{
-			"desc": "Mastery: Defeating elite monsters or bosses instantly restores 30% Max HP.",
+			"desc": "Mastery: Defeating an enemy restores 18 HP; attacks also restore 15% of projectile damage as HP.",
 			"stat_arrow": "MAX MASTERY ★★★",
 			"mods": {"life_steal": true, "hp_on_kill": 18.0, "bonus_atk": 20.0}
 		}
@@ -169,12 +169,12 @@ static func init_database() -> void:
 			"mods": {"bonus_speed": 35.0, "dodge_cdr": 0.25}
 		},
 		{
-			"desc": "Dodge leaves behind a shadow decoy that draws enemy attacks and explodes.",
+			"desc": "Reduces dodge cooldown by 40% and increases movement speed by 60.",
 			"stat_arrow": "AGILITY & SPD ↑↑↑↑",
 			"mods": {"bonus_speed": 60.0, "dodge_cdr": 0.40}
 		},
 		{
-			"desc": "Mastery: Dodging through enemies executes an instant counter-cleave.",
+			"desc": "Mastery: Reduces dodge cooldown by 55%, increases movement speed by 85, and adds +15 ATK.",
 			"stat_arrow": "MAX MASTERY ★★★",
 			"mods": {"bonus_speed": 85.0, "dodge_cdr": 0.55, "bonus_atk": 15.0}
 		}
@@ -225,12 +225,12 @@ static func init_database() -> void:
 			"mods": {"bonus_crit": 0.15, "bonus_atk": 12.0}
 		},
 		{
-			"desc": "Critical strikes cause enemies to bleed profusely for 50% extra damage.",
+			"desc": "Adds +28% critical chance and +25 ATK.",
 			"stat_arrow": "CRIT PWR ↑↑↑↑↑",
 			"mods": {"bonus_crit": 0.28, "bonus_atk": 25.0}
 		},
 		{
-			"desc": "Mastery: Consecutive critical hits grant unstoppable frenzy velocity.",
+			"desc": "Mastery: Adds +40% critical chance, +45 ATK, and +35% attack speed.",
 			"stat_arrow": "MAX MASTERY ★★★",
 			"mods": {"bonus_crit": 0.40, "bonus_atk": 45.0, "bonus_atk_speed": 0.35}
 		}
