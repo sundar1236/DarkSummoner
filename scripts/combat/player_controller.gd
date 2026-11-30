@@ -555,7 +555,7 @@ func _handle_movement(_delta: float) -> void:
 			move_and_slide()
 			# Emit shadow afterimages during dash
 			afterimage_timer += _delta
-			if afterimage_timer >= 0.05:
+			if afterimage_timer >= 0.07:
 				afterimage_timer = 0.0
 				_spawn_afterimage()
 			return
@@ -884,9 +884,9 @@ func _spawn_afterimage() -> void:
 	if SaveManager and bool(SaveManager.settings_data.get("reduced_motion", false)):
 		return
 	var afterimage := ShadowAfterimage.new()
-	var tint := Color(0.65, 0.25, 1.0, 0.6)
+	var tint := Color(0.65, 0.25, 1.0, 0.42)
 	if GameManager.current_character:
-		tint = Color(GameManager.current_character.primary_color.r, GameManager.current_character.primary_color.g, GameManager.current_character.primary_color.b, 0.65)
+		tint = Color(GameManager.current_character.primary_color.r, GameManager.current_character.primary_color.g, GameManager.current_character.primary_color.b, 0.48)
 	if _model_ready and is_instance_valid(sprite_8dir) and is_instance_valid(sprite_8dir.sprite) and sprite_8dir.sprite.texture:
 		var s: Sprite2D = sprite_8dir.sprite
 		afterimage.setup(s.texture, global_position + s.position, s.rotation, false, tint, s.scale, s.hframes, s.frame)
