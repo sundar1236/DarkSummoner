@@ -19,22 +19,39 @@ class EliteAuraVisual extends Node2D:
 class DangerRingTelegraph extends Node2D:
 	var danger_radius: float = 112.0
 	func _draw() -> void:
-		draw_circle(Vector2.ZERO, danger_radius, Color(0.9, 0.08, 0.12, 0.18))
-		draw_arc(Vector2.ZERO, danger_radius, 0.0, TAU, 40, Color(1.0, 0.22, 0.2, 0.9), 4.0)
+		draw_circle(Vector2.ZERO, danger_radius, Color(0.9, 0.08, 0.12, 0.22))
+		draw_arc(Vector2.ZERO, danger_radius, 0.0, TAU, 48, Color(1.0, 0.28, 0.22, 0.95), 5.0)
+		draw_arc(Vector2.ZERO, danger_radius * 0.82, 0.0, TAU, 48, Color(1.0, 0.35, 0.25, 0.35), 2.0)
+		for i in range(8):
+			var angle := TAU * float(i) / 8.0
+			var direction := Vector2.RIGHT.rotated(angle)
+			draw_line(direction * (danger_radius - 10.0), direction * (danger_radius + 5.0), Color(1.0, 0.62, 0.35, 0.95), 3.0)
+		draw_circle(Vector2.ZERO, 8.0, Color(1.0, 0.2, 0.2, 0.55))
 
 class LineTelegraphVisual extends Node2D:
 	var dir: Vector2 = Vector2.RIGHT
 	var length: float = 260.0
 	var col: Color = Color(1.0, 0.25, 0.35, 0.65)
 	func _draw() -> void:
-		draw_line(Vector2.ZERO, dir * length, col, 3.0)
-		draw_circle(dir * length, 6.0, col)
+		var perp := dir.orthogonal().normalized()
+		draw_line(perp * 7.0, dir * length + perp * 7.0, Color(1.0, 0.12, 0.18, 0.28), 14.0)
+		draw_line(Vector2.ZERO, dir * length, col, 4.0)
+		draw_line(Vector2.ZERO, dir * length, Color(1.0, 0.72, 0.5, 0.8), 1.5)
+		draw_circle(dir * length, 9.0, Color(1.0, 0.3, 0.2, 0.8))
+		draw_arc(dir * length, 16.0, 0.0, TAU, 20, Color(1.0, 0.48, 0.3, 0.9), 2.0)
 
 class ChargeTelegraphVisual extends Node2D:
 	var dir: Vector2 = Vector2.RIGHT
 	func _draw() -> void:
-		draw_line(Vector2.ZERO, dir * 320.0, Color(1.0, 0.28, 0.18, 0.8), 5.0)
-		draw_circle(dir * 320.0, 8.0, Color(1.0, 0.35, 0.2, 0.9))
+		var perp := dir.orthogonal().normalized()
+		var end_point := dir * 320.0
+		var warning_color := Color(1.0, 0.28, 0.18, 0.9)
+		draw_line(perp * 14.0, end_point + perp * 14.0, Color(1.0, 0.2, 0.12, 0.22), 28.0)
+		draw_line(-perp * 14.0, end_point - perp * 14.0, Color(1.0, 0.2, 0.12, 0.22), 28.0)
+		draw_line(Vector2.ZERO, end_point, warning_color, 5.0)
+		draw_line(Vector2.ZERO, end_point, Color(1.0, 0.72, 0.42, 0.8), 1.5)
+		draw_circle(end_point, 10.0, warning_color)
+		draw_arc(end_point, 20.0, 0.0, TAU, 24, Color(1.0, 0.5, 0.3, 0.9), 3.0)
 
 # Unified 2.5D enemy controller for swarmers, ranged cultists, charging hunters, and elite brutes.
 # Features distinct telegraph indicators, elite visual auras, crisp hit-flashes, and coin drops.
