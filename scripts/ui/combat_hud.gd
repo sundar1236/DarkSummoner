@@ -76,6 +76,7 @@ func _ready() -> void:
 	if btn_potion:
 		btn_potion.icon = TextureLoader.get_texture("res://assets/art/ui/btn_potion.png")
 		btn_potion.expand_icon = true
+	_apply_action_button_styles()
 		
 	_connect_signals()
 	_apply_hud_readability()
@@ -106,7 +107,7 @@ func _connect_signals() -> void:
 	GameManager.player_hp_changed.connect(_on_hp_changed)
 	GameManager.gold_changed.connect(func(g: int): if gold_label: gold_label.text = str(g))
 	GameManager.run_shades_changed.connect(func(s: int): if shades_label: shades_label.text = str(s))
-	GameManager.potion_count_changed.connect(func(p: int): if potion_count_label: potion_count_label.text = "x%d" % p)
+	GameManager.potion_count_changed.connect(_on_potion_count_changed)
 	
 	# XP and Level Progression signals
 	GameManager.run_xp_changed.connect(_on_xp_changed)
@@ -124,6 +125,7 @@ func _update_displays() -> void:
 		shades_label.text = str(GameManager.run_shades)
 	if potion_count_label:
 		potion_count_label.text = "x%d" % GameManager.potions
+	_on_potion_count_changed(GameManager.potions)
 	_on_hp_changed(GameManager.player_hp, GameManager.player_max_hp)
 	_on_xp_changed(GameManager.run_xp, GameManager.run_xp_to_next)
 	update_revives_display()
@@ -329,3 +331,37 @@ func _set_button_font_size(button: Button, size: int) -> void:
 	if button:
 		button.add_theme_font_size_override("font_size", size)
 		button.focus_mode = Control.FOCUS_NONE
+
+func _apply_action_button_styles() -> void:
+	_style_action_button(btn_skill, Color(0.22, 0.16, 0.38, 0.96), Color(0.68, 0.42, 1.0, 1.0))
+	_style_action_button(btn_dodge, Color(0.12, 0.26, 0.38, 0.96), Color(0.35, 0.82, 1.0, 1.0))
+	_style_action_button(btn_potion, Color(0.24, 0.20, 0.12, 0.96), Color(1.0, 0.76, 0.30, 1.0))
+
+func _style_action_button(button: Button, base_color: Color, accent_color: Color) -> void:
+	if not button:
+		return
+	button.add_theme_stylebox_override("normal", _make_action_style(base_color, accent_color, 2))
+	button.add_theme_stylebox_override("hover", _make_action_style(base_color.lightened(0.14), accent_color.lightened(0.08), 3))
+	button.add_theme_stylebox_override("pressed", _make_action_style(base_color.darkened(0.18), accent_color, 3))
+	button.add_theme_stylebox_override("disabled", _make_action_style(Color(0.10, 0.11, 0.14, 0.88), Color(0.35, 0.36, 0.42, 0.65), 1))
+	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	button.add_theme_color_override("font_color", accent_color)
+	button.add_theme_color_override("font_disabled_color", Color(0.55, 0.56, 0.62, 0.9))
+
+func _make_action_style(fill: Color, outline: Color, outline_width: int) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = outline
+	style.set_border_width_all(outline_width)
+	style.set_corner_radius_all(42)
+	style.set_content_margin_all(6.0)
+	style.shadow_color = Color(0.0, 0.0, 0.0, 0.42)
+	style.shadow_size = 5
+	style.shadow_offset = Vector2(0, 2)
+	return style
+
+func _on_potion_count_changed(count: int) -> void:
+	if potion_count_label:
+		potion_count_label.text = "x%d" % count
+	if btn_potion:
+		btn_potion.disabled = count <= 0
