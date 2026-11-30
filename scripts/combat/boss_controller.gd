@@ -102,6 +102,7 @@ var authored_locked_clip: String = ""
 var enrage_aura: EnrageAuraVisual
 
 var is_enraged: bool = false
+var is_final_phase: bool = false
 var is_performing_attack: bool = false
 var damage_multiplier: float = 1.0
 var attack_cooldown: float = 2.8
@@ -235,9 +236,11 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(player_ref):
 		return
 		
-	# Check enrage threshold at 50% HP
+	# Phase 2 at 50% HP; phase 3 at 25% HP.
 	if not is_enraged and (hp / max_hp) <= 0.5:
 		_enter_enraged_phase()
+	if not is_final_phase and (hp / max_hp) <= 0.25:
+		_enter_final_phase()
 		
 	# The authored idle/move clip is presentation-only; movement logic remains unchanged.
 	_update_authored_locomotion(delta)
@@ -257,7 +260,7 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		
 		attack_timer += delta
-		var threshold := 1.6 if is_enraged else attack_cooldown
+		var threshold := 1.15 if is_final_phase else (1.6 if is_enraged else attack_cooldown)
 		if attack_timer >= threshold:
 			attack_timer = 0.0
 			_execute_next_attack()
@@ -284,6 +287,27 @@ func _enter_enraged_phase() -> void:
 	var tween := create_tween()
 	tween.tween_property(visual_root, "modulate", Color(1.22, 0.72, 1.25, 1.0), 0.35)
 	tween.tween_property(visual_root, "modulate", Color.WHITE, 0.25)
+
+func _enter_final_phase() -> void:
+	is_final_phase = true
+	is_enraged = true
+	attack_timer = 0.0
+	attack_cooldown = 1.15
+	move_speed *= 1.18
+	if _model_ready and is_instance_valid(boss_8dir):
+		boss_8dir.set_enraged(true)
+	if is_instance_valid(visual_root):
+		var phase_tween := visual_root.create_tween()
+		phase_tween.tween_property(visual_root, "scale", Vector2(1.18, 0.88), 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		phase_tween.tween_property(visual_root, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		visual_root.modulate = Color(1.25, 0.55, 0.62, 1.0)
+		var tint_tween := visual_root.create_tween()
+		tint_tween.tween_property(visual_root, "modulate", Color(1.0, 0.76, 0.8, 1.0), 0.45)
+	if AudioManager:
+		AudioManager.play_sfx("boss_warning")
+	var cam := get_viewport().get_camera_2d()
+	if cam and cam.has_method("apply_impact"):
+		cam.apply_boss_phase_impact()
 
 func _play_attack_recovery(direction: Vector2, intensity: float = 1.6) -> void:
 	if not is_instance_valid(visual_root) or is_dead:
@@ -428,7 +452,7 @@ func _attack_nova_ring() -> void:
 		if is_dead or not is_inside_tree():
 			is_performing_attack = false
 			return
-		var count: int = 14 if is_enraged else 11
+		var count: int = 18 if is_final_phase else (14 if is_enraged else 11)
 		var parent_node := get_parent()
 		if not parent_node:
 			is_performing_attack = false
@@ -513,6 +537,9 @@ func take_damage(amount: float, is_crit: bool) -> void:
 	if is_instance_valid(player_ref):
 		recoil_direction = global_position - player_ref.global_position
 	_play_authored_animation("hurt", true)
+	# Final phase is announced at 25% HP and intensifies the fight's feedback.
+	if not is_final_phase and (hp / max_hp) <= 0.25:
+		_enter_final_phase()
 	# Boss impacts carry more weight and recover to a subtle enrage tint when active.
 	var boss_hit_tint := Color(1.0, 0.78, 0.78, 1.0) if is_enraged else Color.WHITE
 	CombatSpriteFeedbackClass.play_hit(visual_root, recoil_direction, 1.38, boss_hit_tint)
