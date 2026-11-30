@@ -184,8 +184,11 @@ func _ready() -> void:
 	_setup_info_modal()
 	_setup_gear_detail_modal()
 	
-	if SaveManager and not SaveManager.active_character_id.is_empty():
-		current_char_id = SaveManager.active_character_id
+	if SaveManager:
+		if not SaveManager.active_character_id.is_empty():
+			current_char_id = SaveManager.active_character_id
+		hunter_stars = int(SaveManager.character_stars.get("shadow_hunter", 1))
+	_refresh_hunter_star_up_button()
 	refresh_loadout()
 	_switch_subtab(active_subtab)
 
@@ -786,30 +789,61 @@ func _select_character(char_id: String) -> void:
 	show_toast("Switched Active Hero: %s" % char_name_badge.text)
 
 func _on_star_up_hunter() -> void:
-	if SaveManager:
-		if SaveManager.star_up_character("shadow_hunter"):
-			hunter_stars = SaveManager.character_stars.get("shadow_hunter", hunter_stars + 1)
-			_update_character_ui()
-			show_toast("★ Shadow Hunter Star Up (%d★)! +280 ATK, +950 HP" % hunter_stars)
-			star_up_requested.emit("shadow_hunter")
-		else:
-			var cur_s: int = SaveManager.character_stars.get("shadow_hunter", 1)
-			var cost_shards: int = cur_s * 15
-			var cost_gold: int = cur_s * 800
-			var cur_shards: int = SaveManager.character_shards.get("shadow_hunter", 0)
-			if cur_shards < cost_shards:
-				if AudioManager: AudioManager.play_sfx("ui_error")
-				show_toast("Need %d Shadow Shards! (Have %d)" % [cost_shards, cur_shards])
-			else:
-				if AudioManager: AudioManager.play_sfx("ui_error")
-				show_toast("Need 🪙 %d Gold!" % cost_gold)
-	else:
-		if hunter_stars < 6:
-			hunter_stars += 1
-			if AudioManager: AudioManager.play_sfx("upgrade")
-			_update_character_ui()
-			show_toast("★ Shadow Hunter Star Up (%d★)!" % hunter_stars)
-			star_up_requested.emit("shadow_hunter")
+	if not SaveManager:
+		if AudioManager: AudioManager.play_sfx("ui_error")
+		show_toast("Character progression is unavailable")
+		return
+
+	var current_stars: int = int(SaveManager.character_stars.get("shadow_hunter", 1))
+	if current_stars >= 6:
+		if AudioManager: AudioManager.play_sfx("ui_error")
+		show_toast("Shadow Hunter has reached the 6★ limit")
+		_refresh_hunter_star_up_button()
+		return
+
+	var shard_cost := current_stars * 15
+	var gold_cost := current_stars * 800
+	var available_shards: int = int(SaveManager.character_shards.get("shadow_hunter", 0))
+	if available_shards < shard_cost:
+		if AudioManager: AudioManager.play_sfx("ui_error")
+		show_toast("Need %d Shadow Shards (you have %d)" % [shard_cost, available_shards])
+		return
+	if int(SaveManager.profile_gold) < gold_cost:
+		if AudioManager: AudioManager.play_sfx("ui_error")
+		show_toast("Need %d Gold (you have %d)" % [gold_cost, int(SaveManager.profile_gold)])
+		return
+
+	if not SaveManager.star_up_character("shadow_hunter"):
+		if AudioManager: AudioManager.play_sfx("ui_error")
+		show_toast("Star upgrade failed — check your resources and try again")
+		_refresh_hunter_star_up_button()
+		return
+
+	hunter_stars = int(SaveManager.character_stars.get("shadow_hunter", current_stars + 1))
+	_update_character_ui()
+	show_toast("Shadow Hunter upgraded to %d★" % hunter_stars)
+	star_up_requested.emit("shadow_hunter")
+
+func _refresh_hunter_star_up_button() -> void:
+	if not btn_star_up_hunter:
+		return
+	if not SaveManager:
+		btn_star_up_hunter.text = "UNAVAILABLE"
+		btn_star_up_hunter.disabled = true
+		return
+
+	hunter_stars = int(SaveManager.character_stars.get("shadow_hunter", 1))
+	if hunter_stars >= 6:
+		btn_star_up_hunter.text = "MAX STAR"
+		btn_star_up_hunter.disabled = true
+		btn_star_up_hunter.tooltip_text = "Shadow Hunter has reached the maximum star level."
+		return
+
+	var shard_cost := hunter_stars * 15
+	var gold_cost := hunter_stars * 800
+	btn_star_up_hunter.text = "STAR UP\n%d SHARDS · %d GOLD" % [shard_cost, gold_cost]
+	btn_star_up_hunter.disabled = false
+	btn_star_up_hunter.tooltip_text = "Requires %d Shadow Shards and %d Gold." % [shard_cost, gold_cost]
 
 func _on_unlock_valkyrie() -> void:
 	# Defensive fallback for old scene connections: this hero has no playable
@@ -864,6 +898,7 @@ func _update_character_ui() -> void:
 			if skill_lbl_3: skill_lbl_3.text = "✧ Lv.3 Soul Harvester [Locked - 3★]" if hunter_stars < 3 else "✦ Lv.3 Soul Harvester [Unlocked]\nDefeating an elite restores 10% max HP."
 			if skill_lbl_4: skill_lbl_4.text = "✧ Lv.4 Void Singularity [Locked - 5★]\nCrits unleash shockwave dealing 180% damage."
 
+	_refresh_hunter_star_up_button()
 	_refresh_gear_stat_labels()
 
 func _refresh_gear_stat_labels() -> void:
