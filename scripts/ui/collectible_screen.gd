@@ -20,7 +20,8 @@ func _ready() -> void:
 	if btn_talent_cards:
 		btn_talent_cards.pressed.connect(func(): _set_mode(true))
 	if btn_artifact:
-		btn_artifact.pressed.connect(func(): _set_mode(false))
+		btn_artifact.disabled = true
+		btn_artifact.tooltip_text = "Ancient Artifacts are not available in this build."
 	_setup_card_clicks()
 	_setup_toast_label()
 	_set_mode(true)
@@ -74,29 +75,32 @@ func _setup_card_clicks() -> void:
 		var card := grid_container.get_child(i) as Control
 		var key: String = card_keys[i]
 		var info: Dictionary = card_info[i]
-		if card:
-			card.gui_input.connect(func(ev: InputEvent):
-				if ev is InputEventMouseButton and ev.pressed:
-					if AudioManager: AudioManager.play_sfx("ui_click")
-					var is_unlocked := true
-					var stars: int = info.stars
-					if SaveManager and SaveManager.talent_cards.has(key):
-						var tc_val: Variant = SaveManager.talent_cards[key]
-						if tc_val is Dictionary:
-							is_unlocked = bool(tc_val.get("unlocked", true))
-							stars = int(tc_val.get("stars", stars))
-						else:
-							var tc_level: int = int(tc_val)
-							is_unlocked = tc_level > 0
-							stars = maxi(stars, tc_level)
-					var txt := ""
-					if is_unlocked:
-						txt = "✦ %s (%d★): %s [ACTIVE]" % [info.name, stars, info.desc]
-					else:
-						txt = "🔒 %s (Locked): %s" % [info.name, info.desc]
-					show_toast(txt)
-					card_clicked.emit(key)
-			)
+		if not card:
+			continue
+
+		# The profile currently stores only a card level; it has no equip/activation
+		# state. Render the saved level instead of the old fabricated star ratings.
+		var card_level := 0
+		if SaveManager:
+			card_level = maxi(0, int(SaveManager.talent_cards.get(key, 0)))
+		var stars_label := card.get_node_or_null("VBox/Stars") as Label
+		if stars_label:
+			stars_label.text = ("★".repeat(mini(card_level, 5)) + "☆".repeat(maxi(0, 5 - mini(card_level, 5)))) if card_level > 0 else "☆☆☆☆☆"
+		var title_label := card.get_node_or_null("VBox/Title") as Label
+		if title_label:
+			title_label.text = str(info.name) + (" · Lv.%d" % card_level if card_level > 0 else " · NOT ACQUIRED")
+		card.tooltip_text = str(info.desc)
+
+		card.gui_input.connect(func(ev: InputEvent):
+			if ev is InputEventMouseButton and ev.pressed:
+				if AudioManager: AudioManager.play_sfx("ui_click")
+				var saved_level := 0
+				if SaveManager:
+					saved_level = maxi(0, int(SaveManager.talent_cards.get(key, 0)))
+				var state_text := "NOT ACQUIRED" if saved_level == 0 else "COLLECTED · Lv.%d" % saved_level
+				show_toast("%s — %s. Collection effects are not yet implemented." % [info.name, state_text])
+				card_clicked.emit(key)
+		)
 
 func _set_mode(talent: bool) -> void:
 	is_talent_mode = talent
@@ -108,7 +112,7 @@ func _set_mode(talent: bool) -> void:
 	if btn_talent_cards:
 		btn_talent_cards.add_theme_color_override("font_color", active_col if is_talent_mode else inactive_col)
 	if btn_artifact:
-		btn_artifact.add_theme_color_override("font_color", inactive_col if is_talent_mode else active_col)
-		
-	show_toast("Viewing: %s" % ("Talent Cards" if is_talent_mode else "Ancient Artifacts"))
-	tab_switched.emit(is_talent_mode)
+		btn_artifact.add_theme_color_override("font_color", inactive_col)
+
+	show_toast("Talent Card collection · saved levels only")
+	tab_switched.emit(true)
