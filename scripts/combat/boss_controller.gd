@@ -459,7 +459,9 @@ func take_damage(amount: float, is_crit: bool) -> void:
 	if is_instance_valid(player_ref):
 		recoil_direction = global_position - player_ref.global_position
 	_play_authored_animation("hurt", true)
-	CombatSpriteFeedbackClass.play_hit(visual_root, recoil_direction, 1.15)
+	# Boss impacts carry more weight and recover to a subtle enrage tint when active.
+	var boss_hit_tint := Color(1.0, 0.78, 0.78, 1.0) if is_enraged else Color.WHITE
+	CombatSpriteFeedbackClass.play_hit(visual_root, recoil_direction, 1.38, boss_hit_tint)
 	
 	if is_crit:
 		if AudioManager: AudioManager.play_sfx("crit_hit")
