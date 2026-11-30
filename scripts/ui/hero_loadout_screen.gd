@@ -747,12 +747,19 @@ func _setup_character_roster_wiring() -> void:
 		btn_select_reaper.pressed.connect(func(): _select_character("storm_reaper"))
 	if btn_select_binder:
 		btn_select_binder.pressed.connect(func(): _select_character("soul_binder"))
+	# Frost Valkyrie is a roster placeholder until its CharacterData and combat
+	# implementation exist. Never offer a paid unlock for a non-playable hero.
 	if btn_unlock_valkyrie:
-		btn_unlock_valkyrie.pressed.connect(_on_unlock_valkyrie)
+		btn_unlock_valkyrie.text = "COMING SOON"
+		btn_unlock_valkyrie.disabled = true
+		btn_unlock_valkyrie.tooltip_text = "Frost Valkyrie is still in development."
+	if ribbon_valkyrie:
+		ribbon_valkyrie.text = "IN DEVELOPMENT"
+		ribbon_valkyrie.visible = true
 
 func _select_character(char_id: String) -> void:
 	# Roster cards must never bypass profile unlock requirements.
-	if CharacterDatabase.get_character(char_id) == null:
+	if not CharacterDatabase.has_character(char_id):
 		if AudioManager: AudioManager.play_sfx("ui_error")
 		show_toast("This champion is not available yet")
 		return
@@ -805,24 +812,10 @@ func _on_star_up_hunter() -> void:
 			star_up_requested.emit("shadow_hunter")
 
 func _on_unlock_valkyrie() -> void:
-	var shell = get_parent().get_parent() if get_parent() else null
-	var can_afford := true
-	if shell and "top_bar" in shell and shell.top_bar:
-		can_afford = shell.top_bar.spend_gems(100)
-	
-	if can_afford:
-		if AudioManager: AudioManager.play_sfx("upgrade")
-		if ribbon_valkyrie:
-			ribbon_valkyrie.text = "Lv.1"
-			ribbon_valkyrie.add_theme_color_override("font_color", Color(0.4, 0.8, 1.0, 1.0))
-		if btn_unlock_valkyrie:
-			btn_unlock_valkyrie.text = "Switch Hero"
-			btn_unlock_valkyrie.pressed.disconnect(_on_unlock_valkyrie)
-			btn_unlock_valkyrie.pressed.connect(func(): _select_character("frost_valkyrie"))
-		show_toast("❄ Frost Valkyrie Unlocked!")
-	else:
-		if AudioManager: AudioManager.play_sfx("ui_error")
-		show_toast("Not enough Gems! (Need 100 💎)")
+	# Defensive fallback for old scene connections: this hero has no playable
+	# CharacterData yet, so this action must never consume premium currency.
+	if AudioManager: AudioManager.play_sfx("ui_error")
+	show_toast("Frost Valkyrie is still in development")
 
 func _update_character_ui() -> void:
 	match current_char_id:

@@ -107,6 +107,10 @@ static func init_database() -> void:
 	binder.starter_item_ids = ["wolf_core", "soul_urn"]
 	_characters[binder.id] = binder
 
+static func has_character(id: String) -> bool:
+	init_database()
+	return _characters.has(id)
+
 static func get_character(id: String) -> CharacterData:
 	init_database()
 	if _characters.has(id):
