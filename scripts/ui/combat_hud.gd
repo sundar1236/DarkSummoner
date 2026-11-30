@@ -150,12 +150,37 @@ func _exit_tree() -> void:
 func _on_hp_changed(curr: float, max_v: float) -> void:
 	if player_hp_bar:
 		player_hp_bar.max_value = max_v
+		var ratio: float = clampf(curr / max_v, 0.0, 1.0) if max_v > 0.0 else 0.0
+		var fill_color := Color(0.82, 0.20, 0.24, 1.0)
+		if ratio > 0.55:
+			fill_color = Color(0.22, 0.76, 0.40, 1.0)
+		elif ratio > 0.25:
+			fill_color = Color(0.96, 0.58, 0.20, 1.0)
+		player_hp_bar.add_theme_stylebox_override("fill", _make_hp_fill_style(fill_color))
+		player_hp_bar.add_theme_stylebox_override("background", _make_hp_track_style())
 		if _hp_tween and _hp_tween.is_valid():
 			_hp_tween.kill()
 		_hp_tween = create_tween()
 		_hp_tween.tween_property(player_hp_bar, "value", curr, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	if player_hp_label:
 		player_hp_label.text = "%d / %d" % [int(curr), int(max_v)]
+		player_hp_label.modulate = Color(1.0, 0.85, 0.85, 1.0) if max_v > 0.0 and curr / max_v <= 0.25 else Color.WHITE
+
+func _make_hp_fill_style(fill_color: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill_color
+	style.border_color = fill_color.lightened(0.22)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(6)
+	return style
+
+func _make_hp_track_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.055, 0.065, 0.09, 0.98)
+	style.border_color = Color(0.30, 0.34, 0.43, 0.95)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(6)
+	return style
 
 func _on_xp_changed(curr_xp: float, max_xp: float) -> void:
 	if xp_bar:
