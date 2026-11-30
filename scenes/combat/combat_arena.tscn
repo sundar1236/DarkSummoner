@@ -226,10 +226,10 @@ offset_right = -20.0
 offset_bottom = -300.0
 grow_horizontal = 0
 grow_vertical = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
 [node name="TimerBadge" type="Panel" parent="HUDLayer/CombatHUD/RightObjectiveColumn"]
-custom_minimum_size = Vector2(74, 52)
+custom_minimum_size = Vector2(88, 58)
 layout_mode = 2
 
 [node name="Label" type="Label" parent="HUDLayer/CombatHUD/RightObjectiveColumn/TimerBadge"]
