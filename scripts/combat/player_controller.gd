@@ -114,6 +114,7 @@ class SoulboundAuraVisual extends Node2D:
 		draw_circle(rune_pos, 3.2, Color(0.72, 0.98, 1.0, 0.9))
 
 signal skill_cooldown_updated(current: float, max_val: float)
+signal active_skill_used(skill_name: String, skill_color: Color)
 signal dodge_cooldown_updated(current: float, max_val: float)
 
 @export var move_joystick: MobileVirtualJoystick
@@ -943,12 +944,19 @@ func trigger_active_skill() -> bool:
 			_spawn_afterimage()
 				
 		"storm_reaper":
-			# Chain Lightning: Strike nearest enemy and chain up to 5 consecutive enemies!
+			# Chain Lightning: strike up to five living enemies, nearest first.
 			var enemies := get_tree().get_nodes_in_group("enemies")
 			var valid_targets: Array[Node2D] = []
 			for e in enemies:
-				if is_instance_valid(e) and e is Node2D:
-					valid_targets.append(e)
+				if not is_instance_valid(e) or not e is Node2D:
+					continue
+				if "is_dead" in e and bool(e.get("is_dead")):
+					continue
+				if "hp" in e and float(e.get("hp")) <= 0.0:
+					continue
+				if not e.has_method("take_damage"):
+					continue
+				valid_targets.append(e)
 					
 			valid_targets.sort_custom(func(a, b):
 				return global_position.distance_squared_to(a.global_position) < global_position.distance_squared_to(b.global_position)
@@ -958,9 +966,10 @@ func trigger_active_skill() -> bool:
 			var chained_count: int = mini(5, valid_targets.size())
 			for i in range(chained_count):
 				var target: Node2D = valid_targets[i]
+				if not is_instance_valid(target):
+					continue
 				chain_points.append(target.global_position)
-				if target.has_method("take_damage"):
-					target.take_damage(atk * 1.8, true)
+				target.take_damage(atk * 1.8, true)
 					
 			if chain_points.size() > 1:
 				var vfx := ChainLightningVFX.new()
@@ -999,7 +1008,11 @@ func trigger_active_skill() -> bool:
 				proj.global_position = global_position
 				proj.setup(atk * 1.3, false, dir, 460.0, "soul", true)
 				proj.is_homing = true
-				
+
+	var active_data: CharacterData = GameManager.current_character
+	var displayed_skill_name := active_data.active_skill_name if active_data else "Active Skill"
+	var displayed_skill_color := active_data.primary_color if active_data else Color(0.7, 0.3, 1.0)
+	active_skill_used.emit(displayed_skill_name, displayed_skill_color)
 	return true
 
 func _spawn_summon_circle() -> void:

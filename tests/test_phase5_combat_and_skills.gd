@@ -25,6 +25,7 @@ func _ready() -> void:
 	test_skill_stat_application_and_progression()
 	test_learned_skills_drawer()
 	test_combat_feedback_announcements()
+	test_hero_active_skill_identity_feedback()
 	test_pause_confirmation_and_defeat_revive()
 	await test_revive_respawn_and_skill_accumulation()
 	
@@ -681,3 +682,27 @@ func test_revive_respawn_and_skill_accumulation() -> void:
 	GameManager.abandon_run()
 	controller.queue_free()
 	await get_tree().process_frame
+
+
+func test_hero_active_skill_identity_feedback() -> void:
+	print("--- Hero Active Skill Identity Feedback ---")
+	var arena_scene := load("res://scenes/combat/combat_arena.tscn") as PackedScene
+	var arena := arena_scene.instantiate() as CombatManager
+	add_child(arena)
+	var hud := arena.get_node_or_null("HUDLayer/CombatHUD") as CombatHUD
+	var player := arena.get_node_or_null("Player") as PlayerController
+	assert_true(hud != null and player != null, "Combat arena exposes HUD and player for hero skill identity")
+	if hud and player:
+		GameManager.start_new_run("kael_varyn", 1)
+		hud.setup(player)
+		var action_label := hud.btn_skill.get_node_or_null("ActionLabel") as Label
+		assert_true(action_label != null and action_label.text == "NOVA", "Kael skill button identifies Grimoire Nova")
+		assert_true(hud.btn_skill.tooltip_text.contains("Grimoire Nova"), "Skill button tooltip explains selected hero ability")
+		var announced := [false]
+		var on_skill := func(skill_name: String, _color: Color): announced[0] = skill_name == "Grimoire Nova"
+		player.active_skill_used.connect(on_skill)
+		player.skill_timer = 0.0
+		player.trigger_active_skill()
+		assert_true(announced[0], "Successful active skill emits its hero-specific identity")
+		player.active_skill_used.disconnect(on_skill)
+	arena.free()

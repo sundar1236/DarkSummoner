@@ -98,6 +98,9 @@ func setup(player: PlayerController) -> void:
 			player_ref.dodge_cooldown_updated.connect(_on_dodge_cooldown)
 		if not player_ref.skill_cooldown_updated.is_connected(_on_skill_cooldown):
 			player_ref.skill_cooldown_updated.connect(_on_skill_cooldown)
+		if not player_ref.active_skill_used.is_connected(_on_active_skill_used):
+			player_ref.active_skill_used.connect(_on_active_skill_used)
+		_configure_hero_skill_button()
 		_on_dodge_cooldown(player_ref.dodge_timer, player_ref.dodge_cooldown)
 		_on_skill_cooldown(player_ref.skill_timer, player_ref.skill_cooldown)
 
@@ -295,6 +298,26 @@ func _on_dodge_pressed() -> void:
 func _on_skill_pressed() -> void:
 	if is_instance_valid(player_ref):
 		player_ref.trigger_active_skill()
+
+func _configure_hero_skill_button() -> void:
+	if not btn_skill:
+		return
+	var character: CharacterData = GameManager.current_character
+	if not character:
+		return
+	var action_label := btn_skill.get_node_or_null("ActionLabel") as Label
+	if action_label:
+		var short_names := {
+			"Grimoire Nova": "NOVA",
+			"Shadow Flurry": "FLURRY",
+			"Chain Lightning": "CHAIN",
+			"Soul Swarm": "SWARM"
+		}
+		action_label.text = str(short_names.get(character.active_skill_name, "SKILL"))
+	btn_skill.tooltip_text = "%s\n%s\nCooldown: %.1fs" % [character.active_skill_name, character.active_desc, character.active_skill_cooldown]
+
+func _on_active_skill_used(skill_name: String, skill_color: Color) -> void:
+	show_announcement("✦ %s! ✦" % skill_name.to_upper(), 1.35, skill_color)
 
 func _on_potion_pressed() -> void:
 	if GameManager.use_potion():
