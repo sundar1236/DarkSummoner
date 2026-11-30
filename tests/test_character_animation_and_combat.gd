@@ -35,6 +35,7 @@ func _ready() -> void:
 	test_elite_strike_telegraph()
 	test_enemy_death_burst()
 	test_enemy_damage_reaction_feedback()
+	test_player_hit_impact_ring_feedback()
 	test_impact_sparks_and_projectiles()
 	test_projectile_target_validation()
 	test_boss_controller_telegraphs()
@@ -420,6 +421,16 @@ func test_enemy_damage_reaction_feedback() -> void:
 	assert_true(source.contains("target, \"scale\", Vector2.ONE, 0.14"), "Existing squash reaction returns to neutral scale")
 	assert_true(source.contains("target, \"modulate\", rest_color, 0.095"), "Hit flash restores archetype tint")
 	assert_true(source.contains("target, \"rotation\", 0.0, 0.14"), "Directional lean recovers without physics movement")
+
+
+func test_player_hit_impact_ring_feedback() -> void:
+	print("\\n--- Test: Player Attack Impact Ring Feedback ---")
+	var vfx_script := load("res://scripts/combat/impact_spark_vfx.gd") as Script
+	var source := vfx_script.get_source_code() if vfx_script else ""
+	assert_true(source.contains("A readable expanding ring marks every confirmed hit"), "Every confirmed hit has an expanding impact ring")
+	assert_true(source.contains("24, ring_color, 1.6 if _burst_crit else 1.2"), "Regular and critical hits use different ring weights")
+	assert_true(source.contains("if _burst_crit:\\n\\t\\tvar crit_ring_color"), "Critical hits retain their additional bright ring")
+	assert_true(source.contains("lerpf(5.0, 24.0 if _burst_crit else 16.0, progress)"), "Impact ring expansion remains compact for mobile readability")
 
 
 func test_impact_sparks_and_projectiles() -> void:

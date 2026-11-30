@@ -36,9 +36,15 @@ func _draw() -> void:
 		var ray_color := _burst_tint
 		ray_color.a *= fade * (0.9 if i % 2 == 0 else 0.55)
 		draw_line(direction * spread * 0.45, direction * spread, ray_color, 2.2 if _burst_crit else 1.5, true)
+	# A readable expanding ring marks every confirmed hit; critical hits get
+	# a second, brighter ring without adding screen-filling flash.
+	var ring_color := _burst_tint
+	ring_color.a *= fade * (0.48 if _burst_crit else 0.34)
+	var ring_radius := lerpf(5.0, 24.0 if _burst_crit else 16.0, progress)
+	draw_arc(Vector2.ZERO, ring_radius, 0.0, TAU, 24, ring_color, 1.6 if _burst_crit else 1.2, true)
 	if _burst_crit:
-		var ring_color := Color(1.0, 0.92, 0.65, fade * 0.8)
-		draw_arc(Vector2.ZERO, lerpf(7.0, 30.0, progress), 0.0, TAU, 32, ring_color, 2.0, true)
+		var crit_ring_color := Color(1.0, 0.92, 0.65, fade * 0.8)
+		draw_arc(Vector2.ZERO, lerpf(7.0, 30.0, progress), 0.0, TAU, 32, crit_ring_color, 2.0, true)
 
 func setup(is_crit: bool, hit_pos: Vector2, hit_normal: Vector2 = Vector2.ZERO, tint: Color = Color.WHITE) -> void:
 	global_position = hit_pos
