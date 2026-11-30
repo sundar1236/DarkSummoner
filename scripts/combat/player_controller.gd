@@ -155,7 +155,7 @@ class HeroAttackAccentVFX extends Node2D:
 				var green := Color(0.35, 1.0, 0.68, fade * 0.9)
 				for i in range(3):
 					var orbit := float(i) * TAU / 3.0 + age * 12.0
-				var pos := forward + Vector2(cos(orbit), sin(orbit)) * lerpf(8.0, 18.0, progress)
+					var pos := forward + Vector2(cos(orbit), sin(orbit)) * lerpf(8.0, 18.0, progress)
 					draw_circle(pos, 2.8 * fade, green)
 					draw_line(pos - direction * 4.0, pos + direction * 4.0, green, 1.2)
 
