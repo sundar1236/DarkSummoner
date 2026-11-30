@@ -736,8 +736,8 @@ func _fire_basic_attack() -> void:
 		char_id = GameManager.current_character.id
 	if char_id == "shadow_hunter":
 		# Momentum scales consecutive hits by 2.5% per current stack (up to +25%).
-		final_dmg *= 1.0 + float(combo_streak) * 0.025
-		combo_streak = mini(combo_streak + 1, 10)
+		final_dmg *= 1.0 + float(combo_streak) * 0.02
+		combo_streak = mini(combo_streak + 1, 8)
 		combo_streak_timer = 1.4
 		if combo_streak >= 2 and combo_streak_label:
 			combo_streak_label.text = "COMBO x%d" % combo_streak
@@ -761,7 +761,7 @@ func _fire_basic_attack() -> void:
 				var extra_soul := ProjectileController.new()
 				get_parent().add_child(extra_soul)
 				extra_soul.global_position = _get_weapon_spawn_position()
-				extra_soul.setup(final_dmg * 0.7, is_crit, aim_direction.rotated(offset_angle), 560.0, "soul", true)
+				extra_soul.setup(final_dmg * 0.55, is_crit, aim_direction.rotated(offset_angle), 560.0, "soul", true)
 				extra_soul.is_homing = true
 				extra_soul.modulate = Color(0.45, 0.95, 1.0, 1.0)
 		
@@ -808,7 +808,7 @@ func _fire_basic_attack() -> void:
 func _trigger_storm_reaper_passive(base_damage: float) -> void:
 	# Static Discharge: every fourth basic attack shocks nearby enemies.
 	var pulse_radius := 132.0
-	var pulse_damage := base_damage * 0.85
+	var pulse_damage := base_damage * 1.10
 	var hit_count := 0
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		if not is_instance_valid(enemy) or not enemy is Node2D:

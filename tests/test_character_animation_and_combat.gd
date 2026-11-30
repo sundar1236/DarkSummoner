@@ -546,15 +546,15 @@ func test_storm_reaper_passive_definition() -> void:
 	var source := player_script.get_source_code() if player_script else ""
 	assert_true(source.contains("_storm_attack_count >= 4"), "Storm Reaper passive triggers on every fourth basic attack")
 	assert_true(source.contains("_trigger_storm_reaper_passive(base_dmg)"), "Fourth attack routes through Static Discharge effect")
-	assert_true(source.contains("enemy.take_damage(pulse_damage, false)"), "Passive shockwave deals AoE damage to nearby enemies")
+	assert_true(source.contains("var pulse_damage := base_damage * 1.10") and source.contains("enemy.take_damage(pulse_damage, false)"), "Passive shockwave deals tuned AoE damage to nearby enemies")
 	assert_true(source.contains("passive_triggered.emit(\"STATIC DISCHARGE\""), "Passive announces when enemies are hit")
 
 func test_shadow_hunter_momentum_passive() -> void:
 	print("\n--- Test: Shadow Hunter Momentum Passive ---")
 	var player_script := load("res://scripts/combat/player_controller.gd") as Script
 	var source := player_script.get_source_code() if player_script else ""
-	assert_true(source.contains("final_dmg *= 1.0 + float(combo_streak) * 0.025"), "Shadow Hunter gains 2.5% attack damage per current streak stack")
-	assert_true(source.contains("combo_streak = mini(combo_streak + 1, 10)"), "Momentum stack cap is 10")
+	assert_true(source.contains("final_dmg *= 1.0 + float(combo_streak) * 0.02"), "Shadow Hunter gains 2% attack damage per current streak stack")
+	assert_true(source.contains("combo_streak = mini(combo_streak + 1, 8)"), "Momentum stack cap is 8")
 	assert_true(source.contains("combo_streak_timer = 1.4"), "Momentum expires after the consecutive-hit window")
 	assert_true(source.contains("SHADOW MOMENTUM x%d"), "Milestone stacks announce the passive")
 	assert_true(source.contains("_spawn_afterimage()"), "High streak retains the afterimage visual effect")
