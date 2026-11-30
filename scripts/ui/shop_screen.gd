@@ -248,6 +248,7 @@ func _populate_progress_rows(container: VBoxContainer, entries: Array[Dictionary
 
 		var title_label := Label.new()
 		title_label.text = str(entry.get("title", "Hunter Feat"))
+		title_label.tooltip_text = str(entry.get("description", ""))
 		title_label.add_theme_font_size_override("font_size", 15)
 		title_label.add_theme_color_override("font_color", Color(0.94, 0.92, 0.84, 1.0))
 		details.add_child(title_label)
@@ -309,11 +310,24 @@ func _populate_progress_rows(container: VBoxContainer, entries: Array[Dictionary
 
 func _on_progress_reward_claimed(entry_id: String, is_achievement: bool) -> void:
 	if not SaveManager:
+		show_toast("Reward service is unavailable.")
 		return
+
+	# SaveManager is the authority: never show a success state unless its
+	# guarded claim transaction confirms that the reward was granted.
+	var claimed := false
 	if is_achievement:
-		SaveManager.claim_achievement_reward(entry_id)
+		claimed = SaveManager.claim_achievement_reward(entry_id)
 	else:
-		SaveManager.claim_daily_mission_reward(entry_id)
+		claimed = SaveManager.claim_daily_mission_reward(entry_id)
+
+	if claimed:
+		show_toast("Achievement reward claimed!" if is_achievement else "Daily mission reward claimed!")
+	else:
+		if AudioManager:
+			AudioManager.play_sfx("ui_error")
+		show_toast("Reward is no longer available. Refresh and try again.")
+
 	_refresh_daily_missions()
 	_refresh_achievements()
 
