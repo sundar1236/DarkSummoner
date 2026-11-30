@@ -665,6 +665,10 @@ func take_damage(amount: float, is_crit: bool) -> void:
 	CombatSpriteFeedbackClass.play_hit(visual_root, recoil_direction, hit_intensity, hit_tint)
 	
 	if is_crit:
+		var viewport := get_viewport()
+		var camera := viewport.get_camera_2d() if viewport else null
+		if camera and camera.has_method("apply_critical_impact"):
+			camera.apply_critical_impact()
 		if AudioManager: AudioManager.play_sfx("crit_hit")
 	else:
 		if AudioManager: AudioManager.play_sfx("enemy_hit")
