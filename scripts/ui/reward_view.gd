@@ -21,6 +21,7 @@ var is_claimed: bool = false
 var is_boss_reward: bool = false
 var refreshes_left: int = 1
 var btn_menu: Button = null
+var claim_feedback_label: Label = null
 
 func _ready() -> void:
 	if btn_continue:
@@ -28,6 +29,7 @@ func _ready() -> void:
 	if btn_refresh:
 		btn_refresh.pressed.connect(_on_refresh_pressed)
 	_ensure_menu_button()
+	claim_feedback_label = get_node_or_null("VBox/ClaimFeedback") as Label
 
 
 func _ensure_menu_button() -> void:
@@ -82,6 +84,8 @@ func setup(is_boss: bool) -> void:
 		lbl_shades_earned.text = "+%d Shades" % shades_gain
 		
 	_generate_item_choices(is_boss)
+	if claim_feedback_label:
+		claim_feedback_label.text = "Choose a blessing. Your reward is protected even when storage is full."
 
 func _update_refresh_ui() -> void:
 	if lbl_refresh_left:
@@ -268,8 +272,17 @@ func _select_item(data: ItemData, card_node: PanelContainer) -> void:
 	for c in choices_container.get_children():
 		c.modulate = Color(0.6, 0.6, 0.65)
 	card_node.modulate = Color(1.25, 1.2, 0.6)
+	if claim_feedback_label:
+		claim_feedback_label.text = "Selected: %s" % data.name
 	if AudioManager:
 		AudioManager.play_sfx("item_pickup")
+
+func _grant_overflow_compensation(item_data: ItemData) -> void:
+	# Never silently discard a claimed reward when both storage areas are full.
+	var compensation := 25 + maxi(0, item_data.tier - 1) * 25
+	GameManager.add_gold(compensation)
+	if claim_feedback_label:
+		claim_feedback_label.text = "Storage full — %s converted into +%d bonus gold." % [item_data.name, compensation]
 
 func _on_continue_pressed() -> void:
 	if is_claimed:
@@ -280,18 +293,24 @@ func _on_continue_pressed() -> void:
 		var inst := ItemInstance.new(selected_item_choice)
 		if not selected_item_choice.equipment_slot.is_empty():
 			# Boss gear is permanent profile loot, never a run-only altar item.
-			SaveManager.add_gear_item(inst)
-		elif GameManager.backpack_items.size() < GameManager.BACKPACK_CAPACITY:
-			GameManager.add_item_to_backpack(inst)
+			if not SaveManager.add_gear_item(inst):
+				_grant_overflow_compensation(selected_item_choice)
+		elif GameManager.add_item_to_backpack(inst):
+			pass
 		else:
 			var placed := false
-			for y in range(GameManager.grid_manager.height):
-				for x in range(GameManager.grid_manager.width):
-					if GameManager.move_item_to_altar(inst, Vector2i(x, y)):
-						placed = true
+			if GameManager.grid_manager:
+				for y in range(GameManager.grid_manager.height):
+					for x in range(GameManager.grid_manager.width):
+						if GameManager.move_item_to_altar(inst, Vector2i(x, y)):
+							placed = true
+							break
+					if placed:
 						break
-				if placed:
-					break
+			if not placed:
+				_grant_overflow_compensation(selected_item_choice)
+	elif claim_feedback_label:
+		claim_feedback_label.text = "No blessing selected — journey continued without an item."
 
 	if AudioManager:
 		AudioManager.play_sfx("ui_click")
