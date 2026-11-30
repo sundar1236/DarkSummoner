@@ -2,6 +2,8 @@ class_name CombatManager
 extends Node2D
 
 const MAX_ENEMIES_PER_WAVE: int = 16
+const ENEMIES_PER_SPAWN_BATCH: int = 2
+const SPAWN_BATCH_DELAY: float = 0.32
 
 # Manages arena combat flow, wave progression, enemy spawning,
 # boss encounters, and HUD announcement coordination.
@@ -98,6 +100,12 @@ func _spawn_wave_group(floor_num: int, level_num: int, enc_type: String) -> void
 		var enemy_type: String = _get_wave_enemy_type(i, is_elite_room)
 		enemy.setup(enemy_type, floor_num)
 		enemy.enemy_defeated.connect(_on_enemy_defeated)
+
+		# Stagger reinforcements so waves feel like an encounter instead of a single spawn burst.
+		if (i + 1) % ENEMIES_PER_SPAWN_BATCH == 0 and i + 1 < enemy_count:
+			await get_tree().create_timer(SPAWN_BATCH_DELAY).timeout
+			if not is_inside_tree() or encounter_completed:
+				return
 
 func _get_wave_enemy_count(level_num: int, wave_num: int) -> int:
 	return mini(MAX_ENEMIES_PER_WAVE, 4 + (level_num * 2) + ((wave_num - 1) * 2))

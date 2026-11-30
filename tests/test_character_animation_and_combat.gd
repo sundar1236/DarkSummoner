@@ -29,6 +29,7 @@ func _ready() -> void:
 	test_shadow_hunter_momentum_passive()
 	test_soul_binder_pet_passive()
 	test_floor_difficulty_scaling_balance()
+	test_wave_spawn_pacing()
 	test_enemy_visual_distinctions_and_telegraphs()
 	test_impact_sparks_and_projectiles()
 	test_projectile_target_validation()
@@ -584,3 +585,14 @@ func test_floor_difficulty_scaling_balance() -> void:
 	assert_true(boss_source.contains("float(floor_step) * 0.35"), "Boss HP scales 35% per floor step")
 	assert_true(boss_source.contains("float(floor_step) * 0.08"), "Boss attack damage scales 8% per floor step")
 	assert_true(boss_source.contains("float(difficulty_mods.get(\"boss_damage\", 1.0))"), "Difficulty damage modifier still stacks with floor progression")
+
+
+func test_wave_spawn_pacing() -> void:
+	print("\\n--- Test: Staggered Wave Spawn Pacing ---")
+	var combat_script := load("res://scripts/combat/combat_manager.gd") as Script
+	var source := combat_script.get_source_code() if combat_script else ""
+	assert_true(source.contains("const ENEMIES_PER_SPAWN_BATCH: int = 2"), "Wave enemies arrive in small batches of two")
+	assert_true(source.contains("const SPAWN_BATCH_DELAY: float = 0.32"), "Reinforcement batches have a short 0.32-second pacing interval")
+	assert_true(source.contains("(i + 1) % ENEMIES_PER_SPAWN_BATCH == 0 and i + 1 < enemy_count"), "Pacing waits only between full batches, not after the final spawn")
+	assert_true(source.contains("await get_tree().create_timer(SPAWN_BATCH_DELAY).timeout"), "Wave spawn loop uses a timed stagger rather than spawning every enemy simultaneously")
+	assert_true(source.contains("if not is_inside_tree() or encounter_completed"), "Spawn coroutine stops safely if combat manager exits or encounter completes")
