@@ -241,6 +241,12 @@ func _enter_enraged_phase() -> void:
 	var tween := create_tween()
 	tween.tween_property(sprite, "modulate", Color(1.5, 0.35, 0.35, 1.0), 0.5)
 
+func _play_attack_recovery(direction: Vector2, intensity: float = 1.6) -> void:
+	if not is_instance_valid(visual_root) or is_dead:
+		return
+	CombatSpriteFeedbackClass.play_attack_recovery(visual_root, intensity, direction)
+
+
 func _execute_next_attack() -> void:
 	is_performing_attack = true
 	velocity = Vector2.ZERO
@@ -306,6 +312,7 @@ func _attack_void_eruption() -> void:
 				if dist <= 80.0 and player_ref.has_method("take_player_damage"):
 					player_ref.take_player_damage(30.0 * damage_multiplier)
 			warn_node.queue_free()
+		_play_attack_recovery(Vector2.UP, 1.65)
 		is_performing_attack = false
 	)
 
@@ -353,6 +360,7 @@ func _attack_abyssal_charge() -> void:
 			await get_tree().physics_frame
 			timer += get_physics_process_delta_time()
 		velocity = Vector2.ZERO
+		_play_attack_recovery(charge_dir, 1.9)
 		is_performing_attack = false
 	)
 
@@ -392,6 +400,7 @@ func _attack_nova_ring() -> void:
 			proj.setup(14.0 * damage_multiplier, false, dir, 320.0, "enemy", false)
 		if AudioManager:
 			AudioManager.play_sfx("proj_launch")
+		_play_attack_recovery(Vector2.UP, 1.55)
 		is_performing_attack = false
 	)
 
@@ -435,6 +444,7 @@ func _attack_abyssal_cross() -> void:
 			projectile.setup(damage, false, Vector2.RIGHT.rotated(angle), 400.0, "enemy", false)
 		if AudioManager:
 			AudioManager.play_sfx("proj_launch")
+		_play_attack_recovery(Vector2.UP, 1.75)
 		is_performing_attack = false
 	)
 
