@@ -17,6 +17,7 @@ func _ready() -> void:
 	test_floor_theme_selection()
 	test_floor_enemy_composition()
 	test_difficulty_scaling_and_mini_boss()
+	test_boss_final_phase_thresholds()
 	test_hud_reactivity_and_game_speed()
 	test_combat_wave_progression()
 	test_xp_progression_and_level_up()
@@ -51,6 +52,15 @@ func assert_true(condition: bool, message: String) -> void:
 		print("  [FAIL] " + message)
 
 # 1. Test Dual-Stick Independent Controls & Input Safety
+func test_boss_final_phase_thresholds() -> void:
+	print("--- Boss Final Phase Escalation ---")
+	var source := (load("res://scripts/combat/boss_controller.gd") as Script).get_source_code()
+	assert_true(source.contains("is_final_phase = true"), "Boss enters final phase once")
+	assert_true(source.contains("(hp / max_hp) <= 0.25"), "Final phase triggers at quarter health")
+	assert_true(source.contains("attack_cooldown = 1.15"), "Final phase increases attack cadence")
+	assert_true(source.contains("move_speed *= 1.18"), "Final phase increases movement pressure")
+	assert_true(source.contains("18 if is_final_phase"), "Final phase adds nova projectiles")
+
 func test_single_stick_and_touch_safety() -> void:
 	print("--- 1. Single-Stick Archero Controls & Input Safety ---")
 	var player := PlayerController.new()
