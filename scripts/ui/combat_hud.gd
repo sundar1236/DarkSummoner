@@ -100,6 +100,8 @@ func setup(player: PlayerController) -> void:
 			player_ref.skill_cooldown_updated.connect(_on_skill_cooldown)
 		if not player_ref.active_skill_used.is_connected(_on_active_skill_used):
 			player_ref.active_skill_used.connect(_on_active_skill_used)
+		if not player_ref.passive_triggered.is_connected(_on_passive_triggered):
+			player_ref.passive_triggered.connect(_on_passive_triggered)
 		_configure_hero_skill_button()
 		_on_dodge_cooldown(player_ref.dodge_timer, player_ref.dodge_cooldown)
 		_on_skill_cooldown(player_ref.skill_timer, player_ref.skill_cooldown)
@@ -318,6 +320,9 @@ func _configure_hero_skill_button() -> void:
 
 func _on_active_skill_used(skill_name: String, skill_color: Color) -> void:
 	show_announcement("✦ %s! ✦" % skill_name.to_upper(), 1.35, skill_color)
+
+func _on_passive_triggered(passive_name: String, passive_color: Color) -> void:
+	show_announcement("⚡ %s! ⚡" % passive_name, 1.1, passive_color)
 
 func _on_potion_pressed() -> void:
 	if GameManager.use_potion():

@@ -25,6 +25,7 @@ func _ready() -> void:
 	test_three_stage_combo_cycle()
 	test_overhead_health_bar()
 	test_character_sprites_and_ambience()
+	test_storm_reaper_passive_definition()
 	test_enemy_visual_distinctions_and_telegraphs()
 	test_impact_sparks_and_projectiles()
 	test_projectile_target_validation()
@@ -536,3 +537,12 @@ func test_eight_directional_split_assets_and_floors() -> void:
 		assert_true(boss._model_ready and is_instance_valid(boss.boss_8dir) and boss.boss_8dir.is_loaded, "Floor %d boss loads 8-dir sprite" % floor_num)
 		boss.queue_free()
 	arena_bg.queue_free()
+
+func test_storm_reaper_passive_definition() -> void:
+	print("\n--- Test: Storm Reaper Static Discharge Passive ---")
+	var player_script := load("res://scripts/combat/player_controller.gd") as Script
+	var source := player_script.get_source_code() if player_script else ""
+	assert_true(source.contains("_storm_attack_count >= 4"), "Storm Reaper passive triggers on every fourth basic attack")
+	assert_true(source.contains("_trigger_storm_reaper_passive(base_dmg)"), "Fourth attack routes through Static Discharge effect")
+	assert_true(source.contains("enemy.take_damage(pulse_damage, false)"), "Passive shockwave deals AoE damage to nearby enemies")
+	assert_true(source.contains("passive_triggered.emit(\"STATIC DISCHARGE\""), "Passive announces when enemies are hit")

@@ -115,6 +115,7 @@ class SoulboundAuraVisual extends Node2D:
 
 signal skill_cooldown_updated(current: float, max_val: float)
 signal active_skill_used(skill_name: String, skill_color: Color)
+signal passive_triggered(passive_name: String, passive_color: Color)
 signal dodge_cooldown_updated(current: float, max_val: float)
 
 @export var move_joystick: MobileVirtualJoystick
@@ -173,6 +174,7 @@ var combo_streak: int = 0
 var combo_streak_timer: float = 0.0
 var combo_streak_label: Label
 var _kael_cast_count: int = 0
+var _storm_attack_count: int = 0
 
 func _ready() -> void:
 	add_to_group("player")
@@ -740,6 +742,11 @@ func _fire_basic_attack() -> void:
 			combo_streak_label.visible = true
 			if combo_streak >= 4:
 				_spawn_afterimage()
+	elif char_id == "storm_reaper":
+		_storm_attack_count += 1
+		if _storm_attack_count >= 4:
+			_storm_attack_count = 0
+			_trigger_storm_reaper_passive(base_dmg)
 	elif char_id == "kael_varyn":
 		_kael_cast_count += 1
 		if _kael_cast_count >= 3:
@@ -794,6 +801,27 @@ func _fire_basic_attack() -> void:
 
 # Keep authored hand/weapon markers aligned with the same eight-way aim
 # direction used by combat. This keeps projectile origins attached to the hero.
+func _trigger_storm_reaper_passive(base_damage: float) -> void:
+	# Static Discharge: every fourth basic attack shocks nearby enemies.
+	var pulse_radius := 132.0
+	var pulse_damage := base_damage * 0.85
+	var hit_count := 0
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(enemy) or not enemy is Node2D:
+			continue
+		if "is_dead" in enemy and bool(enemy.get("is_dead")):
+			continue
+		if "hp" in enemy and float(enemy.get("hp")) <= 0.0:
+			continue
+		if not enemy.has_method("take_damage"):
+			continue
+		if global_position.distance_to(enemy.global_position) > pulse_radius:
+			continue
+			enemy.take_damage(pulse_damage, false)
+			hit_count += 1
+	if hit_count > 0:
+		passive_triggered.emit("STATIC DISCHARGE", Color(0.2, 0.75, 1.0))
+
 func _sync_authored_attachment_points() -> void:
 	if not anim_ctrl or not anim_ctrl.authored_animation_active:
 		return
