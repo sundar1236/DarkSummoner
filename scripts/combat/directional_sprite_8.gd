@@ -183,7 +183,7 @@ func _resolved_tint() -> Color:
 		return _base_tint * Color(1.28, 0.52, 0.48, 1.0)
 	return _base_tint
 
-func update_pose(state: String, anim_time: float, delta: float = 0.016, velocity: Vector2 = Vector2.ZERO) -> void:
+func update_pose(state: String, anim_time: float, delta: float = 0.016, velocity: Vector2 = Vector2.ZERO, motion_style: String = "default") -> void:
 	if not is_loaded or not is_instance_valid(sprite):
 		return
 	_anim_state = state
@@ -214,12 +214,37 @@ func update_pose(state: String, anim_time: float, delta: float = 0.016, velocity
 
 	match state:
 		"move", "run":
+			var cadence := 12.0
+			var stride_height := 5.0
+			var stride_sway := 0.05
+			match motion_style:
+				"swarmer":
+					cadence = 17.0
+					stride_height = 3.8
+					stride_sway = 0.075
+				"cultist":
+					cadence = 7.0
+					stride_height = 2.2
+					stride_sway = 0.018
+				"charger":
+					cadence = 9.0
+					stride_height = 6.5
+					stride_sway = 0.035
+				"elite":
+					cadence = 7.5
+					stride_height = 3.2
+					stride_sway = 0.025
+				"mini_boss":
+					cadence = 6.0
+					stride_height = 2.6
+					stride_sway = 0.018
 			var speed_factor := clampf(velocity.length() / 160.0, 0.7, 1.4) if velocity.length_squared() > 1.0 else 1.0
-			var bounce := absf(sin(anim_time * 12.0 * speed_factor))
-			bob_y = -bounce * 5.0 * motion_scale
+			var stride_phase := anim_time * cadence * speed_factor
+			var bounce := absf(sin(stride_phase))
+			bob_y = -bounce * stride_height * motion_scale
 			sx = 1.0 + (-0.04 + bounce * 0.05) * motion_scale
 			sy = 1.0 + (0.04 - bounce * 0.05) * motion_scale
-			rot = sin(anim_time * 12.0 * speed_factor) * 0.05 * motion_scale
+			rot = sin(stride_phase) * stride_sway * motion_scale
 		"attack", "attack_1", "attack_2", "attack_3":
 			var swing := sin(anim_time * 24.0)
 			bob_y = (-3.0 + swing * 2.0) * motion_scale
@@ -248,9 +273,27 @@ func update_pose(state: String, anim_time: float, delta: float = 0.016, velocity
 			sx = 1.0 + 0.04 * motion_scale
 			sy = 1.0 + 0.06 * motion_scale
 		_:
-			# Subtle living breathing idle
-			var breath := sin(anim_time * 3.2)
-			bob_y = breath * 1.8
+			# Archetype-specific idle silhouettes remain subtle to preserve readability.
+			var breath_rate := 3.2
+			var breath_height := 1.8
+			match motion_style:
+				"swarmer":
+					breath_rate = 5.0
+					breath_height = 1.1
+				"cultist":
+					breath_rate = 2.6
+					breath_height = 3.8
+				"charger":
+					breath_rate = 2.4
+					breath_height = 1.5
+				"elite":
+					breath_rate = 2.0
+					breath_height = 1.2
+				"mini_boss":
+					breath_rate = 1.7
+					breath_height = 2.4
+			var breath := sin(anim_time * breath_rate)
+			bob_y = breath * breath_height
 			sx = 1.0 - breath * 0.02
 			sy = 1.0 + breath * 0.025
 
