@@ -32,6 +32,7 @@ var current_encounter_type: String = "combat"
 
 var run_gold: int = 0
 var run_shades: int = 0
+var last_death_shades_saved: int = 0
 var player_hp: float = 100.0
 var player_max_hp: float = 100.0
 var potions: int = 3
@@ -134,6 +135,7 @@ func start_new_run(char_id: String, start_floor: int = 1) -> void:
 	
 	run_gold = 30 + SaveManager.get_permanent_starting_gold()
 	run_shades = 0
+	last_death_shades_saved = 0
 	potions = mini(MAX_POTIONS, 3 + SaveManager.consume_shop_item("healing_elixir", 2))
 	
 	# Reset in-run XP & skills
@@ -498,6 +500,7 @@ func advance_to_next_level() -> void:
 func on_player_death() -> void:
 	is_combat_active = false
 	# Deposit collected shades into permanent bank so progress is preserved!
+	last_death_shades_saved = run_shades
 	if run_shades > 0:
 		SaveManager.add_shades(run_shades)
 		run_shades = 0
