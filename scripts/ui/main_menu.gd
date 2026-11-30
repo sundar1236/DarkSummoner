@@ -98,16 +98,24 @@ func _refresh_state() -> void:
 	if lbl_version:
 		lbl_version.text = "Abyssal Altar v1.2.0 • Godot 4.3 Mobile"
 		
-	# Refresh Central Hero Display on Home Screen
+	_update_active_hero_display()
+
+func _update_active_hero_display() -> void:
+	# The saved selection is authoritative across app restarts. GameManager can
+	# still hold a default runtime character before the next descent begins.
 	var char_id := "kael_varyn"
-	var char_name := "Kael Varyn"
-	if GameManager and GameManager.current_character:
+	if SaveManager and not SaveManager.active_character_id.is_empty():
+		char_id = SaveManager.active_character_id
+	elif GameManager and GameManager.current_character:
 		char_id = GameManager.current_character.id
-		char_name = GameManager.current_character.name
+	if not CharacterDatabase.has_character(char_id):
+		char_id = "kael_varyn"
+	var character: CharacterData = CharacterDatabase.get_character(char_id)
 	if hero_pedestal:
-		hero_pedestal.character_id = char_id
+		hero_pedestal.character_id = character.id
+		hero_pedestal.set_character(character.id)
 	if lbl_active_hero:
-		lbl_active_hero.text = "✦ %s ✦" % char_name.to_upper()
+		lbl_active_hero.text = "✦ %s ✦" % character.name.to_upper()
 
 func _update_shades_label() -> void:
 	if lbl_shades_quick and SaveManager:
@@ -120,6 +128,7 @@ func _update_profile_label() -> void:
 	if display_name.is_empty():
 		display_name = "WANDERER"
 	lbl_player_name.text = "%s  •  Lv. %d" % [display_name, maxi(1, SaveManager.player_level)]
+	_update_active_hero_display()
 
 func _on_quit_pressed() -> void:
 	if not is_instance_valid(_quit_confirmation):
