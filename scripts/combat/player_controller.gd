@@ -746,6 +746,9 @@ func _fire_basic_attack() -> void:
 	var stats := GameManager.get_player_effective_stats()
 	var base_dmg: float = stats.get("atk", 18.0)
 	var crit_chance: float = stats.get("crit_chance", 0.15)
+	var hero_for_passive := GameManager.current_character.id if GameManager.current_character else "kael_varyn"
+	if hero_for_passive == "shadow_hunter":
+		crit_chance = minf(1.0, crit_chance + float(combo_streak) * 0.02)
 	
 	var is_crit := randf() < crit_chance
 	var final_dmg := base_dmg * (2.0 if is_crit else 1.0)
@@ -781,16 +784,15 @@ func _fire_basic_attack() -> void:
 	if GameManager.current_character:
 		char_id = GameManager.current_character.id
 	if char_id == "shadow_hunter":
-		# Momentum scales consecutive hits by 2.5% per current stack (up to +25%).
-		final_dmg *= 1.0 + float(combo_streak) * 0.02
-		combo_streak = mini(combo_streak + 1, 8)
+		# Flurry Instinct: each consecutive attack adds 5% attack speed and 2% crit, capped at 5 stacks.
+		combo_streak = mini(combo_streak + 1, 5)
 		combo_streak_timer = 1.4
 		if combo_streak >= 2 and combo_streak_label:
 			combo_streak_label.text = "COMBO x%d" % combo_streak
 			combo_streak_label.visible = true
 		if combo_streak >= 4:
 			_spawn_afterimage()
-		if combo_streak in [5, 10]:
+		if combo_streak in [3, 5]:
 			passive_triggered.emit("SHADOW MOMENTUM x%d" % combo_streak, Color(0.72, 0.35, 1.0))
 	elif char_id == "storm_reaper":
 		_storm_attack_count += 1

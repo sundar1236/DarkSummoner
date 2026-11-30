@@ -616,8 +616,9 @@ func test_shadow_hunter_momentum_passive() -> void:
 	print("\n--- Test: Shadow Hunter Momentum Passive ---")
 	var player_script := load("res://scripts/combat/player_controller.gd") as Script
 	var source := player_script.get_source_code() if player_script else ""
-	assert_true(source.contains("final_dmg *= 1.0 + float(combo_streak) * 0.02"), "Shadow Hunter gains 2% attack damage per current streak stack")
-	assert_true(source.contains("combo_streak = mini(combo_streak + 1, 8)"), "Momentum stack cap is 8")
+	assert_true(source.contains("crit_chance + float(combo_streak) * 0.02"), "Shadow Hunter gains 2% crit chance per current streak stack")
+	assert_true(source.contains("combo_streak = mini(combo_streak + 1, 5)"), "Momentum stack cap is five, matching +25% attack speed")
+	assert_true(source.contains("effective_attack_rate *= (1.0 + float(combo_streak) * 0.05)"), "Momentum grants 5% attack speed per stack")
 	assert_true(source.contains("combo_streak_timer = 1.4"), "Momentum expires after the consecutive-hit window")
 	assert_true(source.contains("SHADOW MOMENTUM x%d"), "Milestone stacks announce the passive")
 	assert_true(source.contains("_spawn_afterimage()"), "High streak retains the afterimage visual effect")
