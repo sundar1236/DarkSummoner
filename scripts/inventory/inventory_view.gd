@@ -106,6 +106,7 @@ func _setup_signals() -> void:
 	GameManager.inventory_changed.connect(refresh_inventory_ui)
 
 func refresh_inventory_ui() -> void:
+	_reconcile_selected_item()
 	if altar_board:
 		altar_board.queue_redraw()
 	_refresh_backpack_ui()
@@ -130,15 +131,37 @@ func show_toast(message: String) -> void:
 	_toast_tween.tween_property(toast_panel, "modulate:a", 0.0, 0.4)
 	_toast_tween.tween_callback(func(): toast_panel.visible = false)
 
+func _reconcile_selected_item() -> void:
+	if not selected_item:
+		return
+	if GameManager.altar_items.has(selected_item):
+		selected_source = "altar"
+	elif GameManager.backpack_items.has(selected_item):
+		selected_source = "backpack"
+	else:
+		selected_item = null
+		selected_source = ""
+		is_move_mode = false
+		preview_cell = Vector2i(-999, -999)
+
 func _refresh_backpack_ui() -> void:
 	if not backpack_container:
 		return
 	for c in backpack_container.get_children():
 		c.queue_free()
+	if GameManager.backpack_items.is_empty():
+		var empty_label := Label.new()
+		empty_label.text = "Your reserve is empty. Move altar items here to store them."
+		empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		empty_label.modulate = Color(0.62, 0.64, 0.72, 0.9)
+		empty_label.custom_minimum_size = Vector2(260, 52)
+		backpack_container.add_child(empty_label)
+		return
 		
 	for item in GameManager.backpack_items:
 		var slot_btn := Button.new()
-		slot_btn.custom_minimum_size = Vector2(78, 78)
+		slot_btn.custom_minimum_size = Vector2(88, 88)
+		slot_btn.tooltip_text = _get_item_tooltip(item)
 		if item.data:
 			var tex: Texture2D = item.data.get_icon_texture()
 			if tex:
@@ -170,6 +193,27 @@ func _refresh_backpack_ui() -> void:
 			_select_item(captured_item, "backpack")
 		)
 		backpack_container.add_child(slot_btn)
+
+func _get_item_tooltip(item: ItemInstance) -> String:
+	if not item or not item.data:
+		return "Unknown item"
+	var data := item.data
+	var lines: PackedStringArray = [
+		data.name,
+		"%s · Tier %d" % [item.rarity.capitalize(), data.tier]
+	]
+	if data.bonus_atk > 0.0:
+		lines.append("+%.0f ATK" % data.bonus_atk)
+	if data.bonus_hp > 0.0:
+		lines.append("+%.0f Max HP" % data.bonus_hp)
+	if data.bonus_crit > 0.0:
+		lines.append("+%.0f%% Crit" % (data.bonus_crit * 100.0))
+	if data.bonus_speed > 0.0:
+		lines.append("+%.0f Speed" % data.bonus_speed)
+	if data.bonus_atk_speed > 0.0:
+		lines.append("+%.0f%% Attack Speed" % (data.bonus_atk_speed * 100.0))
+	lines.append("Tap to inspect")
+	return "\n".join(lines)
 
 func _refresh_synergies_ui() -> void:
 	if not synergy_list_container:
