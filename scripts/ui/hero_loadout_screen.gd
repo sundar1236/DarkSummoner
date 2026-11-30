@@ -751,12 +751,23 @@ func _setup_character_roster_wiring() -> void:
 		btn_unlock_valkyrie.pressed.connect(_on_unlock_valkyrie)
 
 func _select_character(char_id: String) -> void:
+	# Roster cards must never bypass profile unlock requirements.
+	if CharacterDatabase.get_character(char_id) == null:
+		if AudioManager: AudioManager.play_sfx("ui_error")
+		show_toast("This champion is not available yet")
+		return
+	if SaveManager and not SaveManager.is_character_unlocked(char_id):
+		if AudioManager: AudioManager.play_sfx("ui_error")
+		show_toast("Champion locked — meet its unlock requirements first")
+		return
+	if SaveManager and not SaveManager.set_active_character(char_id):
+		if AudioManager: AudioManager.play_sfx("ui_error")
+		show_toast("Could not save champion selection")
+		return
+
 	current_char_id = char_id
 	if GameManager:
 		GameManager.set_character(char_id)
-	if SaveManager:
-		SaveManager.active_character_id = char_id
-		SaveManager.save_profile()
 	if AudioManager:
 		AudioManager.play_sfx("ui_click")
 		
