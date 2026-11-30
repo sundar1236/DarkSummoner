@@ -236,7 +236,7 @@ func _enter_enraged_phase() -> void:
 		AudioManager.play_sfx("boss_intro")
 	var cam := get_viewport().get_camera_2d()
 	if cam and cam.has_method("apply_impact"):
-		cam.apply_impact(8.0, 0.3)
+		cam.apply_boss_phase_impact()
 		
 	var tween := create_tween()
 	tween.tween_property(sprite, "modulate", Color(1.5, 0.35, 0.35, 1.0), 0.5)
@@ -298,7 +298,7 @@ func _attack_void_eruption() -> void:
 			var vp := get_viewport()
 			var cam = vp.get_camera_2d() if vp else null
 			if cam and cam.has_method("apply_impact"):
-				cam.apply_impact(6.0, 0.18)
+				cam.apply_boss_attack_impact()
 				
 			# Check if player is inside eruption zone
 			if is_instance_valid(player_ref):
@@ -491,7 +491,7 @@ func _on_boss_death() -> void:
 		var vp := get_viewport()
 		var cam = vp.get_camera_2d() if vp else null
 		if cam and cam.has_method("apply_impact"):
-			cam.apply_impact(10.0, 0.5)
+			cam.apply_boss_defeat_impact()
 		
 	# Award floor victory rewards
 	if SaveManager:
