@@ -120,6 +120,7 @@ func _setup_visuals() -> void:
 	health_bar.position = Vector2(-20, -28)
 	health_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(health_bar)
+	_apply_enemy_health_bar_style(1.0)
 
 func _resolve_authored_actor_id() -> String:
 	match enemy_type:
@@ -583,12 +584,37 @@ func _handle_burn(delta: float) -> void:
 		burn_stacks -= 1
 		take_damage(5.0, false)
 
+
+func _apply_enemy_health_bar_style(hp_ratio: float) -> void:
+	if not health_bar:
+		return
+	var fill_color := Color(0.78, 0.22, 0.24, 1.0)
+	if hp_ratio > 0.55:
+		fill_color = Color(0.35, 0.82, 0.42, 1.0)
+	elif hp_ratio > 0.25:
+		fill_color = Color(0.96, 0.62, 0.22, 1.0)
+	var fill_style := StyleBoxFlat.new()
+	fill_style.bg_color = fill_color
+	fill_style.border_color = fill_color.lightened(0.2)
+	fill_style.set_border_width_all(1)
+	fill_style.set_corner_radius_all(2)
+	var track_style := StyleBoxFlat.new()
+	track_style.bg_color = Color(0.045, 0.05, 0.07, 0.95)
+	track_style.border_color = Color(0.24, 0.27, 0.32, 0.9)
+	track_style.set_border_width_all(1)
+	track_style.set_corner_radius_all(2)
+	health_bar.add_theme_stylebox_override("fill", fill_style)
+	health_bar.add_theme_stylebox_override("background", track_style)
+
+
 func take_damage(amount: float, is_crit: bool) -> void:
 	if is_dead or amount <= 0.0:
 		return
 	hp = maxf(0.0, hp - amount)
 	if health_bar:
 		health_bar.value = hp
+		var hp_ratio: float = clampf(hp / max_hp, 0.0, 1.0) if max_hp > 0.0 else 0.0
+		_apply_enemy_health_bar_style(hp_ratio)
 		
 	# Floating damage number
 	var dmg_num := DamageNumber.new()
