@@ -95,9 +95,14 @@ func _update_refresh_ui() -> void:
 		btn_refresh.modulate = Color(1.0, 1.0, 1.0) if refreshes_left > 0 else Color(0.6, 0.6, 0.6)
 
 func _on_refresh_pressed() -> void:
-	if refreshes_left <= 0:
+	if is_claimed or refreshes_left <= 0:
 		return
 	refreshes_left -= 1
+	# A reroll replaces every visible card, so discard any selection from
+	# the previous set. Otherwise Continue could grant a hidden old reward.
+	selected_item_choice = null
+	if claim_feedback_label:
+		claim_feedback_label.text = "Choose a new blessing from the refreshed rewards."
 	_update_refresh_ui()
 	if AudioManager:
 		AudioManager.play_sfx("item_rotate")
