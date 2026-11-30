@@ -333,15 +333,30 @@ func show_toast(text: String) -> void:
 	tw.tween_callback(func(): _toast_label.visible = false)
 
 func _on_start_pressed() -> void:
-	var cur_e: int = SaveManager.energy if SaveManager else 50
-	if cur_e < 5:
+	# A run must never launch for free when the profile service is unavailable.
+	if not SaveManager:
 		if AudioManager: AudioManager.play_sfx("ui_error")
-		show_toast("Not enough Energy! Need 5 ⚡ (Have %d)" % cur_e)
+		show_toast("Profile unavailable. Please try again.")
+		return
+
+	# Revalidate progression at the point of launch; the selected floor can become
+	# locked if profile state changes while this screen remains open.
+	var highest_unlocked := _get_highest_unlocked_floor()
+	if selected_floor < 1 or selected_floor > highest_unlocked:
+		selected_floor = clampi(selected_floor, 1, highest_unlocked)
+		_refresh_campaign_progress()
+		if AudioManager: AudioManager.play_sfx("ui_error")
+		show_toast("That floor is still sealed.")
+		return
+
+	# spend_energy performs the authoritative balance check and deduction.
+	# Do not emit the launch request unless the transaction succeeds.
+	if not SaveManager.spend_energy(5):
+		if AudioManager: AudioManager.play_sfx("ui_error")
+		show_toast("Not enough Energy! Need 5 ⚡ (Have %d)" % SaveManager.energy)
 		insufficient_energy.emit()
 		return
-		
-	if SaveManager:
-		SaveManager.spend_energy(5)
+
 	if AudioManager: AudioManager.play_sfx("ui_click")
 	start_run_requested.emit(selected_floor)
 
