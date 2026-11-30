@@ -30,6 +30,7 @@ func _ready() -> void:
 	test_soul_binder_pet_passive()
 	test_floor_difficulty_scaling_balance()
 	test_wave_spawn_pacing()
+	test_floor_wave_composition()
 	test_enemy_visual_distinctions_and_telegraphs()
 	test_impact_sparks_and_projectiles()
 	test_projectile_target_validation()
@@ -596,3 +597,15 @@ func test_wave_spawn_pacing() -> void:
 	assert_true(source.contains("(i + 1) % ENEMIES_PER_SPAWN_BATCH == 0 and i + 1 < enemy_count"), "Pacing waits only between full batches, not after the final spawn")
 	assert_true(source.contains("await get_tree().create_timer(SPAWN_BATCH_DELAY).timeout"), "Wave spawn loop uses a timed stagger rather than spawning every enemy simultaneously")
 	assert_true(source.contains("if not is_inside_tree() or encounter_completed"), "Spawn coroutine stops safely if combat manager exits or encounter completes")
+
+
+func test_floor_wave_composition() -> void:
+	print("\\n--- Test: Floor-Specific Wave Composition ---")
+	var combat_script := load("res://scripts/combat/combat_manager.gd") as Script
+	var source := combat_script.get_source_code() if combat_script else ""
+	assert_true(source.contains("var floor_patterns: Array = ["), "Wave composition is defined as floor-specific patterns")
+	assert_true(source.contains("[\"swarmer\", \"cultist\", \"swarmer\", \"charger\", \"cultist\", \"swarmer\"]"), "Floor one has a swarm/cultist/charger introduction pattern")
+	assert_true(source.contains("[\"charger\", \"swarmer\", \"cultist\", \"charger\", \"swarmer\", \"elite\"]"), "Floor two introduces an elite into its wave roster")
+	assert_true(source.contains("var wave_offset := 2 if current_wave > 1 else 0"), "Wave two rotates composition to create a different enemy mix")
+	assert_true(source.contains("return str(pattern[posmod(index + wave_offset, pattern.size())])"), "Wave composition selection cycles safely within each floor pattern")
+	assert_true(source.contains("return \"mini_boss\" if current_wave == 1 else \"elite\""), "Elite rooms retain their special first spawn by wave")
