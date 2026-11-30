@@ -870,6 +870,7 @@ func _on_death() -> void:
 	if AudioManager:
 		AudioManager.play_sfx("enemy_death")
 	enemy_defeated.emit(self)
+	_spawn_enemy_death_burst()
 	
 	# Spawn collectible gold coins that pop and magnetize
 	var parent_node := get_parent()
