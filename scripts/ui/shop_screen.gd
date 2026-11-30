@@ -161,12 +161,23 @@ func _buy_daily_item(btn: Button, item_id: String, cost: int, is_gems: bool, suc
 	item_purchased.emit(item_id)
 
 func _claim_free_energy(btn: Button) -> void:
-	if not SaveManager or not SaveManager.claim_daily_free_energy(20):
+	if not SaveManager:
+		if AudioManager: AudioManager.play_sfx("ui_error")
+		show_toast("Energy service is unavailable. Please try again.")
+		return
+
+	if SaveManager.daily_free_energy_claimed:
 		btn.text = "CLAIMED"
 		btn.disabled = true
 		_update_offer_left_label(btn, 0)
 		show_toast("Free energy has already been claimed today.")
 		return
+
+	if not SaveManager.claim_daily_free_energy(20):
+		if AudioManager: AudioManager.play_sfx("ui_error")
+		show_toast("Could not claim free energy. Please try again.")
+		return
+
 	if AudioManager: AudioManager.play_sfx("shop_buy")
 	btn.text = "CLAIMED"
 	btn.disabled = true
