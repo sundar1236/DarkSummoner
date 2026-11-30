@@ -281,12 +281,10 @@ func _process_attack(delta: float) -> void:
 	# Give each swing a readable wind-up/impact pulse before settling into recovery.
 	var progress := 1.0 - clampf(attack_anim_timer / maxf(attack_duration, 0.01), 0.0, 1.0)
 	var impact_envelope := sin(progress * PI)
-	var recovery := clampf(progress * 2.2, 0.0, 1.0)
 	procedural_offset = procedural_offset.lerp(Vector2.ZERO, clampf(7.0 * delta, 0.0, 1.0))
 	var pulse_scale := Vector2(1.0 + impact_envelope * 0.08, 1.0 - impact_envelope * 0.06)
 	procedural_scale = procedural_scale.lerp(pulse_scale, clampf(12.0 * delta, 0.0, 1.0))
 	procedural_rotation = lerp_angle(procedural_rotation, 0.0, 14.0 * delta)
-	# Brief hit accent is visual-only and never changes attack timing or damage.
 
 func _process_skill(_delta: float) -> void:
 	# Levitation pulse
