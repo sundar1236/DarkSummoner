@@ -105,6 +105,7 @@ var _current_floor: int = 1
 var authored_animator: Node
 var authored_animation_active: bool = false
 var authored_locked_clip: String = ""
+var _model_attack_timer: float = 0.0
 var health_bar: ProgressBar
 var elite_aura: Node2D
 var burn_stacks: int = 0
@@ -186,10 +187,26 @@ func _setup_authored_animation() -> void:
 		authored_animator = null
 
 func _play_model_animation(clip: String) -> void:
+	if clip == "attack":
+		_model_attack_timer = _get_attack_pose_duration()
 	if _model_ready and is_instance_valid(enemy_8dir):
 		if clip == "attack":
 			enemy_8dir.trigger_attack_pulse()
 		enemy_8dir.update_pose(clip, anim_time, 0.016, velocity, enemy_type)
+
+func _get_attack_pose_duration() -> float:
+	match enemy_type:
+		"swarmer":
+			return 0.24
+		"cultist":
+			return 0.36
+		"charger":
+			return 0.46
+		"elite":
+			return 0.34
+		"mini_boss":
+			return 0.5
+	return 0.32
 
 func _setup_8dir_enemy_visual(p_floor: int) -> void:
 	if not is_instance_valid(enemy_8dir):
@@ -248,8 +265,9 @@ func _play_authored_animation(clip_name: String, force_restart: bool = false) ->
 
 func _update_authored_locomotion() -> void:
 	var locomotion_clip := "move" if velocity.length_squared() > 1.0 else "idle"
+	var model_clip := "attack" if _model_attack_timer > 0.0 else locomotion_clip
 	if _model_ready and is_instance_valid(enemy_8dir):
-		var pose_clip := authored_locked_clip if not authored_locked_clip.is_empty() else locomotion_clip
+		var pose_clip := authored_locked_clip if not authored_locked_clip.is_empty() else model_clip
 		enemy_8dir.update_pose(pose_clip, anim_time, 0.016, velocity, enemy_type)
 	if not authored_animation_active or not is_instance_valid(authored_animator):
 		return
@@ -379,6 +397,7 @@ func _setup_elite_aura() -> void:
 
 func _physics_process(delta: float) -> void:
 	anim_time += delta
+	_model_attack_timer = maxf(0.0, _model_attack_timer - delta)
 	if elite_aura:
 		elite_aura.queue_redraw()
 		
