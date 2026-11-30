@@ -565,16 +565,22 @@ func _handle_movement(_delta: float) -> void:
 		move_vec = move_joystick.get_effective_movement()
 		
 	if move_vec.length_squared() > 0.01:
-		velocity = move_vec * current_speed
-		# Footstep sound sync
-		footstep_timer += _delta
-		if footstep_timer >= (0.28 * (240.0 / current_speed)):
+		var desired_velocity := move_vec * current_speed
+		# Smooth acceleration keeps joystick movement responsive without abrupt velocity snaps.
+		velocity = velocity.move_toward(desired_velocity, current_speed * 7.5 * _delta)
+		# Footstep sound sync follows actual movement, not joystick noise.
+		if velocity.length_squared() > 400.0:
+			footstep_timer += _delta
+			if footstep_timer >= (0.28 * (240.0 / maxf(current_speed, 1.0))):
+				footstep_timer = 0.0
+				if AudioManager:
+					AudioManager.play_sfx("footstep", 0.1)
+		else:
+			# Stronger braking prevents unwanted drift when the stick is released.
+			velocity = velocity.move_toward(Vector2.ZERO, current_speed * 12.0 * _delta)
+			if velocity.length_squared() < 16.0:
+				velocity = Vector2.ZERO
 			footstep_timer = 0.0
-			if AudioManager:
-				AudioManager.play_sfx("footstep", 0.1)
-	else:
-		velocity = velocity.move_toward(Vector2.ZERO, current_speed * 10.0 * _delta)
-		footstep_timer = 0.0
 		
 	move_and_slide()
 
