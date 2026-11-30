@@ -70,11 +70,12 @@ func close_modal() -> void:
 
 func refresh_modal() -> void:
 	var p_name := SaveManager.player_name if SaveManager and not SaveManager.player_name.is_empty() else "WANDERER"
-	var p_level := SaveManager.player_level if SaveManager else 5
-	var p_power := SaveManager.calculate_combat_power() if SaveManager else 42745
-	var p_floor := SaveManager.highest_floor_unlocked if SaveManager and SaveManager.highest_floor_unlocked >= 2 else 2
-	var p_shades := SaveManager.shades if SaveManager and SaveManager.shades > 0 else 3350
-	var p_champions := SaveManager.unlocked_characters.size() if SaveManager else 1
+	# Display persisted values faithfully; zero and floor 1 are valid profile states.
+	var p_level := SaveManager.player_level if SaveManager else 1
+	var p_power := SaveManager.calculate_combat_power() if SaveManager else 0
+	var p_floor := SaveManager.highest_floor_unlocked if SaveManager else 1
+	var p_shades := SaveManager.shades if SaveManager else 0
+	var p_champions := SaveManager.unlocked_characters.size() if SaveManager else 0
 	
 	if lbl_name:
 		lbl_name.text = p_name

@@ -447,6 +447,20 @@ func test_modals_functionality() -> void:
 	p_modal.refresh_modal()
 	assert_test(p_modal.lbl_name.text == SaveManager.player_name, "Profile modal displays correct player name")
 	assert_test(p_modal.lbl_power.text.contains("Combat Power"), "Profile modal displays Combat Power")
+	var saved_level := SaveManager.player_level
+	var saved_floor := SaveManager.highest_floor_unlocked
+	var saved_shades := SaveManager.shades
+	SaveManager.player_level = 1
+	SaveManager.highest_floor_unlocked = 1
+	SaveManager.shades = 0
+	p_modal.refresh_modal()
+	assert_test(p_modal.lbl_level.text == "Account Level 1", "Profile displays the actual minimum account level")
+	assert_test(p_modal.lbl_floor.text == "Deepest Floor Reached: Floor 1", "Profile does not inflate the first unlocked floor")
+	assert_test(p_modal.lbl_shades.text == "Total Shades Harvested: 0", "Profile preserves a zero Shades balance")
+	SaveManager.player_level = saved_level
+	SaveManager.highest_floor_unlocked = saved_floor
+	SaveManager.shades = saved_shades
+	p_modal.refresh_modal()
 	p_modal.queue_free()
 	
 	# BlacksmithModal
