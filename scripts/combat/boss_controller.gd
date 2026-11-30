@@ -478,6 +478,13 @@ func _claim_boss_defeat() -> bool:
 func _on_boss_death() -> void:
 	if not _claim_boss_defeat():
 		return
+	# Stop boss combat/collision immediately; keep only the death presentation alive.
+	velocity = Vector2.ZERO
+	collision_layer = 0
+	collision_mask = 0
+	for child in get_children():
+		if child is CollisionShape2D or child is CollisionPolygon2D:
+			child.set_deferred("disabled", true)
 	if is_inside_tree():
 		var vp := get_viewport()
 		var cam = vp.get_camera_2d() if vp else null
@@ -513,10 +520,13 @@ func _on_boss_death() -> void:
 	_play_authored_animation("death", true)
 	var death_tween := CombatSpriteFeedbackClass.play_death(
 		visual_root,
-		0.7,
+		0.85,
 		Vector2(1.3, 1.3),
-		Vector2(0.1, 0.1)
+		Vector2(0.16, 0.16)
 	)
+	if is_instance_valid(shadow_sprite):
+		var shadow_tween := shadow_sprite.create_tween()
+		shadow_tween.tween_property(shadow_sprite, "modulate:a", 0.0, 0.85)
 	if death_tween:
 		death_tween.finished.connect(queue_free)
 	else:
