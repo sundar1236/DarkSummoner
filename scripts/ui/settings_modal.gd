@@ -29,6 +29,16 @@ func _ready() -> void:
 	_ensure_main_menu_button()
 	_setup_signals()
 	_load_current_values()
+	_apply_responsive_layout()
+	if not get_tree().root.size_changed.is_connected(_apply_responsive_layout):
+		get_tree().root.size_changed.connect(_apply_responsive_layout)
+
+func _apply_responsive_layout() -> void:
+	var card := get_node_or_null("CenterContainer/Card") as Control
+	if not card:
+		return
+	var viewport_width := get_viewport_rect().size.x
+	card.custom_minimum_size.x = clampf(viewport_width - 32.0, 300.0, 560.0)
 
 func set_context(can_open_inventory: bool) -> void:
 	_can_open_inventory = can_open_inventory

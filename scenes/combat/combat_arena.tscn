@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://c6combatarena01"]
+[gd_scene load_steps=11 format=3 uid="uid://c6combatarena01"]
 
 [ext_resource type="Script" path="res://scripts/combat/combat_manager.gd" id="1_mgr"]
 [ext_resource type="Script" path="res://scripts/combat/arena_background.gd" id="2_bg"]
@@ -33,6 +33,18 @@ corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_top_plate"]
+bg_color = Color(0.025, 0.035, 0.065, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.52, 0.42, 0.23, 0.82)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
 
 [node name="CombatArena" type="Node2D" node_paths=PackedStringArray("player", "boss_health_bar", "boss_title_label")]
 y_sort_enabled = true
@@ -91,6 +103,18 @@ timer_label = NodePath("RightObjectiveColumn/TimerBadge/Label")
 wave_objective_label = NodePath("RightObjectiveColumn/WaveBadge/Label")
 revive_objective_label = NodePath("RightObjectiveColumn/ReviveBadge/Label")
 
+[node name="TopPlate" type="Panel" parent="HUDLayer/CombatHUD"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 24.0
+offset_top = 18.0
+offset_right = -24.0
+offset_bottom = 168.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_top_plate")
+
 [node name="TopContainer" type="VBoxContainer" parent="HUDLayer/CombatHUD"]
 layout_mode = 1
 anchors_preset = 10
@@ -141,16 +165,16 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="BtnSpeed" type="Button" parent="HUDLayer/CombatHUD/TopContainer/StatsRow"]
-custom_minimum_size = Vector2(48, 34)
+custom_minimum_size = Vector2(52, 44)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "x1"
 
 [node name="BtnPause" type="Button" parent="HUDLayer/CombatHUD/TopContainer/StatsRow"]
-custom_minimum_size = Vector2(48, 34)
+custom_minimum_size = Vector2(52, 44)
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "||"
+theme_override_font_sizes/font_size = 20
+text = "Ⅱ"
 
 [node name="XpBar" type="ProgressBar" parent="HUDLayer/CombatHUD/TopContainer"]
 custom_minimum_size = Vector2(0, 26)
@@ -180,7 +204,7 @@ theme_override_constants/separation = 20
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
 theme_override_font_sizes/font_size = 19
-text = "Gold:"
+text = "◈ GOLD"
 
 [node name="GoldLabel" type="Label" parent="HUDLayer/CombatHUD/TopContainer/CurrenciesRow"]
 layout_mode = 2
@@ -192,7 +216,7 @@ text = "30"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.4, 1, 1)
 theme_override_font_sizes/font_size = 19
-text = "Shades:"
+text = "✧ SHADES"
 
 [node name="ShadesLabel" type="Label" parent="HUDLayer/CombatHUD/TopContainer/CurrenciesRow"]
 layout_mode = 2
@@ -229,7 +253,7 @@ grow_vertical = 2
 theme_override_constants/separation = 10
 
 [node name="TimerBadge" type="Panel" parent="HUDLayer/CombatHUD/RightObjectiveColumn"]
-custom_minimum_size = Vector2(88, 58)
+custom_minimum_size = Vector2(96, 58)
 layout_mode = 2
 
 [node name="Label" type="Label" parent="HUDLayer/CombatHUD/RightObjectiveColumn/TimerBadge"]
@@ -246,7 +270,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="WaveBadge" type="Panel" parent="HUDLayer/CombatHUD/RightObjectiveColumn"]
-custom_minimum_size = Vector2(74, 52)
+custom_minimum_size = Vector2(96, 58)
 layout_mode = 2
 
 [node name="Label" type="Label" parent="HUDLayer/CombatHUD/RightObjectiveColumn/WaveBadge"]
@@ -263,7 +287,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="ReviveBadge" type="Panel" parent="HUDLayer/CombatHUD/RightObjectiveColumn"]
-custom_minimum_size = Vector2(74, 52)
+custom_minimum_size = Vector2(96, 58)
 layout_mode = 2
 
 [node name="Label" type="Label" parent="HUDLayer/CombatHUD/RightObjectiveColumn/ReviveBadge"]
@@ -344,13 +368,13 @@ flat = true
 
 [node name="PotionLabel" type="Label" parent="HUDLayer/CombatHUD/ActionButtons/BtnPotion"]
 layout_mode = 1
-anchors_preset = 3
+anchors_preset = 1
 anchor_left = 1.0
-anchor_top = 1.0
 anchor_right = 1.0
-anchor_bottom = 1.0
 offset_left = -36.0
-offset_top = -24.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = 24.0
 grow_horizontal = 0
 grow_vertical = 0
 theme_override_font_sizes/font_size = 16

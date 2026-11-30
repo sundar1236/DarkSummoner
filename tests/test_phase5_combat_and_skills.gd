@@ -250,7 +250,34 @@ func test_hud_reactivity_and_game_speed() -> void:
 	assert_true(hud.get_node_or_null("AimJoystick") == null, "Duplicate AimJoystick eliminated from CombatHUD")
 	assert_true(hud.xp_bar != null, "XpBar exists in TopContainer")
 	assert_true(hud.btn_speed != null, "Game speed button exists")
-	
+	assert_true(hud.get_node_or_null("TopPlate") != null, "Combat HUD has a framed top status plate")
+	assert_true(hud.btn_pause.custom_minimum_size.y >= 44.0 and hud.btn_speed.custom_minimum_size.y >= 44.0, "Pause and speed controls meet the minimum touch height")
+	assert_true(hud.btn_dodge.get_node_or_null("ActionLabel") != null, "Dodge control has a readable action label")
+	assert_true(hud.btn_skill.get_node_or_null("CooldownBar") != null, "Skill control has a dedicated cooldown progress track")
+	assert_true(hud.get_node_or_null("RightObjectiveColumn/TimerBadge") != null, "Combat timer remains in the objective rail")
+	var top_container := hud.get_node("TopContainer") as Control
+	var normal_header_height := top_container.offset_bottom - top_container.offset_top
+	hud.boss_label.visible = true
+	hud.boss_bar.visible = true
+	hud._process(0.0)
+	assert_true(top_container.offset_bottom - top_container.offset_top > normal_header_height, "Boss encounter expands the top HUD to fit boss title and health")
+	hud.boss_label.visible = false
+	hud.boss_bar.visible = false
+	hud._process(0.0)
+	assert_true(is_equal_approx(top_container.offset_bottom - top_container.offset_top, normal_header_height), "Normal HUD height is restored after the boss encounter")
+	hud.setup(arena.player)
+	assert_true(not hud.btn_dodge.disabled and not hud.btn_skill.disabled, "Dodge and active skill start ready when cooldowns are zero")
+
+	# Potion is unavailable at full health and becomes available after damage.
+	var saved_potions := GameManager.potions
+	GameManager.potions = 1
+	hud._on_hp_changed(GameManager.player_max_hp, GameManager.player_max_hp)
+	assert_true(hud.btn_potion.disabled, "Potion control is disabled while player health is full")
+	hud._on_hp_changed(GameManager.player_max_hp - 10.0, GameManager.player_max_hp)
+	assert_true(not hud.btn_potion.disabled, "Potion control becomes available when injured and stocked")
+	GameManager.potions = saved_potions
+	hud._on_potion_count_changed(saved_potions)
+
 	# Initial game speed is 1.0
 	assert_true(Engine.time_scale == 1.0, "Default Engine.time_scale is 1.0")
 	assert_true(hud.btn_speed.text == "x1", "Game speed label is x1")
