@@ -153,7 +153,7 @@ func _update_single_card(slot_idx: int, offer: Dictionary, panel: PanelContainer
 		icon_box.add_theme_stylebox_override("panel", ib_style)
 		
 	if lbl_rarity:
-		lbl_rarity.add_theme_font_size_override("font_size", 12)
+		lbl_rarity.add_theme_font_size_override("font_size", 14)
 		if is_leg:
 			lbl_rarity.text = "⚔ LEGENDARY BLESSING ⚔"
 			lbl_rarity.modulate = Color(1.0, 0.85, 0.25, 1.0)
@@ -165,7 +165,7 @@ func _update_single_card(slot_idx: int, offer: Dictionary, panel: PanelContainer
 			lbl_rarity.modulate = Color(0.35, 0.85, 1.0, 1.0)
 			
 	if lbl_rank:
-		lbl_rank.add_theme_font_size_override("font_size", 11)
+		lbl_rank.add_theme_font_size_override("font_size", 13)
 		if offer.get("is_fallback", false):
 			lbl_rank.text = "★ DIVINE BOON ★"
 			lbl_rank.modulate = Color(1.0, 0.9, 0.3)
@@ -179,18 +179,18 @@ func _update_single_card(slot_idx: int, offer: Dictionary, panel: PanelContainer
 			lbl_rank.modulate = Color(1.0, 0.85, 0.35)
 			
 	if lbl_icon:
-		lbl_icon.add_theme_font_size_override("font_size", 36)
+		lbl_icon.add_theme_font_size_override("font_size", 44)
 		lbl_icon.text = offer.get("icon_symbol", "🗡")
 	if lbl_title:
-		lbl_title.add_theme_font_size_override("font_size", 16)
+		lbl_title.add_theme_font_size_override("font_size", 20)
 		lbl_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		lbl_title.text = offer.get("title", "Blessing")
 	if lbl_arrow:
-		lbl_arrow.add_theme_font_size_override("font_size", 12)
+		lbl_arrow.add_theme_font_size_override("font_size", 14)
 		lbl_arrow.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		lbl_arrow.text = offer.get("stat_arrow", "ATK PWR ↑↑")
 	if lbl_desc:
-		lbl_desc.add_theme_font_size_override("font_size", 12)
+		lbl_desc.add_theme_font_size_override("font_size", 15)
 		lbl_desc.text = offer.get("desc", "")
 
 func _choose_card(slot: int) -> void:
@@ -291,7 +291,7 @@ func _populate_learned_drawer() -> void:
 		
 		var desc_lbl := Label.new()
 		desc_lbl.text = item.get("desc", "")
-		desc_lbl.add_theme_font_size_override("font_size", 14)
+		desc_lbl.add_theme_font_size_override("font_size", 15)
 		desc_lbl.modulate = Color(0.85, 0.9, 0.98, 1)
 		desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		vbox.add_child(desc_lbl)
