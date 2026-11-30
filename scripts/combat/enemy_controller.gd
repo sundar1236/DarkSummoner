@@ -657,6 +657,19 @@ func _on_death() -> void:
 	if is_dead:
 		return
 	is_dead = true
+	# Immediately retire the enemy from combat before its visual dissolve finishes.
+	velocity = Vector2.ZERO
+	collision_layer = 0
+	collision_mask = 0
+	for child in get_children():
+		if child is CollisionShape2D or child is CollisionPolygon2D:
+			child.set_deferred("disabled", true)
+	if is_instance_valid(health_bar):
+		health_bar.hide()
+	if is_instance_valid(elite_aura):
+		elite_aura.hide()
+	if is_instance_valid(shadow_sprite):
+		shadow_sprite.hide()
 	if SaveManager:
 		SaveManager.record_daily_mission_progress("enemy_slayer", 1)
 		SaveManager.record_achievement_progress("abyssal_slayer", 1)
@@ -689,7 +702,7 @@ func _on_death() -> void:
 	
 	# Death dissolve animates only the visual wrapper; collision and rewards stay unchanged.
 	_play_authored_animation("death", true)
-	var death_tween := CombatSpriteFeedbackClass.play_death(visual_root, 0.2)
+	var death_tween := CombatSpriteFeedbackClass.play_death(visual_root, 0.32)
 	if death_tween:
 		death_tween.finished.connect(queue_free)
 	else:
