@@ -18,10 +18,17 @@ class EliteAuraVisual extends Node2D:
 
 class DangerRingTelegraph extends Node2D:
 	var danger_radius: float = 112.0
+	var pulse_time: float = 0.0
+	func _process(delta: float) -> void:
+		pulse_time += delta
+		queue_redraw()
 	func _draw() -> void:
-		draw_circle(Vector2.ZERO, danger_radius, Color(0.9, 0.08, 0.12, 0.22))
-		draw_arc(Vector2.ZERO, danger_radius, 0.0, TAU, 48, Color(1.0, 0.28, 0.22, 0.95), 5.0)
-		draw_arc(Vector2.ZERO, danger_radius * 0.82, 0.0, TAU, 48, Color(1.0, 0.35, 0.25, 0.35), 2.0)
+		var pulse := 0.5 + 0.5 * sin(pulse_time * 13.0)
+		var ring_alpha := lerpf(0.68, 1.0, pulse)
+		var ring_width := lerpf(3.5, 6.0, pulse)
+		draw_circle(Vector2.ZERO, danger_radius, Color(0.9, 0.08, 0.12, 0.12 + pulse * 0.12))
+		draw_arc(Vector2.ZERO, danger_radius, 0.0, TAU, 48, Color(1.0, 0.28, 0.22, ring_alpha), ring_width)
+		draw_arc(Vector2.ZERO, danger_radius * lerpf(0.78, 0.86, pulse), 0.0, TAU, 48, Color(1.0, 0.48, 0.3, 0.28 + pulse * 0.2), 2.0)
 		for i in range(8):
 			var angle := TAU * float(i) / 8.0
 			var direction := Vector2.RIGHT.rotated(angle)
@@ -32,26 +39,38 @@ class LineTelegraphVisual extends Node2D:
 	var dir: Vector2 = Vector2.RIGHT
 	var length: float = 260.0
 	var col: Color = Color(1.0, 0.25, 0.35, 0.65)
+	var pulse_time: float = 0.0
+	func _process(delta: float) -> void:
+		pulse_time += delta
+		queue_redraw()
 	func _draw() -> void:
+		var pulse := 0.5 + 0.5 * sin(pulse_time * 16.0)
 		var perp := dir.orthogonal().normalized()
-		draw_line(perp * 7.0, dir * length + perp * 7.0, Color(1.0, 0.12, 0.18, 0.28), 14.0)
-		draw_line(Vector2.ZERO, dir * length, col, 4.0)
-		draw_line(Vector2.ZERO, dir * length, Color(1.0, 0.72, 0.5, 0.8), 1.5)
-		draw_circle(dir * length, 9.0, Color(1.0, 0.3, 0.2, 0.8))
-		draw_arc(dir * length, 16.0, 0.0, TAU, 20, Color(1.0, 0.48, 0.3, 0.9), 2.0)
+		draw_line(perp * 9.0, dir * length + perp * 9.0, Color(1.0, 0.12, 0.18, 0.18 + pulse * 0.18), 18.0)
+		draw_line(Vector2.ZERO, dir * length, Color(1.0, 0.12, 0.18, 0.35 + pulse * 0.3), 7.0)
+		draw_line(Vector2.ZERO, dir * length, col, 3.0 + pulse * 1.5)
+		draw_line(Vector2.ZERO, dir * length, Color(1.0, 0.82, 0.62, 0.7 + pulse * 0.25), 1.5)
+		draw_circle(dir * length, 9.0 + pulse * 3.0, Color(1.0, 0.3, 0.2, 0.7 + pulse * 0.25))
+		draw_arc(dir * length, 16.0 + pulse * 4.0, 0.0, TAU, 24, Color(1.0, 0.48, 0.3, 0.75 + pulse * 0.2), 2.0)
 
 class ChargeTelegraphVisual extends Node2D:
 	var dir: Vector2 = Vector2.RIGHT
+	var pulse_time: float = 0.0
+	func _process(delta: float) -> void:
+		pulse_time += delta
+		queue_redraw()
 	func _draw() -> void:
+		var pulse := 0.5 + 0.5 * sin(pulse_time * 18.0)
 		var perp := dir.orthogonal().normalized()
 		var end_point := dir * 320.0
-		var warning_color := Color(1.0, 0.28, 0.18, 0.9)
-		draw_line(perp * 14.0, end_point + perp * 14.0, Color(1.0, 0.2, 0.12, 0.22), 28.0)
-		draw_line(-perp * 14.0, end_point - perp * 14.0, Color(1.0, 0.2, 0.12, 0.22), 28.0)
-		draw_line(Vector2.ZERO, end_point, warning_color, 5.0)
-		draw_line(Vector2.ZERO, end_point, Color(1.0, 0.72, 0.42, 0.8), 1.5)
-		draw_circle(end_point, 10.0, warning_color)
-		draw_arc(end_point, 20.0, 0.0, TAU, 24, Color(1.0, 0.5, 0.3, 0.9), 3.0)
+		var warning_color := Color(1.0, 0.28, 0.18, 0.72 + pulse * 0.25)
+		draw_line(perp * 14.0, end_point + perp * 14.0, Color(1.0, 0.2, 0.12, 0.16 + pulse * 0.12), 28.0)
+		draw_line(-perp * 14.0, end_point - perp * 14.0, Color(1.0, 0.2, 0.12, 0.16 + pulse * 0.12), 28.0)
+		draw_line(Vector2.ZERO, end_point, Color(1.0, 0.12, 0.1, 0.3 + pulse * 0.25), 9.0)
+		draw_line(Vector2.ZERO, end_point, warning_color, 4.0 + pulse * 2.0)
+		draw_line(Vector2.ZERO, end_point, Color(1.0, 0.82, 0.58, 0.7 + pulse * 0.25), 1.5)
+		draw_circle(end_point, 10.0 + pulse * 3.0, warning_color)
+		draw_arc(end_point, 20.0 + pulse * 4.0, 0.0, TAU, 24, Color(1.0, 0.5, 0.3, 0.75 + pulse * 0.2), 3.0)
 
 # Unified 2.5D enemy controller for swarmers, ranged cultists, charging hunters, and elite brutes.
 # Features distinct telegraph indicators, elite visual auras, crisp hit-flashes, and coin drops.
