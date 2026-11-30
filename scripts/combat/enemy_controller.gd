@@ -286,7 +286,9 @@ func setup(p_type: String, p_floor: int) -> void:
 
 func _init_stats(floor_scale: int = 1) -> void:
 	var difficulty_mods: Dictionary = SaveManager.get_difficulty_multipliers() if SaveManager else {}
-	var hp_mult := (1.0 + (float(floor_scale - 1) * 0.35)) * float(difficulty_mods.get("enemy_hp", 1.0))
+	var floor_step := maxi(floor_scale - 1, 0)
+	var hp_mult := (1.0 + (float(floor_step) * 0.22)) * float(difficulty_mods.get("enemy_hp", 1.0))
+	var floor_damage_mult := 1.0 + (float(floor_step) * 0.08)
 	var damage_mult: float = float(difficulty_mods.get("enemy_damage", 1.0))
 	var reward_mult: float = float(difficulty_mods.get("rewards", 1.0))
 	match enemy_type:
@@ -367,7 +369,7 @@ func _init_stats(floor_scale: int = 1) -> void:
 				health_bar.position = Vector2(-38, -54)
 			_setup_elite_aura()
 			
-	contact_damage *= damage_mult
+	contact_damage *= damage_mult * floor_damage_mult
 	gold_reward = maxi(1, roundi(float(gold_reward) * reward_mult))
 	hp = max_hp
 	if health_bar:

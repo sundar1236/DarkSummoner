@@ -28,6 +28,7 @@ func _ready() -> void:
 	test_storm_reaper_passive_definition()
 	test_shadow_hunter_momentum_passive()
 	test_soul_binder_pet_passive()
+	test_floor_difficulty_scaling_balance()
 	test_enemy_visual_distinctions_and_telegraphs()
 	test_impact_sparks_and_projectiles()
 	test_projectile_target_validation()
@@ -570,3 +571,16 @@ func test_soul_binder_pet_passive() -> void:
 	assert_true(pet_source.contains("proj.life_steal_ratio = 0.15"), "Soul Binder pet hits heal 15% of damage")
 	assert_true(projectile_source.contains("GameManager.heal_player(damage * life_steal_ratio)"), "Projectile lifesteal uses configured ratio")
 	assert_true(pet_source.contains("kael_varyn"), "Kael's companion attack cadence remains distinct")
+
+
+func test_floor_difficulty_scaling_balance() -> void:
+	print("\n--- Test: Floor Enemy and Boss Difficulty Scaling ---")
+	var enemy_script := load("res://scripts/combat/enemy_controller.gd") as Script
+	var boss_script := load("res://scripts/combat/boss_controller.gd") as Script
+	var enemy_source := enemy_script.get_source_code() if enemy_script else ""
+	var boss_source := boss_script.get_source_code() if boss_script else ""
+	assert_true(enemy_source.contains("float(floor_step) * 0.22"), "Regular enemy HP scales 22% per floor step")
+	assert_true(enemy_source.contains("float(floor_step) * 0.08"), "Regular enemy contact damage scales 8% per floor step")
+	assert_true(boss_source.contains("float(floor_step) * 0.35"), "Boss HP scales 35% per floor step")
+	assert_true(boss_source.contains("float(floor_step) * 0.08"), "Boss attack damage scales 8% per floor step")
+	assert_true(boss_source.contains("float(difficulty_mods.get(\"boss_damage\", 1.0))"), "Difficulty damage modifier still stacks with floor progression")
