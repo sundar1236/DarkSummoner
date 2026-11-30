@@ -26,6 +26,7 @@ signal settings_requested()
 @onready var modal_energy: Control = get_node_or_null("EnergyReplenishModal")
 @onready var modal_profile: Control = get_node_or_null("PlayerProfileModal")
 @onready var modal_blacksmith: Control = get_node_or_null("BlacksmithModal")
+@onready var modal_name_setup: PlayerNameSetupModal = get_node_or_null("PlayerNameSetupModal")
 
 const SafeAreaHelperClass = preload("res://scripts/ui/safe_area_helper.gd")
 
@@ -80,6 +81,15 @@ func _ready() -> void:
 			if top_bar: top_bar.refresh_display()
 			if nav_dock: nav_dock.refresh_badges()
 		)
+	if modal_profile and modal_profile.has_signal("edit_name_requested"):
+		modal_profile.edit_name_requested.connect(open_profile_name_editor)
+	if modal_name_setup:
+		modal_name_setup.name_confirmed.connect(func(_name: String):
+			open_profile_modal()
+		)
+		modal_name_setup.cancelled.connect(func():
+			open_profile_modal()
+		)
 	if modal_blacksmith:
 		modal_blacksmith.gear_upgraded.connect(func(_slot, _lvl):
 			if top_bar: top_bar.refresh_display()
@@ -106,7 +116,7 @@ func _ready() -> void:
 	_switch_to_tab(current_tab)
 
 func close_all_modals() -> void:
-	for modal in [modal_energy, modal_profile, modal_blacksmith]:
+	for modal in [modal_energy, modal_profile, modal_blacksmith, modal_name_setup]:
 		if is_instance_valid(modal):
 			modal.visible = false
 	if is_instance_valid(screen_loadout):
@@ -118,6 +128,9 @@ func close_all_modals() -> void:
 
 ## Handles back navigation inside the hub: closes open modals first, then returns to Campaign tab.
 func handle_back_navigation() -> bool:
+	if is_instance_valid(modal_name_setup) and modal_name_setup.visible:
+		modal_name_setup.cancel_modal()
+		return true
 	for modal in [modal_energy, modal_profile, modal_blacksmith]:
 		if is_instance_valid(modal) and modal.visible:
 			modal.visible = false
@@ -146,6 +159,17 @@ func open_profile_modal() -> void:
 		modal_profile.open_modal()
 	elif modal_profile:
 		modal_profile.visible = true
+
+func open_profile_name_editor() -> void:
+	close_all_modals()
+	if not modal_name_setup:
+		return
+	var champion_name := ""
+	if SaveManager:
+		var champion = CharacterDatabase.get_character(SaveManager.active_character_id)
+		if champion:
+			champion_name = str(champion.name)
+	modal_name_setup.open_modal(champion_name, true)
 
 func open_blacksmith_modal() -> void:
 	close_all_modals()

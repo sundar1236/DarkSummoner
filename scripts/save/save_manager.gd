@@ -33,7 +33,8 @@ var gems: int = 150
 var energy: int = 45
 var max_energy: int = 50
 var profile_gold: int = 5000
-var player_name: String = "Hunter Raven"
+var player_name: String = ""
+var has_set_player_name: bool = false
 var player_level: int = 1
 var active_character_id: String = "kael_varyn"
 var has_completed_initial_character_selection: bool = false
@@ -546,10 +547,28 @@ func set_difficulty(diff: String) -> void:
 	save_profile()
 	profile_changed.emit()
 
-func set_player_name(new_name: String) -> void:
-	player_name = new_name
+func get_player_name_validation_error(candidate: String) -> String:
+	var normalized := candidate.strip_edges()
+	if normalized.is_empty():
+		return "Enter a name for your profile."
+	if normalized.length() < 2 or normalized.length() > 16:
+		return "Your name must be 2–16 characters long."
+	var allowed_name := RegEx.new()
+	if allowed_name.compile("^[\\p{L}\\p{N}][\\p{L}\\p{N} _-]{1,15}$") != OK:
+		return "Name validation is temporarily unavailable."
+	if allowed_name.search(normalized) == null:
+		return "Use letters, numbers, spaces, hyphens or underscores."
+	return ""
+
+func set_player_name(new_name: String) -> bool:
+	var normalized := new_name.strip_edges()
+	if not get_player_name_validation_error(normalized).is_empty():
+		return false
+	player_name = normalized
+	has_set_player_name = true
 	save_profile()
 	profile_changed.emit()
+	return true
 
 func star_up_character(char_id: String) -> bool:
 	var cur_stars: int = character_stars.get(char_id, 1)
@@ -927,7 +946,8 @@ func reset_all_data() -> void:
 	energy = 45
 	max_energy = 50
 	profile_gold = 5000
-	player_name = "Hunter Raven"
+	player_name = ""
+	has_set_player_name = false
 	player_level = 1
 	active_character_id = "kael_varyn"
 	has_completed_initial_character_selection = false
@@ -1028,6 +1048,7 @@ func save_profile() -> void:
 		"max_energy": max_energy,
 		"profile_gold": profile_gold,
 		"player_name": player_name,
+		"has_set_player_name": has_set_player_name,
 		"player_level": player_level,
 		"active_character_id": active_character_id,
 		"has_completed_initial_character_selection": has_completed_initial_character_selection,
@@ -1094,7 +1115,13 @@ func load_profile() -> void:
 	energy = dict.get("energy", 45)
 	max_energy = dict.get("max_energy", 50)
 	profile_gold = dict.get("profile_gold", 5000)
-	player_name = dict.get("player_name", "Hunter Raven")
+	player_name = str(dict.get("player_name", "")).strip_edges()
+	# Older saves predate the explicit name flag. Preserve real custom names and
+	# ask only profiles that still contain the original placeholder to choose one.
+	if dict.has("has_set_player_name"):
+		has_set_player_name = bool(dict.get("has_set_player_name", false))
+	else:
+		has_set_player_name = not player_name.is_empty() and player_name != "Hunter Raven"
 	player_level = dict.get("player_level", 1)
 	active_character_id = dict.get("active_character_id", "kael_varyn")
 	has_completed_initial_character_selection = bool(dict.get("has_completed_initial_character_selection", false))

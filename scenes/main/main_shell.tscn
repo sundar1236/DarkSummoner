@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://c6mainshell01"]
+[gd_scene load_steps=12 format=3 uid="uid://c6mainshell01"]
 
 [ext_resource type="Script" path="res://scripts/ui/main_shell.gd" id="1_scr"]
 [ext_resource type="PackedScene" uid="uid://c6topresbar01" path="res://scenes/ui/top_resource_bar.tscn" id="2_top"]
@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" uid="uid://c6energyreplenish01" path="res://scenes/ui/energy_replenish_modal.tscn" id="9_enr"]
 [ext_resource type="PackedScene" uid="uid://c6playerprofilemodal01" path="res://scenes/ui/player_profile_modal.tscn" id="10_prf"]
 [ext_resource type="PackedScene" uid="uid://c6blacksmithmodal01" path="res://scenes/ui/blacksmith_modal.tscn" id="11_bsm"]
+[ext_resource type="PackedScene" path="res://scenes/ui/player_name_setup_modal.tscn" id="12_name"]
 
 [node name="MainShell" type="Control"]
 layout_mode = 3
@@ -73,5 +74,9 @@ visible = false
 layout_mode = 1
 
 [node name="BlacksmithModal" parent="." instance=ExtResource("11_bsm")]
+visible = false
+layout_mode = 1
+
+[node name="PlayerNameSetupModal" parent="." instance=ExtResource("12_name")]
 visible = false
 layout_mode = 1

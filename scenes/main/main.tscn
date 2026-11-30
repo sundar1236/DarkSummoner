@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://c6mainmaster01"]
+[gd_scene load_steps=14 format=3 uid="uid://c6mainmaster01"]
 
 [ext_resource type="Script" path="res://scripts/core/main_controller.gd" id="1_ctl"]
 [ext_resource type="PackedScene" uid="uid://c6introscreen01" path="res://scenes/menus/intro_screen.tscn" id="2_intro"]
@@ -12,8 +12,9 @@
 [ext_resource type="PackedScene" uid="uid://c6rewardview01" path="res://scenes/ui/reward_view.tscn" id="8_rwd"]
 [ext_resource type="PackedScene" uid="uid://c6gameoverview01" path="res://scenes/ui/game_over_view.tscn" id="9_gov"]
 [ext_resource type="PackedScene" uid="uid://c6settingsmodal01" path="res://scenes/ui/settings_modal.tscn" id="10_set"]
+[ext_resource type="PackedScene" path="res://scenes/ui/player_name_setup_modal.tscn" id="11_name"]
 
-[node name="Main" type="Control" node_paths=PackedStringArray("intro_screen", "story_intro", "main_menu", "main_shell", "character_select_view", "progression_view", "inventory_view", "shop_view", "reward_view", "game_over_view", "settings_modal", "combat_container")]
+[node name="Main" type="Control" node_paths=PackedStringArray("intro_screen", "story_intro", "main_menu", "main_shell", "character_select_view", "progression_view", "inventory_view", "shop_view", "reward_view", "game_over_view", "settings_modal", "player_name_setup_modal", "combat_container")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -32,6 +33,7 @@ shop_view = NodePath("ShopView")
 reward_view = NodePath("RewardView")
 game_over_view = NodePath("GameOverView")
 settings_modal = NodePath("ModalLayer/SettingsModal")
+player_name_setup_modal = NodePath("ModalLayer/PlayerNameSetupModal")
 combat_container = NodePath("CombatContainer")
 
 [node name="CombatContainer" type="Node2D" parent="."]
@@ -79,5 +81,9 @@ layout_mode = 1
 layer = 100
 
 [node name="SettingsModal" parent="ModalLayer" instance=ExtResource("10_set")]
+visible = false
+layout_mode = 1
+
+[node name="PlayerNameSetupModal" parent="ModalLayer" instance=ExtResource("11_name")]
 visible = false
 layout_mode = 1

@@ -16,6 +16,7 @@ extends Control
 @export var reward_view: RewardView
 @export var game_over_view: GameOverView
 @export var settings_modal: SettingsModal
+@export var player_name_setup_modal: PlayerNameSetupModal
 @export var combat_container: Node2D
 
 var current_arena: CombatManager = null
@@ -51,6 +52,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Routes Escape / Android hardware back across active modals, combat pause, and meta screens.
 func handle_back_navigation() -> bool:
+	if player_name_setup_modal and player_name_setup_modal.visible:
+		return true
+
 	if settings_modal and settings_modal.visible:
 		if settings_modal.is_confirming_abandon:
 			settings_modal._reset_confirm_state()
@@ -195,6 +199,10 @@ func _connect_subsystems() -> void:
 		character_select_view.start_run_requested.connect(_on_character_selection_confirmed)
 		character_select_view.back_requested.connect(func(): _show_screen("shell" if main_shell else "menu"))
 
+	# First-time profile identity is required before entering the hub.
+	if player_name_setup_modal:
+		player_name_setup_modal.name_confirmed.connect(_on_player_name_confirmed)
+
 	# 4. Progression View Signals (Sanctuary)
 	if progression_view:
 		progression_view.start_run_requested.connect(_on_start_run_requested)
@@ -283,14 +291,37 @@ func _show_after_story() -> void:
 	if SaveManager and not SaveManager.has_completed_initial_character_selection and character_select_view:
 		character_select_view.set_initial_selection_mode(true)
 		_show_screen("character_select")
-	else:
-		_show_screen("shell" if main_shell else "menu")
+		return
+	if SaveManager and not SaveManager.has_set_player_name:
+		_open_player_name_setup()
+		return
+	_show_screen("shell" if main_shell else "menu")
+
+func _open_player_name_setup() -> void:
+	_show_screen("shell" if main_shell else "menu")
+	if not player_name_setup_modal:
+		push_error("Player name setup modal is missing; onboarding cannot be completed.")
+		return
+	var champion_name := ""
+	if GameManager.current_character:
+		champion_name = str(GameManager.current_character.name)
+	elif SaveManager:
+		var saved_character = CharacterDatabase.get_character(SaveManager.active_character_id)
+		if saved_character:
+			champion_name = str(saved_character.name)
+	player_name_setup_modal.open_modal(champion_name, false)
+
+func _on_player_name_confirmed(_confirmed_name: String) -> void:
+	_show_screen("shell" if main_shell else "menu")
 
 func _on_character_selection_confirmed(char_id: String) -> void:
 	if character_select_view and character_select_view.is_initial_selection:
 		GameManager.current_character = CharacterDatabase.get_character(char_id)
 		character_select_view.set_initial_selection_mode(false)
-		_show_screen("shell" if main_shell else "menu")
+		if SaveManager and not SaveManager.has_set_player_name:
+			_open_player_name_setup()
+		else:
+			_show_screen("shell" if main_shell else "menu")
 		return
 	_on_start_run_requested(char_id)
 

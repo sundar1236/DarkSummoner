@@ -6,6 +6,7 @@ extends Control
 # 3D gold-and-ruby ritual sword icon, Combat Power banner, and progression stats.
 
 signal closed()
+signal edit_name_requested()
 
 @export var lbl_name: Label
 @export var lbl_level: Label
@@ -14,6 +15,7 @@ signal closed()
 @export var lbl_shades: Label
 @export var lbl_champions: Label
 @export var btn_close: Button
+@export var btn_edit_name: Button
 
 @onready var backdrop: Control = $Backdrop
 @onready var card: Control = $CenterContainer/Card
@@ -27,6 +29,12 @@ func _ready() -> void:
 		
 	if btn_close:
 		btn_close.pressed.connect(close_modal)
+	if btn_edit_name:
+		btn_edit_name.pressed.connect(func():
+			if has_node("/root/AudioManager"):
+				get_node("/root/AudioManager").play_sfx("ui_click")
+			edit_name_requested.emit()
+		)
 		
 	if backdrop:
 		backdrop.gui_input.connect(_on_backdrop_gui_input)
@@ -61,7 +69,7 @@ func close_modal() -> void:
 	closed.emit()
 
 func refresh_modal() -> void:
-	var p_name := SaveManager.player_name if SaveManager else "Hunter Raven"
+	var p_name := SaveManager.player_name if SaveManager and not SaveManager.player_name.is_empty() else "WANDERER"
 	var p_level := SaveManager.player_level if SaveManager else 5
 	var p_power := SaveManager.calculate_combat_power() if SaveManager else 42745
 	var p_floor := SaveManager.highest_floor_unlocked if SaveManager and SaveManager.highest_floor_unlocked >= 2 else 2
