@@ -326,6 +326,41 @@ func refresh_daily_shop_state() -> void:
 		save_profile()
 		profile_changed.emit()
 
+func purchase_daily_offer(item_id: String, cost: int, use_gems: bool) -> Dictionary:
+	# Validate and grant the complete offer before persisting any currency change.
+	# Keeping this transaction in SaveManager prevents partial purchases.
+	if cost <= 0 or not ["fire_rune", "wolf_core", "storm_shard", "gold_cache", "healing_elixir"].has(item_id):
+		return {"success": false, "reason": "unavailable"}
+	if is_daily_offer_purchased(item_id):
+		return {"success": false, "reason": "sold_out"}
+	if use_gems and gems < cost:
+		return {"success": false, "reason": "insufficient_gems"}
+	if not use_gems and profile_gold < cost:
+		return {"success": false, "reason": "insufficient_gold"}
+
+	match item_id:
+		"fire_rune", "wolf_core":
+			shop_item_inventory[item_id] = int(shop_item_inventory.get(item_id, 0)) + 1
+		"healing_elixir":
+			shop_item_inventory[item_id] = int(shop_item_inventory.get(item_id, 0)) + 2
+		"storm_shard":
+			character_shards["storm_reaper"] = int(character_shards.get("storm_reaper", 0)) + 5
+		"gold_cache":
+			profile_gold += 300
+
+	if use_gems:
+		gems -= cost
+	else:
+		profile_gold -= cost
+	daily_shop_purchased_items[item_id] = true
+	save_profile()
+	if use_gems:
+		gems_changed.emit(gems)
+	else:
+		gold_changed.emit(profile_gold)
+	profile_changed.emit()
+	return {"success": true, "reason": "purchased"}
+
 func get_seconds_until_daily_reset() -> int:
 	var now: Dictionary = Time.get_datetime_dict_from_system()
 	var seconds_today := int(now.get("hour", 0)) * 3600 + int(now.get("minute", 0)) * 60 + int(now.get("second", 0))

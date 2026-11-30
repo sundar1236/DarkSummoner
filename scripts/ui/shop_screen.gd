@@ -139,26 +139,20 @@ func _buy_daily_item(btn: Button, item_id: String, cost: int, is_gems: bool, suc
 		btn.disabled = true
 		return
 
-	var valid_offer := item_id in ["fire_rune", "wolf_core", "storm_shard", "gold_cache", "healing_elixir"]
-	if not valid_offer:
-		show_toast("This offer is unavailable.")
-		return
-	var paid := SaveManager.spend_gems(cost) if is_gems else SaveManager.spend_gold(cost)
-	if not paid:
+	var result: Dictionary = SaveManager.purchase_daily_offer(item_id, cost, is_gems)
+	if not bool(result.get("success", false)):
 		if AudioManager: AudioManager.play_sfx("ui_error")
-		show_toast("Not enough %s! (Need %d)" % ["Gems" if is_gems else "Gold", cost])
+		match str(result.get("reason", "unavailable")):
+			"insufficient_gems":
+				show_toast("Not enough Gems! (Need %d)" % cost)
+			"insufficient_gold":
+				show_toast("Not enough Gold! (Need %d)" % cost)
+			"sold_out":
+				btn.text = "SOLD OUT"
+				btn.disabled = true
+			"unavailable":
+				show_toast("This offer is unavailable.")
 		return
-
-	match item_id:
-		"fire_rune", "wolf_core":
-			SaveManager.add_shop_item(item_id, 1)
-		"healing_elixir":
-			SaveManager.add_shop_item(item_id, 2)
-		"storm_shard":
-			SaveManager.add_character_shards("storm_reaper", 5)
-		"gold_cache":
-			SaveManager.add_gold(300)
-	SaveManager.mark_daily_offer_purchased(item_id)
 	if AudioManager: AudioManager.play_sfx("shop_buy")
 	btn.text = "SOLD OUT"
 	btn.disabled = true
