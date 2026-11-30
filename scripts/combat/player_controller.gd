@@ -113,6 +113,52 @@ class SoulboundAuraVisual extends Node2D:
 		draw_circle(rune_pos, 6.5, Color(0.22, 0.88, 1.0, 0.3))
 		draw_circle(rune_pos, 3.2, Color(0.72, 0.98, 1.0, 0.9))
 
+class HeroAttackAccentVFX extends Node2D:
+	var hero_id: String = ""
+	var direction: Vector2 = Vector2.RIGHT
+	var age: float = 0.0
+	const DURATION: float = 0.16
+
+	func setup(p_hero_id: String, p_direction: Vector2, p_origin: Vector2) -> void:
+		hero_id = p_hero_id
+		direction = p_direction.normalized()
+		global_position = p_origin
+		z_index = 3
+
+	func _process(delta: float) -> void:
+		age += delta
+		queue_redraw()
+		if age >= DURATION:
+			queue_free()
+
+	func _draw() -> void:
+		var progress := clampf(age / DURATION, 0.0, 1.0)
+		var fade := 1.0 - progress
+		var side := direction.rotated(PI / 2.0)
+		var forward := direction * lerpf(10.0, 30.0, progress)
+		match hero_id:
+			"kael_varyn":
+				var cyan := Color(0.35, 0.92, 1.0, fade * 0.85)
+				draw_arc(forward, lerpf(5.0, 17.0, progress), 0.2, 2.7, 16, cyan, 2.0)
+				for i in range(3):
+					draw_circle(forward + side * (float(i) - 1.0) * 7.0, 2.0 * fade, Color(0.85, 1.0, 1.0, fade))
+			"shadow_hunter":
+				var violet := Color(0.75, 0.35, 1.0, fade * 0.9)
+				draw_line(forward - side * 11.0, forward + direction * 8.0 + side * 5.0, violet, 2.2)
+				draw_line(forward + side * 11.0, forward + direction * 8.0 - side * 5.0, violet, 2.2)
+			"storm_reaper":
+				var blue := Color(0.3, 0.9, 1.0, fade)
+				var points := PackedVector2Array([forward - side * 8.0, forward + direction * 4.0 + side * 4.0, forward + direction * 10.0 - side * 6.0])
+				draw_polyline(points, blue, 2.5)
+				draw_circle(forward, 3.0 * fade, Color(0.9, 1.0, 1.0, fade))
+			"soul_binder":
+				var green := Color(0.35, 1.0, 0.68, fade * 0.9)
+				for i in range(3):
+					var orbit := float(i) * TAU / 3.0 + age * 12.0
+				var pos := forward + Vector2(cos(orbit), sin(orbit)) * lerpf(8.0, 18.0, progress)
+					draw_circle(pos, 2.8 * fade, green)
+					draw_line(pos - direction * 4.0, pos + direction * 4.0, green, 1.2)
+
 signal skill_cooldown_updated(current: float, max_val: float)
 signal active_skill_used(skill_name: String, skill_color: Color)
 signal passive_triggered(passive_name: String, passive_color: Color)
@@ -884,6 +930,10 @@ func _spawn_slash_vfx(
 		_:
 			col = Color(0.95, 0.75, 1.0, 0.85)
 	slash.modulate = col
+	var hero_id := GameManager.current_character.id if GameManager.current_character else "shadow_hunter"
+	var hero_accent := HeroAttackAccentVFX.new()
+	get_parent().add_child(hero_accent)
+	hero_accent.setup(hero_id, dir, origin)
 	slash.z_index = 1
 	get_parent().add_child(slash)
 	

@@ -18,6 +18,7 @@ func _ready() -> void:
 	print("--- Running Phase 3 Character Animation & Combat Tests ---")
 	
 	test_animation_controller_state_machine()
+	test_hero_specific_attack_accent_vfx()
 	test_directional_sprite_attack_flash()
 	test_timed_action_interrupts()
 	test_authored_character_visual_scenes()
@@ -68,6 +69,14 @@ func assert_eq(actual, expected, test_name: String) -> void:
 	else:
 		failed += 1
 		printerr("  [FAIL] %s - Expected: %s, Actual: %s" % [test_name, str(expected), str(actual)])
+
+func test_hero_specific_attack_accent_vfx() -> void:
+	print("\n--- Test: Hero-specific basic attack accents ---")
+	var player_source := (load("res://scripts/combat/player_controller.gd") as Script).get_source_code()
+	assert_true(player_source.contains("class HeroAttackAccentVFX extends Node2D"), "Hero attack accents are isolated in a dedicated effect class")
+	for hero_id in ["kael_varyn", "shadow_hunter", "storm_reaper", "soul_binder"]:
+		assert_true(player_source.contains("\\t\\t\\t" + hero_id + ":"), "%s has a unique accent drawing branch" % hero_id)
+	assert_true(player_source.contains("hero_accent.setup(hero_id, dir, origin)"), "Accent is attached to the actual weapon spawn origin and attack direction")
 
 func test_animation_controller_state_machine() -> void:
 	print("\n--- Test: Animation Controller State Machine & Interrupts ---")
