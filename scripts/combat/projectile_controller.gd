@@ -21,6 +21,10 @@ var has_life_steal: bool = false
 
 var sprite: Sprite2D
 var timer: float = 0.0
+var _visual_phase: float = 0.0
+var _visual_base_scale: Vector2 = Vector2.ONE
+var _visual_spin_speed: float = 0.0
+var _visual_pulse_strength: float = 0.08
 var hit_target_ids: Dictionary = {}
 
 static func can_spawn_projectile() -> bool:
@@ -88,10 +92,51 @@ func setup(p_damage: float, p_is_crit: bool, p_dir: Vector2, p_speed: float = 55
 			
 	_apply_collision_profile()
 	sprite.texture = TextureLoader.get_texture(tex_path)
+	_visual_phase = randf() * TAU
+	_visual_base_scale = Vector2(0.38, 0.38)
+	_visual_spin_speed = 0.0
+	_visual_pulse_strength = 0.07
+	match p_type:
+		"slash":
+			_visual_base_scale = Vector2(0.36, 0.36)
+			_visual_pulse_strength = 0.10
+		"lightning":
+			_visual_base_scale = Vector2(0.34, 0.34)
+			_visual_pulse_strength = 0.14
+			_visual_spin_speed = 0.8
+		"soul":
+			_visual_base_scale = Vector2(0.42, 0.42)
+			_visual_pulse_strength = 0.12
+			_visual_spin_speed = 1.2
+		"fireball":
+			_visual_base_scale = Vector2(0.46, 0.46)
+			_visual_pulse_strength = 0.16
+			_visual_spin_speed = 2.2
+		"enemy":
+			_visual_base_scale = Vector2(0.40, 0.40)
+			_visual_pulse_strength = 0.10
+			_visual_spin_speed = 0.5
+		sprite.scale = _visual_base_scale
+		var tint := Color(1.0, 1.0, 1.0, 1.0)
+		if p_type == "enemy":
+			tint = Color(1.0, 0.62, 0.62, 1.0)
+		elif p_type == "lightning":
+			tint = Color(0.78, 0.94, 1.0, 1.0)
+		elif p_type == "soul":
+			tint = Color(0.78, 1.0, 0.84, 1.0)
+		elif p_type == "fireball":
+			tint = Color(1.0, 0.88, 0.72, 1.0)
+		 sprite.modulate = tint
 	rotation = direction.angle()
 
 func _physics_process(delta: float) -> void:
 	timer += delta
+	_visual_phase += delta
+	if is_instance_valid(sprite):
+		var pulse := 1.0 + sin(_visual_phase * 10.0 + _visual_phase) * _visual_pulse_strength
+		sprite.scale = _visual_base_scale * pulse
+		if _visual_spin_speed != 0.0:
+			sprite.rotation += _visual_spin_speed * delta
 	if timer >= lifetime:
 		queue_free()
 		return
