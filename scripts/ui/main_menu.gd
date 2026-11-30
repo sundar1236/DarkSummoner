@@ -21,6 +21,7 @@ signal settings_pressed()
 @export var btn_settings: Button
 @export var btn_quit: Button
 @export var lbl_shades_quick: Label
+@export var lbl_player_name: Label
 @export var lbl_version: Label
 @export var hero_pedestal: HeroPedestalView = null
 @export var lbl_active_hero: Label = null
@@ -74,6 +75,7 @@ func _setup_signals() -> void:
 		SaveManager.shades_changed.connect(func(_s: int):
 			_update_shades_label()
 		)
+		SaveManager.profile_changed.connect(_update_profile_label)
 
 func _refresh_state() -> void:
 	if AudioManager:
@@ -81,6 +83,7 @@ func _refresh_state() -> void:
 		AudioManager.play_music("horror_menu")
 		
 	_update_shades_label()
+	_update_profile_label()
 	
 	# Check if an ongoing run exists
 	var has_run: bool = GameManager.is_in_run
@@ -110,3 +113,11 @@ func _refresh_state() -> void:
 func _update_shades_label() -> void:
 	if lbl_shades_quick and SaveManager:
 		lbl_shades_quick.text = "◆ %d Shades Collected" % SaveManager.shades
+
+func _update_profile_label() -> void:
+	if not lbl_player_name or not SaveManager:
+		return
+	var display_name := SaveManager.player_name.strip_edges()
+	if display_name.is_empty():
+		display_name = "WANDERER"
+	lbl_player_name.text = "%s  •  Lv. %d" % [display_name, maxi(1, SaveManager.player_level)]

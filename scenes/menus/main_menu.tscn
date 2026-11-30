@@ -57,7 +57,7 @@ shadow_color = Color(0, 0, 0, 0.6)
 shadow_size = 4
 shadow_offset = Vector2(0, 2)
 
-[node name="MainMenu" type="Control" node_paths=PackedStringArray("logo_rect", "btn_continue", "btn_play", "btn_characters", "btn_sanctuary", "btn_prologue", "btn_settings", "btn_quit", "lbl_shades_quick", "lbl_version", "hero_pedestal", "lbl_active_hero")]
+[node name="MainMenu" type="Control" node_paths=PackedStringArray("logo_rect", "btn_continue", "btn_play", "btn_characters", "btn_sanctuary", "btn_prologue", "btn_settings", "btn_quit", "lbl_shades_quick", "lbl_player_name", "lbl_version", "hero_pedestal", "lbl_active_hero")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -75,6 +75,7 @@ btn_prologue = NodePath("MainLayout/ButtonsVBox/QuickNavRow2/BtnPrologue")
 btn_settings = NodePath("MainLayout/ButtonsVBox/QuickNavRow2/BtnSettings")
 btn_quit = NodePath("MainLayout/ButtonsVBox/BtnQuit")
 lbl_shades_quick = NodePath("MainLayout/Header/TopBar/ShadesBadge/LblShades")
+lbl_player_name = NodePath("MainLayout/Header/TopBar/ProfileBadge/HBox/PlayerName")
 lbl_version = NodePath("MainLayout/Footer/LblVersion")
 hero_pedestal = NodePath("MainLayout/HeroShowcase/HeroPedestal")
 lbl_active_hero = NodePath("MainLayout/HeroShowcase/LblActiveHero")
