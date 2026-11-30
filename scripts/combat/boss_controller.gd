@@ -11,23 +11,40 @@ class VoidEruptionTelegraph extends Node2D:
 	var radius: float = 80.0
 	var progress: float = 0.0
 	func _draw() -> void:
-		draw_arc(Vector2.ZERO, radius, 0, TAU, 36, Color(1.0, 0.25, 0.3, 0.85), 3.0)
-		draw_circle(Vector2.ZERO, radius, Color(1.0, 0.1, 0.2, 0.18))
+		draw_circle(Vector2.ZERO, radius, Color(1.0, 0.1, 0.2, 0.2))
+		draw_arc(Vector2.ZERO, radius, 0, TAU, 48, Color(1.0, 0.28, 0.32, 0.95), 5.0)
+		draw_arc(Vector2.ZERO, radius * 0.84, 0, TAU, 48, Color(1.0, 0.45, 0.36, 0.45), 2.0)
+		for i in range(8):
+			var angle := TAU * float(i) / 8.0
+			var direction := Vector2.RIGHT.rotated(angle)
+			draw_line(direction * (radius - 8.0), direction * (radius + 7.0), Color(1.0, 0.7, 0.45, 0.95), 3.0)
 		var fill_r: float = radius * clampf(progress, 0.0, 1.0)
-		draw_circle(Vector2.ZERO, fill_r, Color(1.0, 0.15, 0.25, 0.45))
+		draw_circle(Vector2.ZERO, fill_r, Color(1.0, 0.15, 0.25, 0.35))
 
 class ChargeLineTelegraph extends Node2D:
 	var charge_dir: Vector2 = Vector2.RIGHT
 	func _draw() -> void:
-		draw_line(Vector2.ZERO, charge_dir * 320.0, Color(1.0, 0.2, 0.3, 0.7), 4.0)
-		draw_circle(charge_dir * 320.0, 12.0, Color(1.0, 0.3, 0.4, 0.8))
+		var perp := charge_dir.orthogonal().normalized()
+		var endpoint := charge_dir * 320.0
+		var warning_color := Color(1.0, 0.2, 0.3, 0.88)
+		draw_line(perp * 16.0, endpoint + perp * 16.0, Color(1.0, 0.15, 0.22, 0.2), 30.0)
+		draw_line(-perp * 16.0, endpoint - perp * 16.0, Color(1.0, 0.15, 0.22, 0.2), 30.0)
+		draw_line(Vector2.ZERO, endpoint, warning_color, 5.0)
+		draw_line(Vector2.ZERO, endpoint, Color(1.0, 0.72, 0.56, 0.82), 1.5)
+		draw_circle(endpoint, 12.0, warning_color)
+		draw_arc(endpoint, 22.0, 0.0, TAU, 24, Color(1.0, 0.45, 0.52, 0.9), 3.0)
 
 class CrossTelegraphVisual extends Node2D:
 	func _draw() -> void:
-		var line_color := Color(1.0, 0.22, 0.36, 0.78)
-		draw_line(Vector2(-360, 0), Vector2(360, 0), line_color, 4.0)
-		draw_line(Vector2(0, -360), Vector2(0, 360), line_color, 4.0)
-		draw_circle(Vector2.ZERO, 34.0, Color(1.0, 0.12, 0.24, 0.18))
+		var line_color := Color(1.0, 0.22, 0.36, 0.86)
+		draw_line(Vector2(-360, 0), Vector2(360, 0), Color(1.0, 0.12, 0.25, 0.22), 22.0)
+		draw_line(Vector2(0, -360), Vector2(0, 360), Color(1.0, 0.12, 0.25, 0.22), 22.0)
+		draw_line(Vector2(-360, 0), Vector2(360, 0), line_color, 5.0)
+		draw_line(Vector2(0, -360), Vector2(0, 360), line_color, 5.0)
+		draw_line(Vector2(-360, 0), Vector2(360, 0), Color(1.0, 0.72, 0.48, 0.85), 1.5)
+		draw_line(Vector2(0, -360), Vector2(0, 360), Color(1.0, 0.72, 0.48, 0.85), 1.5)
+		draw_circle(Vector2.ZERO, 34.0, Color(1.0, 0.12, 0.24, 0.28))
+		draw_arc(Vector2.ZERO, 44.0, 0.0, TAU, 32, Color(1.0, 0.42, 0.5, 0.95), 4.0)
 
 # Floor Boss controller: "Lord Malakar, the Abyssal Dread".
 # Features multi-phase combat and readable animated warning telegraph danger zones.
