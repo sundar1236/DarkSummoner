@@ -295,7 +295,7 @@ func _apply_safe_area() -> void:
 	if right_col:
 		right_col.offset_top = top_inset + 160.0
 		right_col.offset_right = -(right_inset + 6.0)
-		right_col.offset_left = -(right_inset + 86.0)
+		right_col.offset_left = -(right_inset + 98.0)
 		
 	var action_btns := get_node_or_null("ActionButtons") as Control
 	if action_btns:
