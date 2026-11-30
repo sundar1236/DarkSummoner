@@ -11,15 +11,20 @@ Use this document to resume Phase 3 artwork production seamlessly on another dev
 - [x] **Boss style test (`boss_f1`):** Approved and saved at `assets/art/bosses/floor_1/boss_f1_ref.png` (`1024 × 1024` RGBA).
 
 ### Hero Animation Coverage (Mobile-Optimized 5-Direction Format)
-- **Shadow Hunter (`shadow_hunter`):**
+- **Shadow Hunter (`shadow_hunter` — 8/8 Complete!):**
   - [x] `idle`: `assets/art/characters/shadow_hunter/idle/shadow_hunter_idle_5dir.png` (`512 × 640`, `221.9 KB`, 5 rows × 4 frames at `128 × 128` per cell)
   - [x] `run`: `assets/art/characters/shadow_hunter/run/shadow_hunter_run_5dir.png` (`768 × 640`, `283.4 KB`, 5 rows × 6 frames at `128 × 128` per cell)
-  - [ ] **`attack`** ← **START HERE NEXT**
-  - [ ] `skill`
-  - [ ] `dodge`
-  - [ ] `hurt`
-  - [ ] `death`
-  - [ ] `victory`
+  - [x] `attack`: `assets/art/characters/shadow_hunter/attack/shadow_hunter_attack_01_5dir.png` (`512 × 640`, `252.0 KB`, 5 rows × 4 frames at `128 × 128`)
+  - [x] `skill`: `assets/art/characters/shadow_hunter/skill/shadow_hunter_skill_01_5dir.png` (`768 × 640`, `365.5 KB`, 5 rows × 6 frames at `128 × 128`)
+  - [x] `dodge`: `assets/art/characters/shadow_hunter/dodge/shadow_hunter_dodge_5dir.png` (`512 × 640`, `242.0 KB`, 5 rows × 4 frames at `128 × 128`)
+  - [x] `hurt`: `assets/art/characters/shadow_hunter/hurt/shadow_hunter_hurt_5dir.png` (`512 × 640`, `225.6 KB`, 5 rows × 4 frames at `128 × 128`)
+  - [x] `death`: `assets/art/characters/shadow_hunter/death/shadow_hunter_death_5dir.png` (`768 × 640`, `324.7 KB`, 5 rows × 6 frames at `128 × 128`)
+  - [x] `victory`: `assets/art/characters/shadow_hunter/victory/shadow_hunter_victory_5dir.png` (`512 × 640`, `235.8 KB`, 5 rows × 4 frames at `128 × 128`)
+- **Death Knight (`death_knight` — Renamed from misnamed warrior files):**
+  - Renamed `storm_reaper_8dir.png` → `assets/art/characters/8dir/death_knight_8dir.png` and `storm_reaper_portrait.png` → `assets/art/characters/death_knight_portrait.png`.
+  - Extracted 7 single-angle refs ready under `assets/art/characters/death_knight/` (`ref_s`, `ref_sw`, `ref_w`, `ref_nw`, `ref_n`, `ref_se`, `ref_e`).
+- **Storm Reaper (`storm_reaper`) ← START HERE NEXT:**
+  - Canonical design is in `assets/art/ui_reference/hero_stage_storm_reaper.png` (hooded masked storm mage with violet eyes & orbiting rune orb). Generate 3D chibi `ref_s.png` + `SW, W, NW, N` refs first.
 
 ### Extracted Single-Angle References Ready for Shadow Hunter
 Located in `assets/art/characters/shadow_hunter/`:
@@ -105,40 +110,38 @@ python tools/art/slice_grid.py <uploaded_image> assets/art/characters/shadow_hun
 
 ---
 
-## 4. Immediate Next Step — Artwork #13 (`shadow_hunter` Attack — South `S`)
+## 4. Immediate Next Step — Real Storm Reaper (`storm_reaper` Master Reference `ref_s.png`)
 
-Start right here on the next device:
+Start right here:
 
-- **Attach ONLY:** `assets/art/characters/shadow_hunter/ref_s.png`
+- **Attach:** `assets/art/ui_reference/hero_stage_storm_reaper.png` *(Storm Reaper design)* **and** `assets/art/characters/shadow_hunter/ref_s.png` *(3D chibi style & proportions only)*
 - **Aspect Ratio:** `1:1` (Square)
-- **Target output:** `assets/art/characters/shadow_hunter/attack/shadow_hunter_attack_01_5dir.png` (after generating `S`, `SW`, `W`, `NW`, `N`)
+- **Target output:** `assets/art/characters/storm_reaper/ref_s.png`
 
-### Prompt #13 (Copy & Paste):
+### Prompt (Copy & Paste):
 ```text
-Create a clean 4-frame animation sprite grid (2 rows × 2 columns, 4 sequential frames total) for the exact DarkSummoner character shown in the attached reference image (Shadow Hunter, facing straight South toward the camera).
+Create a single clean 3D chibi game character sprite reference (1 character only, full body, facing straight South toward the camera) adapting the exact Storm Reaper character design from the first attached image (hero_stage_storm_reaper.png) into the exact 3D chibi proportions, oversized head-to-body ratio, soft 3D rendering style, lighting, and 3/4 top-down camera angle of the second attached image.
 
-Preserve her exact identity, proportions, face mask, dark hood, glowing violet eyes, steel shoulder pauldrons, purple-trimmed dark outfit, dark cape, armored boots, and dual curved violet-glowing daggers in every single frame.
+Character details to preserve accurately from hero_stage_storm_reaper.png (DO NOT copy Shadow Hunter's daggers or outfit):
+- Pointed dark charcoal hood covering the head.
+- Full dark angular metallic face mask with glowing violet/magenta slit eyes (no visible skin, nose, or mouth).
+- Layered dark slate-steel gothic battle armor coat with sharp layered pauldrons, purple gems on the shoulders, chestplate, and belt buckle, armored gauntlets, tattered dark flowing cape, and dark steel-plated boots.
+- Floating beside his upper-right shoulder: his signature small spherical metallic rune-engraved storm orb with a glowing violet core (keep any lightning aura tight and subtle around the orb — NO big floor magic circle, NO background lightning bolts, NO UI icons, NO stars, NO text).
 
-Animation: South-facing (toward the camera) rapid dual-dagger BASIC ATTACK slash sequence (ALL 4 frames must keep facing straight South toward the camera — DO NOT turn sideways or backward, and keep any slash glow tight and restrained around the blades):
-- Frame 1 (top-left): Wind-up / anticipation — coils back slightly, right arm draws curved dagger back ready to strike, left dagger raised in guard, front foot braced.
-- Frame 2 (top-right): Strike — agile forward lunge toward the viewer, slashing right curved dagger diagonally across the front with a crisp subtle violet blade highlight.
-- Frame 3 (bottom-left): Follow-through — torso twists slightly into a swift second cross-slash with the left dagger forward while the right arm finishes past, cape whipping cleanly.
-- Frame 4 (bottom-right): Recovery — snapping back into a balanced combat-ready stance with both daggers poised.
+Pose: Standing neutral combat-ready idle pose facing straight South toward the camera with both gloved hands poised cleanly at his sides.
 
-CRITICAL: Keep the EXACT same character height, head size, scale, 3/4 top-down camera angle, lighting, and consistent ground contact level across BOTH rows, with all blades and cape completely inside each cell (never clipped). All 4 frames must fit cleanly inside a uniform 2 rows × 2 columns grid with generous spacing. Isolated on a completely flat, solid pure white (#FFFFFF) background with no ground shadows, no text, no frame numbers, no labels, no grid lines, no borders, and no checkerboard.
+Isolated on a completely flat, solid pure white (#FFFFFF) background with no ground shadow, no pedestal, no magic circle, no text, no labels, no borders, and no checkerboard.
 ```
 
 ---
 
 ## 5. Full Continuation Roadmap (In Order)
 
-1. **Shadow Hunter (`shadow_hunter`):**
-   - Finish `attack` (`S, SW, W, NW, N` → 2×2 grids → `shadow_hunter_attack_01_5dir.png`)
-   - Generate `skill` (Shadow Flurry — `S, SW, W, NW, N` → 2×3 grids → `shadow_hunter_skill_01_5dir.png`)
-   - Generate `dodge`, `hurt`, `death`, `victory` (4 frames / 2×2 or 6 frames / 2×3)
+1. **Shadow Hunter (`shadow_hunter`):** *(Complete — 8/8 `*_5dir.png` sheets packed)*
 2. **Storm Reaper (`storm_reaper`):**
-   - Extract clean single-angle refs (`S, SW, W, NW, N`) from `assets/art/characters/8dir/storm_reaper_8dir.png` first (generate `NE/NW` single pose if missing in the 8dir strip).
+   - Generate 3D chibi `ref_s.png` from `assets/art/ui_reference/hero_stage_storm_reaper.png` (using `shadow_hunter/ref_s.png` only for 3D chibi proportions/style), then generate `SW, W, NW, N` refs.
    - Generate `idle`, `run`, `attack`, `skill` (Chain Lightning), then `dodge`, `hurt`, `death`, `victory`.
+   - *(Note: the armored crimson-sword warrior previously saved as `storm_reaper_8dir.png` was renamed to `death_knight_8dir.png` / `death_knight_portrait.png` with refs ready in `assets/art/characters/death_knight/` for future Death Knight hero integration.)*
 3. **Soul Binder (`soul_binder`):**
    - Extract clean single-angle refs from `assets/art/characters/8dir/soul_binder_8dir.png` (and generate `NE/NW` single pose if missing).
    - Generate `idle`, `run`, `attack`, `skill` (Soul Swarm), then `dodge`, `hurt`, `death`, `victory`.

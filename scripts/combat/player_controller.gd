@@ -11,6 +11,7 @@ const HERO_8DIR_STRIPS: Dictionary = {
 	"shadow_hunter": "res://assets/art/characters/8dir/shadow_hunter_8dir.png",
 	"storm_reaper": "res://assets/art/characters/8dir/storm_reaper_8dir.png",
 	"soul_binder": "res://assets/art/characters/8dir/soul_binder_8dir.png",
+	"death_knight": "res://assets/art/characters/8dir/death_knight_8dir.png",
 	"1": "res://assets/art/characters/8dir/soul_binder_8dir.png",
 	"summaner": "res://assets/art/characters/8dir/soul_binder_8dir.png"
 }

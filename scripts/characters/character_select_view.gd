@@ -37,8 +37,9 @@ const CARD_ART_PATHS: Dictionary = {
 const PORTRAIT_PATHS: Dictionary = {
 	"kael_varyn": "res://assets/art/characters/kael_varyn_portrait.png",
 	"shadow_hunter": "res://assets/art/characters/shadow_hunter_portrait.png",
-	"storm_reaper": "res://assets/art/characters/storm_reaper_portrait.png",
-	"soul_binder": "res://assets/art/characters/soul_binder_portrait.png"
+	"storm_reaper": "res://assets/art/ui_reference/hero_stage_storm_reaper.png",
+	"soul_binder": "res://assets/art/characters/soul_binder_portrait.png",
+	"death_knight": "res://assets/art/characters/death_knight_portrait.png"
 }
 
 

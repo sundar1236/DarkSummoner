@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cm0blb14b8ft0"
-path="res://.godot/imported/storm_reaper_portrait.png-743492317c0a47d14b3e0b5364453ae1.ctex"
+uid="uid://co3ayyyxvov6l"
+path="res://.godot/imported/ref_w_clean.png-bf904b46ae5eb1342f7fdec7d573e70d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/characters/storm_reaper_portrait.png"
-dest_files=["res://.godot/imported/storm_reaper_portrait.png-743492317c0a47d14b3e0b5364453ae1.ctex"]
+source_file="res://assets/art/characters/shadow_hunter/ref_w_clean.png"
+dest_files=["res://.godot/imported/ref_w_clean.png-bf904b46ae5eb1342f7fdec7d573e70d.ctex"]
 
 [params]
 

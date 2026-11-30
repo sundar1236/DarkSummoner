@@ -218,3 +218,27 @@ python tools/split_drive_8dir_assets.py
 The **CI Tests** GitHub Actions workflow imports the project, runs the five Godot test suites, and exports an Android debug APK (`dark-summoner-android-debug`, retained for **1 day**).
 
 The Android package identity is `com.darksummoner.game` and the exported app name is **Dark Summoner**. CI creates a temporary debug keystore for each build; no developer machine keystore path or signing secret is stored in the repository.
+
+---
+
+## 9. Phase 3 Art Production & Multi-Device Continuation
+
+Mobile-optimized **5-direction (`S, SW, W, NW, N` + runtime `flip_h`)** sprite sheets and continuation instructions live in [docs/phase3_art_continuation.md](docs/phase3_art_continuation.md).
+
+### Setup on Another System
+1. Pull the `feature/8dir-3d-movement` branch (`git pull origin feature/8dir-3d-movement`).
+2. Recreate the untracked empty `assets/art/...` subdirectories using the PowerShell snippet in Section 3 of [docs/phase3_art_continuation.md](docs/phase3_art_continuation.md).
+3. Ensure **Python 3.10+** with **Pillow** (`pip install pillow`) is installed to run `tools/art/slice_grid.py`.
+
+### Completed So Far
+- **Shadow Hunter (`shadow_hunter` — 8/8 Complete):**
+  - `idle`, `run`, `attack`, `skill`, `dodge`, `hurt`, `death`, and `victory` packed as `*_5dir.png` sheets (`128 × 128` per cell, 5 rows: `S, SW, W, NW, N`) under `assets/art/characters/shadow_hunter/`.
+- **Death Knight (`death_knight` — Renamed & Prepped):**
+  - Renamed misnamed crimson-sword warrior assets from `storm_reaper_8dir.png` / `storm_reaper_portrait.png` to `assets/art/characters/8dir/death_knight_8dir.png` and `assets/art/characters/death_knight_portrait.png`, with 7 extracted single-angle refs ready in `assets/art/characters/death_knight/`.
+- **Floor 1 Style Refs Approved:**
+  - `assets/art/enemies/floor_1/swarmer/f1_swarmer_ref.png` and `assets/art/bosses/floor_1/boss_f1_ref.png`.
+
+### Where to Start Next
+1. **Storm Reaper (`storm_reaper`):** Generate his 3D chibi `ref_s.png` from `assets/art/ui_reference/hero_stage_storm_reaper.png` + `assets/art/characters/shadow_hunter/ref_s.png` (prompt ready in Section 4 of [docs/phase3_art_continuation.md](docs/phase3_art_continuation.md)), then generate `SW, W, NW, N` refs and his 8 animations (`idle, run, attack, skill, dodge, hurt, death, victory`).
+2. **Soul Binder (`soul_binder`):** Extract `S, SW, W, NW, N` refs from `assets/art/characters/8dir/soul_binder_8dir.png` and generate his 8 animations.
+3. **Enemies & Bosses (`floor_1`–`floor_5`), VFX & Final Godot Integration:** Wire `*_5dir.png` sheets (`flip_h` for `E, SE, NE`) into `DirectionalSprite8`, `PlayerController`, `EnemyController`, and `BossController`, then run the test suite.
