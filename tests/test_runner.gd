@@ -89,11 +89,17 @@ func test_independent_movement_and_aim() -> void:
 	assert_true(not player.is_attacking, "Moving suppresses basic attack (Archero stutter-step)")
 	assert_true(player.aim_direction.x < 0.0, "Aim direction faces movement while running")
 	
-	# Releasing joystick stops movement and triggers auto-aim at nearest enemy
+	# Build full movement speed over a few frames, then release joystick without manually zeroing velocity
+	for _i in range(12):
+		player._physics_process(0.016)
+	assert_true(player.velocity.length() > 100.0, "Player accelerates smoothly while joystick is held")
+
+	# Releasing joystick stops movement automatically via braking and triggers auto-aim at nearest enemy
 	move_joy._reset_joystick()
-	player.velocity = Vector2.ZERO
-	player._physics_process(0.016)
-	
+	for _i in range(12):
+		player._physics_process(0.016)
+
+	assert_true(player.velocity == Vector2.ZERO, "Releasing joystick brakes player velocity to zero")
 	assert_true(player.is_attacking, "Stationary hunter auto-fires at nearest enemy")
 	assert_true(player.aim_direction.x > 0.0, "Aim locks onto enemy at (+200, 0)")
 	

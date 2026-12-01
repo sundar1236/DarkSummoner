@@ -577,22 +577,30 @@ func test_eight_directional_split_assets_and_floors() -> void:
 		assert_true(player._model_ready, "%s player activates 8-dir split view" % cid)
 		assert_true(is_instance_valid(player.sprite_8dir) and player.sprite_8dir.is_loaded, "%s 8-dir strip loaded" % cid)
 		if is_instance_valid(player.sprite_8dir) and player.sprite_8dir.is_loaded:
-			player.sprite_8dir.set_facing_vector(Vector2.RIGHT)
-			assert_eq(player.sprite_8dir.sprite.frame, 0, "%s East frame is 0" % cid)
-			player.sprite_8dir.set_facing_vector(Vector2(1, 1).normalized())
-			assert_eq(player.sprite_8dir.sprite.frame, 1, "%s South-East frame is 1" % cid)
-			player.sprite_8dir.set_facing_vector(Vector2.DOWN)
-			assert_eq(player.sprite_8dir.sprite.frame, 2, "%s South frame is 2" % cid)
-			player.sprite_8dir.set_facing_vector(Vector2(-1, 1).normalized())
-			assert_eq(player.sprite_8dir.sprite.frame, 3, "%s South-West frame is 3" % cid)
-			player.sprite_8dir.set_facing_vector(Vector2.LEFT)
-			assert_eq(player.sprite_8dir.sprite.frame, 4, "%s West frame is 4" % cid)
-			player.sprite_8dir.set_facing_vector(Vector2(-1, -1).normalized())
-			assert_eq(player.sprite_8dir.sprite.frame, 5, "%s North-West frame is 5" % cid)
-			player.sprite_8dir.set_facing_vector(Vector2.UP)
-			assert_eq(player.sprite_8dir.sprite.frame, 6, "%s North frame is 6" % cid)
-			player.sprite_8dir.set_facing_vector(Vector2(1, -1).normalized())
-			assert_eq(player.sprite_8dir.sprite.frame, 7, "%s North-East frame is 7" % cid)
+			var checks := [
+				{"dir": Vector2.RIGHT, "label": "East", "octant": 0, "row": 2, "flip": true},
+				{"dir": Vector2(1, 1).normalized(), "label": "South-East", "octant": 1, "row": 1, "flip": true},
+				{"dir": Vector2.DOWN, "label": "South", "octant": 2, "row": 0, "flip": false},
+				{"dir": Vector2(-1, 1).normalized(), "label": "South-West", "octant": 3, "row": 1, "flip": false},
+				{"dir": Vector2.LEFT, "label": "West", "octant": 4, "row": 2, "flip": false},
+				{"dir": Vector2(-1, -1).normalized(), "label": "North-West", "octant": 5, "row": 3, "flip": false},
+				{"dir": Vector2.UP, "label": "North", "octant": 6, "row": 4, "flip": false},
+				{"dir": Vector2(1, -1).normalized(), "label": "North-East", "octant": 7, "row": 3, "flip": true},
+			]
+			var is_5dir := player.sprite_8dir._is_current_strip_5dir()
+			for c in checks:
+				player.sprite_8dir.set_facing_vector(c["dir"])
+				assert_eq(player.sprite_8dir.current_direction_index, c["octant"], "%s %s octant is %d" % [cid, c["label"], c["octant"]])
+				if is_5dir:
+					assert_eq(player.sprite_8dir.sprite.frame_coords.y, c["row"], "%s %s 5dir row is %d" % [cid, c["label"], c["row"]])
+					assert_eq(player.sprite_8dir.sprite.flip_h, c["flip"], "%s %s flip_h is %s" % [cid, c["label"], str(c["flip"])])
+				else:
+					assert_eq(player.sprite_8dir.sprite.frame, c["octant"], "%s %s frame is %d" % [cid, c["label"], c["octant"]])
+			if is_5dir:
+				for state_name in ["idle", "run", "attack", "skill", "dodge", "hurt", "defeat", "victory"]:
+					player.sprite_8dir.update_pose(state_name, 0.25, 0.12)
+					assert_eq(player.sprite_8dir._active_strip_state, state_name, "%s 5dir switches to state %s" % [cid, state_name])
+					assert_eq(player.sprite_8dir.sprite.vframes, 5, "%s %s sheet uses 5 directional rows" % [cid, state_name])
 		player.queue_free()
 
 	var arena_bg := ArenaBackground.new()

@@ -118,16 +118,16 @@ func setup(p_damage: float, p_is_crit: bool, p_dir: Vector2, p_speed: float = 55
 			_visual_base_scale = Vector2(0.40, 0.40)
 			_visual_pulse_strength = 0.10
 			_visual_spin_speed = 0.5
-		sprite.scale = _visual_base_scale
-		var tint := Color(1.0, 1.0, 1.0, 1.0)
-		if p_type == "enemy":
-			tint = Color(1.0, 0.62, 0.62, 1.0)
-		elif p_type == "lightning":
-			tint = Color(0.78, 0.94, 1.0, 1.0)
-		elif p_type == "soul":
-			tint = Color(0.78, 1.0, 0.84, 1.0)
-		elif p_type == "fireball":
-			tint = Color(1.0, 0.88, 0.72, 1.0)
+	sprite.scale = _visual_base_scale
+	var tint := Color(1.0, 1.0, 1.0, 1.0)
+	if p_type == "enemy":
+		tint = Color(1.0, 0.62, 0.62, 1.0)
+	elif p_type == "lightning":
+		tint = Color(0.78, 0.94, 1.0, 1.0)
+	elif p_type == "soul":
+		tint = Color(0.78, 1.0, 0.84, 1.0)
+	elif p_type == "fireball":
+		tint = Color(1.0, 0.88, 0.72, 1.0)
 	sprite.modulate = tint
 	rotation = direction.angle()
 

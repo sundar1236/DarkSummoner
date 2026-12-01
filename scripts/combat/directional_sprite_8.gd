@@ -9,6 +9,19 @@ extends Node2D
 
 const DIRECTION_NAMES: Array[String] = ["e", "se", "s", "sw", "w", "nw", "n", "ne"]
 
+# Maps 8 octants (0=e, 1=se, 2=s, 3=sw, 4=w, 5=nw, 6=n, 7=ne) to [5dir_row, flip_h].
+# 5-direction sheets store rows in order: 0=s, 1=sw, 2=w, 3=nw, 4=n.
+const DIR5_OCTANT_MAP: Array = [
+	[2, true],  # 0: e  -> mirrored w
+	[1, true],  # 1: se -> mirrored sw
+	[0, false], # 2: s
+	[1, false], # 3: sw
+	[2, false], # 4: w
+	[3, false], # 5: nw
+	[4, false], # 6: n
+	[3, true],  # 7: ne -> mirrored nw
+]
+
 var sprite: Sprite2D
 var current_direction_index: int = 2 # Default facing South (toward camera)
 var current_direction_name: String = "s"
@@ -24,9 +37,10 @@ const ATTACK_FLASH_TINT: Color = Color(1.0, 0.96, 0.82, 1.0)
 
 # Multi-state animation strip support
 var _multi_state_enabled: bool = false
-var _state_strips: Dictionary = {} # state_key -> {texture, hframes, directional_8, scale, offset_y}
+var _state_strips: Dictionary = {} # state_key -> {texture, hframes, vframes, directional_8, directional_5, fps, loop, scale, offset_y}
 var _active_strip_state: String = "idle"
 var _state_elapsed: float = 0.0
+var _current_anim_col: int = 0
 var _desired_height_px: float = 88.0
 var _foot_offset_y: float = 20.0
 
@@ -61,6 +75,7 @@ func setup(strip_path: String, desired_height_px: float = 88.0, foot_offset_y: f
 	sprite.texture = tex
 	sprite.hframes = 8
 	sprite.vframes = 1
+	sprite.flip_h = false
 	sprite.frame = current_direction_index
 	sprite.scale = base_scale
 	sprite.position = Vector2(0.0, base_offset_y)
@@ -85,16 +100,22 @@ func setup_multi_state(state_config: Dictionary, desired_height_px: float = 88.0
 		var tex := TextureLoader.get_texture(path)
 		if tex == null:
 			continue
-		var tex_h := maxf(float(tex.get_height()), 1.0)
-		var s := desired_height_px / tex_h
 		var hframes := maxi(1, int(cfg.get("hframes", 8)))
-		var directional_8 := bool(cfg.get("directional_8", true))
+		var vframes := maxi(1, int(cfg.get("vframes", 1)))
+		var directional_5 := bool(cfg.get("directional_5", false))
+		var directional_8 := bool(cfg.get("directional_8", not directional_5))
+		var cell_h := maxf(float(tex.get_height()) / float(vframes), 1.0)
+		var s := desired_height_px / cell_h
 		_state_strips[str(state_key)] = {
 			"texture": tex,
 			"hframes": hframes,
+			"vframes": vframes,
 			"directional_8": directional_8,
+			"directional_5": directional_5,
+			"fps": maxf(1.0, float(cfg.get("fps", 10.0))),
+			"loop": bool(cfg.get("loop", str(state_key) != "defeat")),
 			"scale": Vector2(s, s),
-			"offset_y": foot_offset_y - (tex_h * 0.44 * s)
+			"offset_y": foot_offset_y - (cell_h * 0.44 * s)
 		}
 
 	if not _state_strips.has("idle"):
@@ -127,19 +148,39 @@ func _apply_strip_state(strip_key: String) -> void:
 		return
 	_active_strip_state = strip_key
 	_state_elapsed = 0.0
+	_current_anim_col = 0
 	var info: Dictionary = _state_strips[strip_key]
 	base_scale = info["scale"]
 	base_offset_y = float(info["offset_y"])
 	if is_instance_valid(sprite):
 		sprite.texture = info["texture"]
 		sprite.hframes = int(info["hframes"])
-		sprite.vframes = 1
-		if bool(info["directional_8"]):
-			sprite.frame = clampi(current_direction_index, 0, sprite.hframes - 1)
-		else:
-			sprite.frame = 0
+		sprite.vframes = int(info.get("vframes", 1))
+		_apply_current_frame(0)
 		sprite.scale = base_scale
 		sprite.position = Vector2(0.0, base_offset_y)
+
+func _apply_current_frame(anim_col: int = 0) -> void:
+	if not is_instance_valid(sprite):
+		return
+	_current_anim_col = anim_col
+	if not _multi_state_enabled:
+		sprite.flip_h = false
+		sprite.frame = clampi(current_direction_index, 0, maxi(0, sprite.hframes - 1))
+		return
+	var info: Dictionary = _state_strips.get(_active_strip_state, {})
+	if bool(info.get("directional_5", false)):
+		var mapping: Array = DIR5_OCTANT_MAP[clampi(current_direction_index, 0, 7)]
+		var row_idx := clampi(int(mapping[0]), 0, maxi(0, sprite.vframes - 1))
+		var col_idx := clampi(anim_col, 0, maxi(0, sprite.hframes - 1))
+		sprite.flip_h = bool(mapping[1])
+		sprite.frame_coords = Vector2i(col_idx, row_idx)
+	elif bool(info.get("directional_8", true)):
+		sprite.flip_h = false
+		sprite.frame = clampi(current_direction_index, 0, maxi(0, sprite.hframes - 1))
+	else:
+		sprite.flip_h = false
+		sprite.frame = clampi(anim_col, 0, maxi(0, sprite.hframes - 1))
 
 func set_facing_vector(dir: Vector2) -> void:
 	if dir.length_squared() < 0.0025:
@@ -149,7 +190,7 @@ func set_facing_vector(dir: Vector2) -> void:
 		current_direction_index = octant
 		current_direction_name = DIRECTION_NAMES[octant]
 		if is_instance_valid(sprite) and _is_current_strip_directional():
-			sprite.frame = clampi(octant, 0, maxi(0, sprite.hframes - 1))
+			_apply_current_frame(_current_anim_col)
 
 func set_direction_name(dir_name: String) -> void:
 	var idx := DIRECTION_NAMES.find(dir_name.to_lower())
@@ -158,14 +199,20 @@ func set_direction_name(dir_name: String) -> void:
 	current_direction_index = idx
 	current_direction_name = DIRECTION_NAMES[idx]
 	if is_instance_valid(sprite) and _is_current_strip_directional():
-		sprite.frame = clampi(idx, 0, maxi(0, sprite.hframes - 1))
+		_apply_current_frame(_current_anim_col)
 
 func _is_current_strip_directional() -> bool:
 	if not _multi_state_enabled:
 		return true
 	if _state_strips.has(_active_strip_state):
-		return bool(_state_strips[_active_strip_state].get("directional_8", true))
+		var info: Dictionary = _state_strips[_active_strip_state]
+		return bool(info.get("directional_5", false)) or bool(info.get("directional_8", true))
 	return true
+
+func _is_current_strip_5dir() -> bool:
+	if not _multi_state_enabled or not _state_strips.has(_active_strip_state):
+		return false
+	return bool(_state_strips[_active_strip_state].get("directional_5", false))
 
 func set_tint(tint: Color) -> void:
 	_base_tint = tint
@@ -179,6 +226,8 @@ func set_enraged(enraged: bool) -> void:
 
 func trigger_attack_pulse() -> void:
 	_attack_flash_timer = ATTACK_FLASH_DURATION
+	if _multi_state_enabled and _active_strip_state == "attack":
+		_state_elapsed = 0.0
 
 func _resolved_tint() -> Color:
 	if _enraged:
@@ -197,22 +246,29 @@ func update_pose(state: String, anim_time: float, delta: float = 0.016, velocity
 		_apply_strip_state(strip_key)
 		_state_elapsed += delta
 		var strip_info: Dictionary = _state_strips.get(_active_strip_state, {})
-		if bool(strip_info.get("directional_8", true)):
-			sprite.frame = clampi(current_direction_index, 0, maxi(0, sprite.hframes - 1))
+		var total_frames := maxi(1, int(strip_info.get("hframes", 1)))
+		if bool(strip_info.get("directional_5", false)):
+			var fps := maxf(1.0, float(strip_info.get("fps", 10.0)))
+			var raw_idx := int(floor(_state_elapsed * fps))
+			var col := posmod(raw_idx, total_frames) if bool(strip_info.get("loop", true)) else mini(raw_idx, total_frames - 1)
+			_apply_current_frame(col)
+		elif bool(strip_info.get("directional_8", true)):
+			_apply_current_frame(0)
 		else:
-			var total_frames := maxi(1, int(strip_info.get("hframes", 1)))
+			var col := 0
 			if _active_strip_state == "defeat":
-				sprite.frame = mini(int(floor(_state_elapsed * 9.0)), total_frames - 1)
+				col = mini(int(floor(_state_elapsed * 9.0)), total_frames - 1)
 			elif _active_strip_state == "skill":
-				sprite.frame = posmod(int(floor(_state_elapsed * 14.0)), total_frames)
+				col = posmod(int(floor(_state_elapsed * 14.0)), total_frames)
 			else:
-				sprite.frame = posmod(int(floor(_state_elapsed * 10.0)), total_frames)
+				col = posmod(int(floor(_state_elapsed * 10.0)), total_frames)
+			_apply_current_frame(col)
 
 	var bob_y := 0.0
 	var sx := 1.0
 	var sy := 1.0
 	var rot := 0.0
-	var motion_scale := 0.55 if _multi_state_enabled else 1.0
+	var motion_scale := 0.0 if _is_current_strip_5dir() else (0.55 if _multi_state_enabled else 1.0)
 
 	match state:
 		"move", "run":
@@ -294,10 +350,11 @@ func update_pose(state: String, anim_time: float, delta: float = 0.016, velocity
 				"mini_boss":
 					breath_rate = 1.7
 					breath_height = 2.4
-			var breath := sin(anim_time * breath_rate)
-			bob_y = breath * breath_height
-			sx = 1.0 - breath * 0.02
-			sy = 1.0 + breath * 0.025
+			if motion_scale > 0.0:
+				var breath := sin(anim_time * breath_rate)
+				bob_y = breath * breath_height
+				sx = 1.0 - breath * 0.02
+				sy = 1.0 + breath * 0.025
 
 	if _enraged:
 		sx *= 1.08
