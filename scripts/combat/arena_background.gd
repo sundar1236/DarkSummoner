@@ -27,8 +27,9 @@ func _ready() -> void:
 	add_to_group("arena_backgrounds")
 	set_floor_theme(GameManager.floor_number)
 	set_reduced_motion(bool(SaveManager.settings_data.get("reduced_motion", false)) if SaveManager else false)
-	if get_tree() and get_tree().root and not get_tree().root.size_changed.is_connected(_update_authored_art_scale):
-		get_tree().root.size_changed.connect(_update_authored_art_scale)
+	var vp := get_viewport()
+	if vp and not vp.size_changed.is_connected(_update_authored_art_scale):
+		vp.size_changed.connect(_update_authored_art_scale)
 	call_deferred("_update_authored_art_scale")
 
 func _update_authored_art_scale() -> void:
@@ -38,7 +39,7 @@ func _update_authored_art_scale() -> void:
 	var vp_size := get_viewport_rect().size if is_inside_tree() else Vector2(720.0, 1280.0)
 	if vp_size.x <= 0.0 or vp_size.y <= 0.0:
 		vp_size = Vector2(720.0, 1280.0)
-	var cover_scale := maxf(vp_size.x / 720.0, vp_size.y / 1280.0)
+	var cover_scale := maxf(vp_size.x / 720.0, vp_size.y / 1280.0) * 1.06
 	art_root.position = Vector2(360.0, 640.0)
 	art_root.scale = Vector2(cover_scale, cover_scale)
 
@@ -198,8 +199,8 @@ func _draw() -> void:
 
 	# Deep dark void floor covering the entire visible viewport around ARENA_CENTER (360, 640)
 	var vp_size := get_viewport_rect().size if is_inside_tree() else Vector2(720.0, 1280.0)
-	var bg_w := maxf(720.0, vp_size.x) + 120.0
-	var bg_h := maxf(1280.0, vp_size.y) + 120.0
+	var bg_w := maxf(720.0, vp_size.x) + 240.0
+	var bg_h := maxf(1280.0, vp_size.y) + 240.0
 	draw_rect(Rect2(360.0 - bg_w * 0.5, 640.0 - bg_h * 0.5, bg_w, bg_h), floor_background_color, true)
 
 	# Beveled 2.5D stone tile grid

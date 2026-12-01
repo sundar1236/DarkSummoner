@@ -21,6 +21,7 @@ func _ready() -> void:
 	await test_back_navigation_and_screen_leave_flows()
 	await test_responsive_menu_navigation_and_name_setup()
 	await test_adaptive_fullscreen_layout_matrix()
+	await test_repeated_run_lifecycle_stability()
 	
 	print("\n==================================================")
 	print("  PHASE 4 TEST RESULTS: %d PASSED, %d FAILED" % [passed, failed])
@@ -523,6 +524,10 @@ func test_pause_inventory_interaction() -> void:
 	if not inventory_scene or not settings_scene:
 		return
 
+	var saved_onboard_char := SaveManager.has_completed_initial_character_selection
+	var saved_onboard_name := SaveManager.has_set_player_name
+	SaveManager.has_completed_initial_character_selection = true
+	SaveManager.has_set_player_name = true
 	var controller := MainController.new()
 	var inventory := inventory_scene.instantiate() as InventoryView
 	var settings := settings_scene.instantiate() as SettingsModal
@@ -562,11 +567,17 @@ func test_pause_inventory_interaction() -> void:
 
 	get_tree().paused = was_paused
 	controller.queue_free()
+	SaveManager.has_completed_initial_character_selection = saved_onboard_char
+	SaveManager.has_set_player_name = saved_onboard_name
 	await get_tree().process_frame
 
 
 func test_back_navigation_and_screen_leave_flows() -> void:
 	print("--- 9. Back Navigation, Leave Flows & UI Fixes ---")
+	var saved_onboard_char := SaveManager.has_completed_initial_character_selection
+	var saved_onboard_name := SaveManager.has_set_player_name
+	SaveManager.has_completed_initial_character_selection = true
+	SaveManager.has_set_player_name = true
 	var controller := MainController.new()
 	var shell_scene := load("res://scenes/main/main_shell.tscn") as PackedScene
 	var menu_scene := load("res://scenes/menus/main_menu.tscn") as PackedScene
@@ -644,6 +655,8 @@ func test_back_navigation_and_screen_leave_flows() -> void:
 	bs.free()
 
 	controller.queue_free()
+	SaveManager.has_completed_initial_character_selection = saved_onboard_char
+	SaveManager.has_set_player_name = saved_onboard_name
 	await get_tree().process_frame
 
 # ---------------------------------------------------------------------
@@ -766,4 +779,68 @@ func test_adaptive_fullscreen_layout_matrix() -> void:
 
 	assert_test(all_matrix_ok, "MainShell, TopResourceBar, Campaign, Collectible, and BottomNav fit cleanly across 7 aspect ratios")
 	sv.queue_free()
+	await get_tree().process_frame
+
+# ---------------------------------------------------------------------
+# 12. Repeated Run Lifecycle, Pause, Death & Retry Stability (Task 25)
+# ---------------------------------------------------------------------
+func test_repeated_run_lifecycle_stability() -> void:
+	print("--- 12. Repeated Run Lifecycle & Screen Cleanup Stability ---")
+	var saved_onboard_char := SaveManager.has_completed_initial_character_selection
+	var saved_onboard_name := SaveManager.has_set_player_name
+	var saved_energy := SaveManager.energy
+	SaveManager.has_completed_initial_character_selection = true
+	SaveManager.has_set_player_name = true
+	SaveManager.energy = 20
+
+	var main_scene := load("res://scenes/main/main.tscn") as PackedScene
+	assert_test(main_scene != null, "Main root scene loads cleanly")
+	var app := main_scene.instantiate() as MainController
+	add_child(app)
+	await get_tree().process_frame
+
+	var cycles_clean := true
+	for cycle in range(2):
+		app._on_start_run_requested("kael_varyn", 1)
+		await get_tree().process_frame
+		if not is_instance_valid(app.current_arena) or app.combat_container.get_child_count() != 1:
+			cycles_clean = false
+			break
+		app._pause_combat()
+		await get_tree().process_frame
+		if not get_tree().paused or not app.settings_modal.visible:
+			cycles_clean = false
+			break
+		app._on_settings_resumed()
+		await get_tree().process_frame
+		if get_tree().paused:
+			cycles_clean = false
+			break
+		# Simulate defeat -> retry same floor -> abandon cleanly
+		GameManager.on_player_death()
+		await get_tree().process_frame
+		if is_instance_valid(app.current_arena) or not app.game_over_view.visible:
+			cycles_clean = false
+			break
+		GameManager.retry_current_floor()
+		await get_tree().process_frame
+		if not is_instance_valid(app.current_arena) or app.combat_container.get_child_count() != 1:
+			cycles_clean = false
+			break
+		app._abandon_active_run_and_return("shell")
+		await get_tree().process_frame
+		if is_instance_valid(app.current_arena) or GameManager.is_in_run or not app.main_shell.visible:
+			cycles_clean = false
+			break
+
+	assert_test(cycles_clean, "Repeated start/pause/resume/death/retry/abandon cycles leave zero stale arenas or paused states")
+
+	app._clear_arena()
+	GameManager.abandon_run()
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	app.queue_free()
+	SaveManager.has_completed_initial_character_selection = saved_onboard_char
+	SaveManager.has_set_player_name = saved_onboard_name
+	SaveManager.energy = saved_energy
 	await get_tree().process_frame

@@ -670,6 +670,10 @@ func test_revive_respawn_and_skill_accumulation() -> void:
 	assert_true(atk_after_both > atk_after_first, "Second bonus_atk skill accumulates instead of overwriting earlier skill")
 
 	# 3. MainController revive_requested respawns combat arena when current_arena was cleared
+	var saved_onboard_char := SaveManager.has_completed_initial_character_selection
+	var saved_onboard_name := SaveManager.has_set_player_name
+	SaveManager.has_completed_initial_character_selection = true
+	SaveManager.has_set_player_name = true
 	var controller := MainController.new()
 	var combat_container := Node2D.new()
 	var gov_scene := load("res://scenes/ui/game_over_view.tscn") as PackedScene
@@ -705,6 +709,8 @@ func test_revive_respawn_and_skill_accumulation() -> void:
 	controller._clear_arena()
 	GameManager.abandon_run()
 	controller.queue_free()
+	SaveManager.has_completed_initial_character_selection = saved_onboard_char
+	SaveManager.has_set_player_name = saved_onboard_name
 	await get_tree().process_frame
 
 
