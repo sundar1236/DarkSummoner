@@ -124,6 +124,42 @@ class SoulboundAuraVisual extends Node2D:
 		draw_circle(rune_pos, 6.5, Color(0.22, 0.88, 1.0, 0.3))
 		draw_circle(rune_pos, 3.2, Color(0.72, 0.98, 1.0, 0.9))
 
+class FootstepDustVisual extends Node2D:
+	const MAX_PUFFS: int = 8
+	var _puffs: Array[Dictionary] = []
+
+	func spawn_step(world_pos: Vector2, tint: Color) -> void:
+		if _puffs.size() >= MAX_PUFFS:
+			_puffs.pop_front()
+		_puffs.append({
+			"world": world_pos,
+			"age": 0.0,
+			"dur": 0.32,
+			"tint": tint
+		})
+		queue_redraw()
+
+	func tick(delta: float) -> void:
+		if _puffs.is_empty():
+			return
+		var i := _puffs.size() - 1
+		while i >= 0:
+			_puffs[i]["age"] = float(_puffs[i]["age"]) + delta
+			if float(_puffs[i]["age"]) >= float(_puffs[i]["dur"]):
+				_puffs.remove_at(i)
+			i -= 1
+		queue_redraw()
+
+	func _draw() -> void:
+		for p in _puffs:
+			var prog := clampf(float(p["age"]) / maxf(float(p["dur"]), 0.01), 0.0, 1.0)
+			var local_pos := to_local(p["world"])
+			var c: Color = p["tint"]
+			var a := (1.0 - prog) * 0.34
+			var r := 2.8 + prog * 4.5
+			draw_circle(local_pos, r, Color(c.r, c.g, c.b, a))
+			draw_arc(local_pos, r + 1.2, 0.0, TAU, 12, Color(0.85, 0.88, 0.95, a * 0.55), 1.0)
+
 class HeroAttackAccentVFX extends Node2D:
 	var hero_id: String = ""
 	var direction: Vector2 = Vector2.RIGHT
@@ -227,6 +263,8 @@ var spirit_wisp: Node2D
 var storm_sparks: Node2D
 var shadow_trails: Node2D
 var soulbound_aura: Node2D
+var footstep_dust: FootstepDustVisual
+var _last_step_half: int = 0
 var combo_streak: int = 0
 var combo_streak_timer: float = 0.0
 var combo_streak_label: Label
@@ -272,6 +310,11 @@ func _setup_visuals() -> void:
 	g_ring.player_ref = self
 	ground_ring = g_ring
 	visual_root.add_child(ground_ring)
+
+	footstep_dust = FootstepDustVisual.new()
+	footstep_dust.name = "FootstepDust"
+	footstep_dust.z_index = -1
+	visual_root.add_child(footstep_dust)
 	
 	# 3. Main Character Sprite
 	sprite = Sprite2D.new()
@@ -338,7 +381,7 @@ func _setup_visuals() -> void:
 	combo_streak_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.2, 1.0))
 	combo_streak_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 1.0))
 	combo_streak_label.size = Vector2(80, 16)
-	combo_streak_label.position = Vector2(-40, -58)
+	combo_streak_label.position = Vector2(-40, -90)
 	combo_streak_label.visible = false
 	combo_streak_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(combo_streak_label)
@@ -531,6 +574,7 @@ func _update_character_sprite() -> void:
 		if loaded_8dir:
 			_model_ready = true
 			sprite_8dir.visible = true
+			sprite_8dir.set_gait_profile(char_id)
 			if is_instance_valid(sprite):
 				sprite.visible = false
 			if is_instance_valid(authored_rig_root):
@@ -672,8 +716,11 @@ func _handle_aim_and_attack(delta: float) -> void:
 		else:
 			is_attacking = false
 			
-	aim_indicator.rotation = aim_direction.angle()
-	aim_indicator.queue_redraw()
+	if aim_indicator:
+		aim_indicator.visible = is_attacking
+		aim_indicator.rotation = aim_direction.angle()
+		if is_attacking:
+			aim_indicator.queue_redraw()
 	weapon_socket.position = aim_direction * 20.0
 	weapon_socket.rotation = aim_direction.angle()
 	_sync_authored_attachment_points()
@@ -734,16 +781,20 @@ func _handle_animations(delta: float) -> void:
 				_: state_key = "idle"
 		elif is_moving and not is_dodging:
 			state_key = "run"
-		sprite_8dir.update_pose(state_key, anim_time, delta, velocity)
+		sprite_8dir.update_pose(state_key, anim_time, delta, velocity, "hero")
+		if is_instance_valid(footstep_dust):
+			if state_key == "run" and velocity.length_squared() > 900.0:
+				var half := int(floor(sprite_8dir.get_gait_stride_phase() / PI))
+				if half != _last_step_half:
+					_last_step_half = half
+					var side := Vector2(-aim_direction.y, aim_direction.x) * (5.5 if (half % 2 == 0) else -5.5)
+					var dust_col := GameManager.current_character.primary_color if GameManager.current_character else Color(0.6, 0.55, 0.78)
+					footstep_dust.spawn_step(global_position + Vector2(0, 21.0) + side, dust_col)
+			footstep_dust.tick(delta)
 		if is_instance_valid(authored_rig_root) and authored_rig_root.visible:
 			authored_rig_root.visible = false
 		if is_instance_valid(sprite) and sprite.visible:
 			sprite.visible = false
-		
-	if spirit_wisp:
-		spirit_wisp.queue_redraw()
-	if storm_sparks:
-		storm_sparks.queue_redraw()
 
 func _handle_combo_streak(delta: float) -> void:
 	if combo_streak_timer > 0.0:
@@ -866,8 +917,9 @@ func _fire_basic_attack() -> void:
 # direction used by combat. This keeps projectile origins attached to the hero.
 func _trigger_storm_reaper_passive(base_damage: float) -> void:
 	# Static Discharge: every fourth basic attack shocks nearby enemies.
-	var pulse_radius := 132.0
-	var pulse_damage := base_damage * 1.10
+	var pulse_radius := 165.0
+	var pulse_radius_sq := pulse_radius * pulse_radius
+	var pulse_damage := base_damage * 1.25
 	var hit_count := 0
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		if not is_instance_valid(enemy) or not enemy is Node2D:
@@ -878,7 +930,7 @@ func _trigger_storm_reaper_passive(base_damage: float) -> void:
 			continue
 		if not enemy.has_method("take_damage"):
 			continue
-		if global_position.distance_to(enemy.global_position) > pulse_radius:
+		if global_position.distance_squared_to(enemy.global_position) > pulse_radius_sq:
 			continue
 		enemy.take_damage(pulse_damage, false)
 		hit_count += 1
@@ -1101,7 +1153,7 @@ func trigger_active_skill() -> bool:
 				var proj := ProjectileController.new()
 				get_parent().add_child(proj)
 				proj.global_position = global_position
-				proj.setup(atk * 1.3, false, dir, 460.0, "soul", true)
+				proj.setup(atk * 1.55, false, dir, 480.0, "soul", true)
 				proj.is_homing = true
 
 	var active_data: CharacterData = GameManager.current_character

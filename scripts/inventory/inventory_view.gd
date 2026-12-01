@@ -45,10 +45,41 @@ var _toast_tween: Tween
 var btn_menu: Button = null
 var _is_pause_mode: bool = false
 
+const SafeAreaHelperClass = preload("res://scripts/ui/safe_area_helper.gd")
+
 func _ready() -> void:
 	_ensure_menu_button()
 	_setup_signals()
+	_apply_responsive_layout()
+	if not resized.is_connected(_apply_responsive_layout):
+		resized.connect(_apply_responsive_layout)
+	if not get_tree().root.size_changed.is_connected(_apply_responsive_layout):
+		get_tree().root.size_changed.connect(_apply_responsive_layout)
 	refresh_inventory_ui()
+
+func _apply_responsive_layout() -> void:
+	var vp := size if size.x > 0.0 and size.y > 0.0 else get_viewport_rect().size
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		return
+	var safe: Dictionary = SafeAreaHelperClass.get_safe_margins(vp)
+	var top_inset := float(safe.get("top", 24.0))
+	var bot_inset := float(safe.get("bottom", 20.0))
+	var left_inset := float(safe.get("left", 14.0))
+	var right_inset := float(safe.get("right", 14.0))
+	var main_layout := get_node_or_null("MainLayout") as Control
+	if main_layout:
+		main_layout.offset_left = left_inset + 8.0
+		main_layout.offset_right = -(right_inset + 8.0)
+		main_layout.offset_top = top_inset + 8.0
+		main_layout.offset_bottom = -(bot_inset + 12.0)
+	var avail_w := vp.x - left_inset - right_inset - 16.0
+	var avail_h := vp.y - top_inset - bot_inset - 20.0
+	var board_sz := clampf(minf(avail_w - 16.0, avail_h * 0.42), 280.0, 520.0)
+	var altar_container := get_node_or_null("MainLayout/AltarContainer") as Control
+	if altar_container:
+		altar_container.custom_minimum_size = Vector2(0, board_sz + 8.0)
+	if altar_board:
+		altar_board.custom_minimum_size = Vector2(board_sz, board_sz)
 
 
 func set_pause_mode(from_pause: bool) -> void:

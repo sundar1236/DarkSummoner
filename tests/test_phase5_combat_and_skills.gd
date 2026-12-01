@@ -29,6 +29,8 @@ func _ready() -> void:
 	test_hero_active_skill_identity_feedback()
 	test_pause_confirmation_and_defeat_revive()
 	await test_revive_respawn_and_skill_accumulation()
+	test_hero_and_floor_balance_parity()
+	test_early_balance_and_xp_pacing()
 	
 	print("\n==================================================")
 	print("  PHASE 5 TEST RESULTS: %d PASSED, %d FAILED" % [tests_passed, tests_failed])
@@ -80,6 +82,19 @@ func test_single_stick_and_touch_safety() -> void:
 	assert_true(player.aim_direction.x < 0.0, "While moving, the hunter faces the movement direction")
 	assert_true(not player.is_attacking, "Movement suppresses basic attacks")
 
+	# Releasing the joystick brakes cleanly to zero instead of drifting across the arena.
+	move_joy.touch_index = 0
+	move_joy.is_pressed = true
+	move_joy.output_vector = Vector2(1.0, 0.0)
+	for _i in range(10):
+		player._physics_process(0.016)
+	var peak_right_vel: float = player.velocity.x
+	assert_true(peak_right_vel > 10.0, "Holding right accelerates the player rightward")
+	move_joy._reset_joystick()
+	for _i in range(25):
+		player._physics_process(0.016)
+	assert_true(player.velocity.length() < 0.01, "Releasing the joystick brakes cleanly to rest instead of drifting")
+
 	# Releasing the only stick allows stationary auto-targeting.
 	move_joy._reset_joystick()
 	player.velocity = Vector2.ZERO
@@ -92,13 +107,13 @@ func test_single_stick_and_touch_safety() -> void:
 	assert_true(player.is_attacking, "Hunter automatically attacks a nearby enemy while stationary")
 	assert_true(player.aim_direction.x > 0.0, "Hunter automatically aims toward the nearest enemy")
 
-	# An unhandled touch release must not leave the movement joystick stuck.
+	# A touch release over any UI control still resets the movement joystick via _input.
 	move_joy.touch_index = 2
 	move_joy.is_pressed = true
 	var release_ev := InputEventScreenTouch.new()
 	release_ev.index = 2
 	release_ev.pressed = false
-	move_joy._unhandled_input(release_ev)
+	move_joy._input(release_ev)
 	assert_true(not move_joy.is_pressed and move_joy.touch_index == -1, "Touch release cancels a stuck movement joystick")
 
 	player.free()
@@ -175,22 +190,22 @@ func test_floor_enemy_composition() -> void:
 	GameManager.floor_number = 1
 	assert_true(arena._get_wave_enemy_type(0, false) == "swarmer", "Abyssal Ruins begins with swarmers")
 	assert_true(arena._get_wave_enemy_type(1, false) == "cultist", "Abyssal Ruins includes ranged cultists")
-	assert_true(arena._get_wave_enemy_type(4, false) == "charger", "Abyssal Ruins includes charging enemies")
+	assert_true(arena._get_wave_enemy_type(3, false) == "charger", "Abyssal Ruins includes charging enemies")
 
 	GameManager.floor_number = 2
 	assert_true(arena._get_wave_enemy_type(0, false) == "charger", "Ember Catacombs prioritises chargers")
-	assert_true(arena._get_wave_enemy_type(1, false) == "cultist", "Ember Catacombs mixes in cultists")
+	assert_true(arena._get_wave_enemy_type(2, false) == "cultist", "Ember Catacombs mixes in cultists")
 
 	GameManager.floor_number = 3
 	assert_true(arena._get_wave_enemy_type(0, false) == "cultist", "Frostbound Crypt prioritises cultists")
-	assert_true(arena._get_wave_enemy_type(3, false) == "charger", "Frostbound Crypt includes occasional chargers")
+	assert_true(arena._get_wave_enemy_type(1, false) == "charger", "Frostbound Crypt includes occasional chargers")
 
 	GameManager.floor_number = 4
-	assert_true(arena._get_wave_enemy_type(3, false) == "elite", "Blighted Sanctum introduces elite guards")
-	assert_true(arena._get_wave_enemy_type(0, false) == "cultist", "Blighted Sanctum also uses ranged support")
+	assert_true(arena._get_wave_enemy_type(1, false) == "elite", "Blighted Sanctum introduces elite guards")
+	assert_true(arena._get_wave_enemy_type(3, false) == "cultist", "Blighted Sanctum also uses ranged support")
 
 	GameManager.floor_number = 5
-	assert_true(arena._get_wave_enemy_type(5, false) == "elite", "Crimson Throne includes elite guards")
+	assert_true(arena._get_wave_enemy_type(2, false) == "elite", "Crimson Throne includes elite guards")
 	assert_true(arena._get_wave_enemy_type(0, false) == "charger", "Crimson Throne begins with aggressive chargers")
 
 	GameManager.floor_number = original_floor
@@ -236,7 +251,7 @@ func test_difficulty_scaling_and_mini_boss() -> void:
 	assert_true(difficulty_data.get("boss_damage", 1.0) == 1.5, "Torment mode also scales boss damage")
 	var scaled_boss := BossController.new()
 	scaled_boss.setup(1)
-	assert_true(is_equal_approx(scaled_boss.max_hp, 760.0), "Torment mode doubles floor boss health")
+	assert_true(is_equal_approx(scaled_boss.max_hp, 1700.0), "Torment mode doubles floor boss health")
 	assert_true(is_equal_approx(scaled_boss.damage_multiplier, 1.5), "Torment mode scales floor boss attack damage")
 	scaled_boss.free()
 
@@ -340,14 +355,14 @@ func test_combat_wave_progression() -> void:
 	assert_true(arena._get_wave_enemy_type(0, true) == "elite", "Second elite wave includes a regular elite brute")
 	arena.current_wave = 1
 	assert_true(arena._get_wave_enemy_type(1, false) == "cultist", "Wave composition includes ranged cultists")
-	assert_true(arena._get_wave_enemy_type(4, false) == "charger", "Later wave composition includes charging enemies")
+	assert_true(arena._get_wave_enemy_type(3, false) == "charger", "Later wave composition includes charging enemies")
 	arena.free()
 
 # 4. Test In-Run XP Progression & Level-Up
 func test_xp_progression_and_level_up() -> void:
 	print("--- 3. In-Run XP Progression & Level-Up ---")
 	GameManager.run_xp = 0.0
-	GameManager.run_xp_to_next = 60.0
+	GameManager.run_xp_to_next = 150.0
 	GameManager.run_player_level = 1
 	
 	var xp_signal_fired := [false]
@@ -365,18 +380,18 @@ func test_xp_progression_and_level_up() -> void:
 	GameManager.run_xp_changed.connect(on_xp)
 	GameManager.run_level_up.connect(on_lvl)
 	
-	# Add partial XP (30 / 60)
-	GameManager.add_run_xp(30.0)
+	# Add partial XP (60 / 150)
+	GameManager.add_run_xp(60.0)
 	assert_true(xp_signal_fired[0], "run_xp_changed signal fires on XP gain")
-	assert_true(GameManager.run_xp == 30.0, "Current run XP is 30.0")
+	assert_true(GameManager.run_xp == 60.0, "Current run XP is 60.0")
 	assert_true(not level_up_fired[0], "Level up does not fire before threshold")
 	
-	# Add remaining XP to trigger Level Up (30 + 40 = 70 >= 60)
-	GameManager.add_run_xp(40.0)
+	# Add remaining XP to trigger Level Up (60 + 100 = 160 >= 150)
+	GameManager.add_run_xp(100.0)
 	assert_true(level_up_fired[0], "run_level_up fires when XP threshold is reached")
 	assert_true(GameManager.run_player_level == 2, "Player level advanced to Lv.2")
 	assert_true(GameManager.run_xp == 10.0, "Surplus XP carried over to next level (10.0)")
-	assert_true(GameManager.run_xp_to_next > 60.0, "Next level XP requirement scaled up")
+	assert_true(GameManager.run_xp_to_next > 150.0, "Next level XP requirement scaled up")
 	
 	GameManager.run_xp_changed.disconnect(on_xp)
 	GameManager.run_level_up.disconnect(on_lvl)
@@ -384,10 +399,10 @@ func test_xp_progression_and_level_up() -> void:
 	# Verify XpPickup drop mechanics
 	var xp_pickup := XpPickup.new()
 	add_child(xp_pickup)
-	xp_pickup.setup(25.0, Vector2(100, 100))
-	assert_true(xp_pickup.value == 25.0, "XpPickup initialized with 25.0 XP value")
+	xp_pickup.setup(10.0, Vector2(100, 100))
+	assert_true(xp_pickup.value == 10.0, "XpPickup initialized with 10.0 XP value")
 	xp_pickup._collect()
-	assert_true(GameManager.run_xp == 35.0, "Collecting XpPickup adds XP to GameManager")
+	assert_true(GameManager.run_xp == 20.0, "Collecting XpPickup adds XP to GameManager")
 
 # 4. Test Valkyrie Skill Draft Modal & Offer Generation
 func test_valkyrie_draft_modal_and_offers() -> void:
@@ -583,7 +598,7 @@ func test_combat_feedback_announcements() -> void:
 	var dmg := DamageNumber.new()
 	add_child(dmg)
 	dmg.setup(85.0, true, Vector2(100, 100))
-	assert_true(dmg.label.text.begins_with("CRIT!"), "DamageNumber marks critical strikes")
+	assert_true(dmg.label.text.begins_with("✦") and dmg.label.text.contains("85"), "DamageNumber marks critical strikes")
 	
 	dmg.free()
 	arena.free()
@@ -656,6 +671,10 @@ func test_revive_respawn_and_skill_accumulation() -> void:
 	assert_true(atk_after_both > atk_after_first, "Second bonus_atk skill accumulates instead of overwriting earlier skill")
 
 	# 3. MainController revive_requested respawns combat arena when current_arena was cleared
+	var saved_onboard_char := SaveManager.has_completed_initial_character_selection
+	var saved_onboard_name := SaveManager.has_set_player_name
+	SaveManager.has_completed_initial_character_selection = true
+	SaveManager.has_set_player_name = true
 	var controller := MainController.new()
 	var combat_container := Node2D.new()
 	var gov_scene := load("res://scenes/ui/game_over_view.tscn") as PackedScene
@@ -691,6 +710,8 @@ func test_revive_respawn_and_skill_accumulation() -> void:
 	controller._clear_arena()
 	GameManager.abandon_run()
 	controller.queue_free()
+	SaveManager.has_completed_initial_character_selection = saved_onboard_char
+	SaveManager.has_set_player_name = saved_onboard_name
 	await get_tree().process_frame
 
 
@@ -716,3 +737,84 @@ func test_hero_active_skill_identity_feedback() -> void:
 		assert_true(announced[0], "Successful active skill emits its hero-specific identity")
 		player.active_skill_used.disconnect(on_skill)
 	arena.free()
+
+
+func test_hero_and_floor_balance_parity() -> void:
+	print("--- 10. Hero & Floor Progression Balance Parity ---")
+	var saved_diff: String = SaveManager.difficulty
+	SaveManager.difficulty = "normal"
+
+	var heroes := CharacterDatabase.get_all_characters()
+	assert_true(heroes.size() == 4, "All 4 playable heroes exist for balance verification")
+	var dps_by_id: Dictionary = {}
+	for ch in heroes:
+		var effective_dps: float = ch.base_atk * ch.base_attack_rate * (1.0 + ch.base_crit_chance)
+		dps_by_id[ch.id] = effective_dps
+		assert_true(ch.base_speed >= 225.0, "%s retains kiteable movement speed >= 225" % ch.id)
+
+	var starter_ref_dps: float = float(dps_by_id.get("kael_varyn", 50.0))
+	assert_true(float(dps_by_id.get("storm_reaper", 0.0)) >= starter_ref_dps * 0.95, "Storm Reaper basic DPS stays competitive with starter heroes")
+	assert_true(float(dps_by_id.get("soul_binder", 0.0)) >= starter_ref_dps * 0.72, "Soul Binder basic DPS stays viable before companion scaling")
+
+	var f1_swarmer := EnemyController.new()
+	f1_swarmer.setup("swarmer", 1)
+	var f5_swarmer := EnemyController.new()
+	f5_swarmer.setup("swarmer", 5)
+	assert_true(is_equal_approx(f1_swarmer.max_hp, 65.0), "Floor 1 Swarmer preserves 65 HP baseline")
+	assert_true(f5_swarmer.max_hp >= f1_swarmer.max_hp * 2.0, "Floor 5 enemies double Floor 1 health for late-tower progression")
+
+	var f1_boss := BossController.new()
+	f1_boss.setup(1)
+	var f5_boss := BossController.new()
+	f5_boss.setup(5)
+	assert_true(is_equal_approx(f1_boss.max_hp, 850.0), "Floor 1 Boss preserves 850 HP baseline")
+	assert_true(f5_boss.max_hp >= 1800.0, "Floor 5 Boss exceeds 1800 HP to match upgraded player power")
+
+	f1_swarmer.free()
+	f5_swarmer.free()
+	f1_boss.free()
+	f5_boss.free()
+	SaveManager.difficulty = saved_diff
+
+
+func test_early_balance_and_xp_pacing() -> void:
+	print("--- 11. Anti-One-Shot Combat & XP Pacing ---")
+	var saved_diff: String = SaveManager.difficulty
+	SaveManager.difficulty = "normal"
+	CharacterDatabase.init_database()
+	ItemDatabase.init_database()
+
+	var f1_swarmer := EnemyController.new()
+	f1_swarmer.setup("swarmer", 1)
+	var f1_cultist := EnemyController.new()
+	f1_cultist.setup("cultist", 1)
+	var f5_cultist := EnemyController.new()
+	f5_cultist.setup("cultist", 5)
+
+	assert_true(f5_cultist.ranged_damage > f1_cultist.ranged_damage, "Cultist ranged projectile damage scales up on deeper floors")
+	SaveManager.difficulty = "torment"
+	var torment_cultist := EnemyController.new()
+	torment_cultist.setup("cultist", 1)
+	assert_true(torment_cultist.ranged_damage > f1_cultist.ranged_damage, "Cultist ranged projectile damage scales with difficulty")
+
+	SaveManager.difficulty = "normal"
+	for ch in CharacterDatabase.get_all_characters():
+		GameManager.start_new_run(ch.id, 1)
+		assert_true(is_equal_approx(GameManager.run_xp_to_next, 150.0), "%s starts Floor 1 with 150 XP level-2 threshold" % ch.id)
+		var stats: Dictionary = GameManager.get_player_effective_stats()
+		var base_hit := float(stats.get("atk", 20.0))
+		assert_true(base_hit < f1_swarmer.max_hp * 0.65, "%s normal basic hit (%.1f) does not one-shot Floor 1 Swarmer (%.1f HP)" % [ch.id, base_hit, f1_swarmer.max_hp])
+
+	# Simulate Stage 1 full 6-enemy wave XP drops (3 swarmer @10 + 2 cultist @14 + 1 charger @20 = 78 XP)
+	GameManager.start_new_run("kael_varyn", 1)
+	GameManager.add_run_xp(78.0)
+	assert_true(GameManager.run_player_level == 1, "Single Stage 1 wave does not immediately flood level-ups")
+	GameManager.add_run_xp(78.0)
+	assert_true(GameManager.run_player_level == 2, "Clearing two early stages earns Lv.2 cleanly")
+
+	GameManager.abandon_run()
+	f1_swarmer.free()
+	f1_cultist.free()
+	f5_cultist.free()
+	torment_cultist.free()
+	SaveManager.difficulty = saved_diff

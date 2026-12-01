@@ -43,6 +43,7 @@ func _ready() -> void:
 	test_boss_controller_telegraphs()
 	test_summoning_circle_hero_presentation()
 	test_eight_directional_split_assets_and_floors()
+	test_hero_walk_gait_and_footsteps()
 	
 	print("\n=== Phase 3 Test Results: %d/%d PASSED (%d failed) ===" % [passed, total, failed])
 	if failed == 0:
@@ -76,7 +77,7 @@ func test_hero_specific_attack_accent_vfx() -> void:
 	var player_source := (load("res://scripts/combat/player_controller.gd") as Script).get_source_code()
 	assert_true(player_source.contains("class HeroAttackAccentVFX extends Node2D"), "Hero attack accents are isolated in a dedicated effect class")
 	for hero_id in ["kael_varyn", "shadow_hunter", "storm_reaper", "soul_binder"]:
-		assert_true(player_source.contains("\\t\\t\\t" + hero_id + ":"), "%s has a unique accent drawing branch" % hero_id)
+		assert_true(player_source.contains('\t\t\t"' + hero_id + '":'), "%s has a unique accent drawing branch" % hero_id)
 	assert_true(player_source.contains("hero_accent.setup(hero_id, dir, origin)"), "Accent is attached to the actual weapon spawn origin and attack direction")
 
 func test_animation_controller_state_machine() -> void:
@@ -379,20 +380,20 @@ func test_enemy_visual_distinctions_and_telegraphs() -> void:
 	var swarmer := EnemyController.new()
 	add_child(swarmer)
 	swarmer.setup("swarmer", 1)
-	assert_eq(swarmer.max_hp, 35.0, "Swarmer HP initialized")
+	assert_eq(swarmer.max_hp, 65.0, "Swarmer HP initialized")
 	swarmer.queue_free()
 	
 	var elite := EnemyController.new()
 	add_child(elite)
 	elite.setup("elite", 1)
-	assert_eq(elite.max_hp, 140.0, "Elite brute has high max HP")
+	assert_eq(elite.max_hp, 320.0, "Elite brute has high max HP")
 	assert_true(is_instance_valid(elite.elite_aura), "Elite brute has golden aura node")
 	elite.queue_free()
 
 	var charger := EnemyController.new()
 	add_child(charger)
 	charger.setup("charger", 1)
-	assert_eq(charger.max_hp, 70.0, "Charger has its own durable enemy profile")
+	assert_eq(charger.max_hp, 145.0, "Charger has its own durable enemy profile")
 	assert_eq(charger.contact_damage, 20.0, "Charger dash has higher contact damage")
 	assert_true(charger.has_method("_telegraph_charger"), "Charger uses a dedicated directional telegraph")
 	charger.queue_free()
@@ -443,12 +444,12 @@ func test_enemy_damage_reaction_feedback() -> void:
 
 
 func test_player_hit_impact_ring_feedback() -> void:
-	print("\\n--- Test: Player Attack Impact Ring Feedback ---")
+	print("\n--- Test: Player Attack Impact Ring Feedback ---")
 	var vfx_script := load("res://scripts/combat/impact_spark_vfx.gd") as Script
 	var source := vfx_script.get_source_code() if vfx_script else ""
 	assert_true(source.contains("A readable expanding ring marks every confirmed hit"), "Every confirmed hit has an expanding impact ring")
 	assert_true(source.contains("24, ring_color, 1.6 if _burst_crit else 1.2"), "Regular and critical hits use different ring weights")
-	assert_true(source.contains("if _burst_crit:\\n\\t\\tvar crit_ring_color"), "Critical hits retain their additional bright ring")
+	assert_true(source.contains("if _burst_crit:\n\t\tvar crit_ring_color"), "Critical hits retain their additional bright ring")
 	assert_true(source.contains("lerpf(5.0, 24.0 if _burst_crit else 16.0, progress)"), "Impact ring expansion remains compact for mobile readability")
 
 
@@ -509,7 +510,7 @@ func test_boss_controller_telegraphs() -> void:
 	var boss := BossController.new()
 	add_child(boss)
 	boss.setup(1)
-	assert_true(boss.max_hp >= 380.0, "Boss max HP correctly scaled")
+	assert_true(boss.max_hp >= 850.0, "Boss max HP correctly scaled")
 	assert_true(is_instance_valid(boss.shadow_sprite), "Boss heavy contact shadow initialized")
 	assert_eq(BossController.get_attack_pattern_name(3), "abyssal_cross", "Boss cycles through a fourth cross-lane attack")
 	assert_eq(BossController.get_attack_pattern_name(4), "void_eruption", "Boss attack cycle returns to its first pattern")
@@ -627,7 +628,7 @@ func test_storm_reaper_passive_definition() -> void:
 	var source := player_script.get_source_code() if player_script else ""
 	assert_true(source.contains("_storm_attack_count >= 4"), "Storm Reaper passive triggers on every fourth basic attack")
 	assert_true(source.contains("_trigger_storm_reaper_passive(base_dmg)"), "Fourth attack routes through Static Discharge effect")
-	assert_true(source.contains("var pulse_damage := base_damage * 1.10") and source.contains("enemy.take_damage(pulse_damage, false)"), "Passive shockwave deals tuned AoE damage to nearby enemies")
+	assert_true(source.contains("var pulse_damage := base_damage * 1.25") and source.contains("enemy.take_damage(pulse_damage, false)"), "Passive shockwave deals tuned AoE damage to nearby enemies")
 	assert_true(source.contains("passive_triggered.emit(\"STATIC DISCHARGE\""), "Passive announces when enemies are hit")
 
 func test_shadow_hunter_momentum_passive() -> void:
@@ -660,10 +661,10 @@ func test_floor_difficulty_scaling_balance() -> void:
 	var boss_script := load("res://scripts/combat/boss_controller.gd") as Script
 	var enemy_source := enemy_script.get_source_code() if enemy_script else ""
 	var boss_source := boss_script.get_source_code() if boss_script else ""
-	assert_true(enemy_source.contains("float(floor_step) * 0.22"), "Regular enemy HP scales 22% per floor step")
-	assert_true(enemy_source.contains("float(floor_step) * 0.08"), "Regular enemy contact damage scales 8% per floor step")
-	assert_true(boss_source.contains("float(floor_step) * 0.35"), "Boss HP scales 35% per floor step")
-	assert_true(boss_source.contains("float(floor_step) * 0.08"), "Boss attack damage scales 8% per floor step")
+	assert_true(enemy_source.contains("float(floor_step) * 0.28"), "Regular enemy HP scales 28% per floor step")
+	assert_true(enemy_source.contains("float(floor_step) * 0.10"), "Regular enemy contact damage scales 10% per floor step")
+	assert_true(boss_source.contains("float(floor_step) * 0.42"), "Boss HP scales 42% per floor step")
+	assert_true(boss_source.contains("float(floor_step) * 0.10"), "Boss attack damage scales 10% per floor step")
 	assert_true(boss_source.contains("float(difficulty_mods.get(\"boss_damage\", 1.0))"), "Difficulty damage modifier still stacks with floor progression")
 
 
@@ -688,3 +689,41 @@ func test_floor_wave_composition() -> void:
 	assert_true(source.contains("var wave_offset := 2 if current_wave > 1 else 0"), "Wave two rotates composition to create a different enemy mix")
 	assert_true(source.contains("return str(pattern[posmod(index + wave_offset, pattern.size())])"), "Wave composition selection cycles safely within each floor pattern")
 	assert_true(source.contains("return \"mini_boss\" if current_wave == 1 else \"elite\""), "Elite rooms retain their special first spawn by wave")
+
+
+func test_hero_walk_gait_and_footsteps() -> void:
+	print("\n--- Test: Hero Walk Gait Leg Stride & Grounded Footsteps ---")
+	var d8 := DirectionalSprite8Class.new()
+	add_child(d8)
+	var loaded := d8.setup("res://assets/art/characters/8dir/shadow_hunter_8dir.png", 96.0, 24.0)
+	d8.set_gait_profile("shadow_hunter")
+	assert_true(loaded and d8.sprite.material is ShaderMaterial, "DirectionalSprite8 binds walk gait shader material for hero")
+
+	d8.set_facing_vector(Vector2.RIGHT)
+	for step in range(8):
+		d8.update_pose("run", float(step) * 0.03, 0.03, Vector2(240.0, 0.0), "hero")
+	var mat := d8.sprite.material as ShaderMaterial
+	var walk_amt := float(mat.get_shader_parameter("u_walk_amount"))
+	var dir_mode_e := float(mat.get_shader_parameter("u_dir_mode"))
+	var stride_phase_e := float(mat.get_shader_parameter("u_stride_phase"))
+	assert_true(walk_amt > 0.8, "Running ramps hero walk gait shader active")
+	assert_true(absf(dir_mode_e) < 0.01, "Side profile movement enables dual-leg scissor mode")
+	assert_true(stride_phase_e > 1.0, "Running advances alternating stride phase")
+	assert_true(d8.sprite.position.y >= d8.base_offset_y - 0.8, "Hero walk keeps planted foot grounded on shadow rather than floating")
+
+	d8.set_facing_vector(Vector2.DOWN)
+	d8.update_pose("run", 0.3, 0.03, Vector2(0.0, 240.0), "hero")
+	assert_true(absf(float(mat.get_shader_parameter("u_dir_mode")) - 1.0) < 0.01, "Vertical movement selects alternating left/right step mode")
+
+	for step in range(10):
+		d8.update_pose("idle", 0.5 + float(step) * 0.03, 0.03, Vector2.ZERO, "hero")
+	assert_true(float(mat.get_shader_parameter("u_walk_amount")) < 0.05, "Idle fades walk gait shader smoothly back to rest pose")
+	d8.queue_free()
+
+	var p := PlayerController.new()
+	add_child(p)
+	assert_true(is_instance_valid(p.footstep_dust), "PlayerController attaches pooled FootstepDust visual")
+	if p.footstep_dust:
+		p.footstep_dust.spawn_step(Vector2.ZERO, Color.WHITE)
+		assert_true(p.footstep_dust._puffs.size() == 1, "Footstep dust records alternating step puffs cleanly")
+	p.queue_free()

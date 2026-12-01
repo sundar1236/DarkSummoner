@@ -54,7 +54,7 @@ func _draw() -> void:
 	var draw_sz := Vector2(ring_r * 2.1, ring_r * 2.1)
 	if _base_tex:
 		var tex_sz := _base_tex.get_size()
-		var target_box := minf(size.x * 0.94, size.y * 0.98)
+		var target_box := minf(minf(size.x * 0.88, size.y * 0.94), 560.0)
 		var scale_f := target_box / maxf(tex_sz.x, tex_sz.y)
 		draw_sz = tex_sz * scale_f
 		draw_texture_rect(_base_tex, Rect2(center - draw_sz * 0.5, draw_sz), false)

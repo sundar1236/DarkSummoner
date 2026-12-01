@@ -28,6 +28,8 @@ signal back_requested()
 @export var upgrades_list: VBoxContainer
 @export var btn_back: Button
 
+const SafeAreaHelperClass = preload("res://scripts/ui/safe_area_helper.gd")
+
 var selected_character_id: String = "kael_varyn"
 
 func _ready() -> void:
@@ -37,6 +39,23 @@ func _ready() -> void:
 	_init_upgrades_ui()
 	_select_character("kael_varyn")
 	_switch_tab("chars")
+	_apply_responsive_layout()
+	if not resized.is_connected(_apply_responsive_layout):
+		resized.connect(_apply_responsive_layout)
+	if not get_tree().root.size_changed.is_connected(_apply_responsive_layout):
+		get_tree().root.size_changed.connect(_apply_responsive_layout)
+
+func _apply_responsive_layout() -> void:
+	var vp := size if size.x > 0.0 and size.y > 0.0 else get_viewport_rect().size
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		return
+	var safe: Dictionary = SafeAreaHelperClass.get_safe_margins(vp)
+	var vbox := get_node_or_null("VBox") as Control
+	if vbox:
+		vbox.offset_left = float(safe.get("left", 14.0)) + 6.0
+		vbox.offset_right = -(float(safe.get("right", 14.0)) + 6.0)
+		vbox.offset_top = float(safe.get("top", 24.0)) + 6.0
+		vbox.offset_bottom = -(float(safe.get("bottom", 20.0)) + 8.0)
 
 func _setup_signals() -> void:
 	if btn_tab_chars:
@@ -75,7 +94,9 @@ func _init_characters_ui() -> void:
 	var chars := CharacterDatabase.get_all_characters()
 	for ch in chars:
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(180, 50)
+		btn.custom_minimum_size = Vector2(0, 50)
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.clip_text = true
 		btn.text = ch.name
 		var cap_id := ch.id
 		btn.pressed.connect(func(): _select_character(cap_id))
@@ -97,12 +118,16 @@ func _update_char_details() -> void:
 	if lbl_char_title:
 		lbl_char_title.text = ch.title
 	if lbl_char_desc:
+		lbl_char_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		lbl_char_desc.text = ch.description
 	if lbl_char_passive:
+		lbl_char_passive.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		lbl_char_passive.text = "Passive: " + ch.passive_desc
 	if lbl_char_active:
+		lbl_char_active.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		lbl_char_active.text = "Active Skill: " + ch.active_desc
 	if lbl_char_stats:
+		lbl_char_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		lbl_char_stats.text = "Base HP: %.0f | Base ATK: %.0f | Speed: %.0f | Crit: %.0f%%" % [
 			ch.base_hp, ch.base_atk, ch.base_speed, ch.base_crit_chance * 100.0
 		]
@@ -122,6 +147,9 @@ func _on_char_action_pressed() -> void:
 	if not ch: return
 	
 	if SaveManager.is_character_unlocked(ch.id):
+		SaveManager.set_active_character(ch.id)
+		if GameManager:
+			GameManager.set_character(ch.id)
 		# Start run!
 		start_run_requested.emit(ch.id)
 	else:
@@ -160,10 +188,12 @@ func _init_upgrades_ui() -> void:
 		for t in range(5):
 			ticks += ("◆ " if t < lvl else "◇ ")
 		title.text = "%s   %s [Tier %d/5]" % [u["name"], ticks.strip_edges(), lvl]
+		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		title.modulate = Color(1.0, 0.85, 0.4)
 		
 		var desc := Label.new()
 		desc.text = u["desc"]
+		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		desc.add_theme_font_size_override("font_size", 12)
 		desc.modulate = Color(0.8, 0.8, 0.85)
 		
@@ -188,3 +218,4 @@ func _init_upgrades_ui() -> void:
 		hbox.add_child(btn_upg)
 		card.add_child(hbox)
 		upgrades_list.add_child(card)
+	SafeAreaHelperClass.enable_touch_scroll_passthrough(upgrades_list)

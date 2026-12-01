@@ -262,12 +262,12 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_pill")
 layout_mode = 2
 theme_override_colors/font_color = Color(0.82, 0.84, 0.9, 1)
 theme_override_font_sizes/font_size = 15
-text = "Hunter Raven • Lv. 1 • Online: Realm Abyss-1"
+text = "Hunter Raven • Lv. 1 • Offline Sanctuary"
 horizontal_alignment = 1
 
 [node name="VersionLabel" type="Label" parent="BottomBlock"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.58, 0.62, 0.9)
 theme_override_font_sizes/font_size = 14
-text = "DARK SUMMONER • v1.2.0"
+text = "DARK SUMMONER • v1.0.0"
 horizontal_alignment = 1

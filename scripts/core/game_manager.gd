@@ -41,7 +41,7 @@ const BACKPACK_CAPACITY: int = 10
 
 # In-Run Combat Progression & Learned Skills (Phase 5)
 var run_xp: float = 0.0
-var run_xp_to_next: float = 60.0
+var run_xp_to_next: float = 150.0
 var run_player_level: int = 1
 var run_learned_skills: Dictionary = {} # skill_id -> int level (1..3)
 var run_skill_modifiers: Dictionary = {} # Current rank modifiers from drafted blessings
@@ -140,7 +140,7 @@ func start_new_run(char_id: String, start_floor: int = 1) -> void:
 	
 	# Reset in-run XP & skills
 	run_xp = 0.0
-	run_xp_to_next = 60.0
+	run_xp_to_next = 150.0
 	run_player_level = 1
 	run_learned_skills.clear()
 	run_skill_modifiers.clear()
@@ -268,7 +268,7 @@ func add_run_xp(amount: float) -> void:
 		run_xp -= run_xp_to_next
 		run_player_level += 1
 		# Exponential curve for XP threshold
-		run_xp_to_next = float(int(run_xp_to_next * 1.45))
+		run_xp_to_next = float(int(run_xp_to_next * 1.35))
 		run_level_up.emit(run_player_level)
 		if AudioManager:
 			AudioManager.play_sfx("level_win")

@@ -313,14 +313,25 @@ func _populate_learned_drawer() -> void:
 		learned_list.add_child(card)
 
 func _apply_safe_area() -> void:
-	var safe: Dictionary = SafeAreaHelperClass.get_safe_margins()
-	var top_inset: float = safe.get("top", 46.0)
-	var bot_inset: float = safe.get("bottom", 28.0)
-	var right_inset: float = safe.get("right", 14.0)
-	var left_inset: float = safe.get("left", 14.0)
-	
+	var vp := size if size.x > 0.0 and size.y > 0.0 else get_viewport_rect().size
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		vp = Vector2(720.0, 1280.0)
+	var safe: Dictionary = SafeAreaHelperClass.get_safe_margins(vp)
+	var top_inset: float = float(safe.get("top", 44.0))
+	var bot_inset: float = float(safe.get("bottom", 24.0))
+	var right_inset: float = float(safe.get("right", 12.0))
+	var left_inset: float = float(safe.get("left", 12.0))
+	var avail_h := maxf(480.0, vp.y - top_inset - bot_inset - 20.0)
+	var card_h := clampf(avail_h * 0.44, 300.0, 480.0)
+
 	if content_box:
 		content_box.offset_top = top_inset + 10.0
 		content_box.offset_bottom = -(bot_inset + 10.0)
-		content_box.offset_left = left_inset + 10.0
-		content_box.offset_right = -(right_inset + 10.0)
+		content_box.offset_left = left_inset + 8.0
+		content_box.offset_right = -(right_inset + 8.0)
+	var cards_row := get_node_or_null("Content/CardsHBox") as Control
+	if cards_row:
+		cards_row.custom_minimum_size = Vector2(0, card_h)
+	for panel in [card_1_panel, card_2_panel, card_3_panel]:
+		if panel:
+			panel.custom_minimum_size = Vector2(0, card_h)

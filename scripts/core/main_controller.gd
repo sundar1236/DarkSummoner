@@ -25,6 +25,7 @@ var _pre_pause_time_scale: float = 1.0
 
 func _ready() -> void:
 	get_tree().set_auto_accept_quit(false)
+	get_tree().set_quit_on_go_back(false)
 	_connect_subsystems()
 	if SaveManager and not SaveManager.active_character_id.is_empty():
 		GameManager.current_character = CharacterDatabase.get_character(SaveManager.active_character_id)
@@ -41,7 +42,18 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		handle_back_navigation()
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
+		if SaveManager:
+			SaveManager.save_profile()
 		get_tree().quit()
+	elif what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if SaveManager:
+			SaveManager.save_profile()
+		AudioServer.set_bus_mute(0, true)
+		if GameManager and GameManager.is_combat_active and is_instance_valid(current_arena) and current_arena.visible and not get_tree().paused:
+			_pause_combat()
+	elif what == NOTIFICATION_APPLICATION_RESUMED or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		if AudioManager:
+			AudioManager.apply_volumes()
 
 
 func _unhandled_input(event: InputEvent) -> void:

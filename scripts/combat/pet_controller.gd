@@ -65,12 +65,14 @@ func _find_nearest_enemy() -> Node2D:
 		return null
 	var enemies := get_tree().get_nodes_in_group("enemies")
 	var nearest: Node2D = null
-	var min_dist: float = attack_range
+	var min_dist_sq: float = attack_range * attack_range
 	for e in enemies:
 		if is_instance_valid(e) and e is Node2D:
-			var d := global_position.distance_to(e.global_position)
-			if d < min_dist:
-				min_dist = d
+			if "is_dead" in e and bool(e.get("is_dead")):
+				continue
+			var d_sq := global_position.distance_squared_to(e.global_position)
+			if d_sq < min_dist_sq:
+				min_dist_sq = d_sq
 				nearest = e
 	return nearest
 

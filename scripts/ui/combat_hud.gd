@@ -469,30 +469,54 @@ func _on_potion_count_changed(count: int) -> void:
 	_refresh_potion_button_state()
 
 func _apply_safe_area() -> void:
-	var safe: Dictionary = SafeAreaHelperClass.get_safe_margins()
-	var top_inset: float = float(safe.get("top", 46.0))
-	var bot_inset: float = float(safe.get("bottom", 28.0))
-	var right_inset: float = float(safe.get("right", 14.0))
-	var left_inset: float = float(safe.get("left", 14.0))
-	var viewport_size := get_viewport_rect().size
-	var ui_scale := clampf(minf(viewport_size.x / 720.0, viewport_size.y / 1280.0), 0.82, 1.08)
+	var viewport_size := size
+	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+		viewport_size = get_viewport_rect().size
+	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+		viewport_size = Vector2(720.0, 1280.0)
+	var safe: Dictionary = SafeAreaHelperClass.get_safe_margins(viewport_size)
+	var top_inset: float = float(safe.get("top", 44.0))
+	var bot_inset: float = float(safe.get("bottom", 24.0))
+	var right_inset: float = float(safe.get("right", 12.0))
+	var left_inset: float = float(safe.get("left", 12.0))
+	var ui_scale := clampf(minf(viewport_size.x / 720.0, viewport_size.y / 1280.0), 0.78, 1.08)
 	var top_height := (212.0 if _last_boss_status_visible else 168.0) * ui_scale
 
 	var top_container := get_node_or_null("TopContainer") as Control
 	var top_plate := get_node_or_null("TopPlate") as Control
-	for top_control in [top_container, top_plate]:
-		if top_control:
-			top_control.offset_top = top_inset + 4.0
-			top_control.offset_bottom = top_inset + top_height
-			top_control.offset_left = left_inset + 6.0
-			top_control.offset_right = -(right_inset + 6.0)
+	var min_top_h := top_container.get_combined_minimum_size().y + 14.0 if top_container else top_height
+	var effective_top_h := maxf(top_height, min_top_h)
+	if top_plate:
+		top_plate.offset_top = top_inset + 2.0
+		top_plate.offset_bottom = top_inset + effective_top_h + 6.0
+		top_plate.offset_left = left_inset + 4.0
+		top_plate.offset_right = -(right_inset + 4.0)
+	if top_container:
+		top_container.offset_top = top_inset + 6.0
+		top_container.offset_bottom = top_inset + effective_top_h
+		top_container.offset_left = left_inset + 8.0
+		top_container.offset_right = -(right_inset + 8.0)
 
 	var right_col := get_node_or_null("RightObjectiveColumn") as Control
 	if right_col:
-		right_col.offset_top = top_inset + top_height + 8.0
+		right_col.offset_top = top_inset + effective_top_h + 12.0
 		right_col.offset_right = -(right_inset + 8.0)
 		right_col.offset_left = -(right_inset + 108.0 * ui_scale)
 		right_col.offset_bottom = -(bot_inset + 304.0 * ui_scale)
+
+	if feedback_banner:
+		var max_banner_w := maxf(240.0, viewport_size.x - left_inset - right_inset - 128.0 * ui_scale)
+		var banner_half := clampf(max_banner_w * 0.5, 120.0, 260.0)
+		var banner_center_offset := -56.0 * ui_scale
+		feedback_banner.anchor_left = 0.5
+		feedback_banner.anchor_right = 0.5
+		feedback_banner.offset_left = banner_center_offset - banner_half
+		feedback_banner.offset_right = banner_center_offset + banner_half
+		feedback_banner.offset_top = top_inset + effective_top_h + 12.0
+		feedback_banner.offset_bottom = feedback_banner.offset_top + 56.0 * ui_scale
+		if feedback_label:
+			feedback_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			feedback_label.add_theme_font_size_override("font_size", 17 if viewport_size.x < 800.0 else 21)
 		right_col.add_theme_constant_override("separation", int(9.0 * ui_scale))
 
 	var action_btns := get_node_or_null("ActionButtons") as Control

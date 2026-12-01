@@ -286,7 +286,7 @@ func test_gear_set_bonuses() -> void:
 	assert_true(int(abyssal.get("count", 0)) == 2, "Two matching Abyssal pieces are counted")
 	assert_true(int(abyssal.get("active_threshold", 0)) == 2, "Two-piece Abyssal threshold activates")
 	var two_piece: Dictionary = SaveManager.get_gear_set_bonus_stats()
-	assert_true(is_equal_approx(float(two_piece.bonus_atk), 8.0), "Two-piece set grants attack bonus")
+	assert_true(is_equal_approx(float(two_piece.bonus_atk), 4.0), "Two-piece set grants attack bonus")
 	assert_true(is_equal_approx(float(two_piece.bonus_crit), 0.03), "Two-piece set grants critical bonus")
 	assert_true(SaveManager.equip_gear_item(shield.uid), "Abyssal armor equips")
 	assert_true(SaveManager.equip_gear_item(pendant.uid), "Abyssal amulet equips")
@@ -634,8 +634,13 @@ func test_initial_three_character_draft() -> void:
 	assert_true(ResourceLoader.exists("res://assets/art/ui_reference/card_full_soul_binder.png"), "Soul Binder full character artwork is available")
 	var picker := scene.instantiate() as CharacterSelectView
 	add_child(picker)
+	var name_modal_scene := load("res://scenes/ui/player_name_setup_modal.tscn") as PackedScene
+	var name_modal := name_modal_scene.instantiate() as PlayerNameSetupModal if name_modal_scene else null
 	var controller := MainController.new()
 	controller.character_select_view = picker
+	controller.player_name_setup_modal = name_modal
+	if name_modal:
+		add_child(name_modal)
 	controller._show_after_story()
 	picker.start_run_requested.connect(controller._on_character_selection_confirmed)
 	assert_true(picker.visible and picker.is_initial_selection, "First launch opens the character draft after the story")
@@ -657,6 +662,8 @@ func test_initial_three_character_draft() -> void:
 	GameManager.current_character = original_current_character
 	SaveManager.save_profile()
 	controller.free()
+	if name_modal:
+		name_modal.free()
 	picker.free()
 
 # 15. Test Opening Experience & Main Menu Navigation

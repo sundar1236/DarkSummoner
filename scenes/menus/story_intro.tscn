@@ -329,7 +329,6 @@ mouse_filter = 2
 horizontal_scroll_mode = 0
 
 [node name="NarrativeText" type="Label" parent="MainMargin/MainVBox/NarrativePanel/NarrativeScroll"]
-custom_minimum_size = Vector2(600, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3

@@ -23,6 +23,8 @@ signal edit_name_requested()
 
 var _is_animating: bool = false
 
+const SafeAreaHelperClass = preload("res://scripts/ui/safe_area_helper.gd")
+
 func _ready() -> void:
 	if sword_texture:
 		sword_texture.texture = TextureLoader.get_texture("res://assets/art/items/icon_ritual_sword.png")
@@ -39,7 +41,25 @@ func _ready() -> void:
 	if backdrop:
 		backdrop.gui_input.connect(_on_backdrop_gui_input)
 		
+	_apply_responsive_layout()
+	if not resized.is_connected(_apply_responsive_layout):
+		resized.connect(_apply_responsive_layout)
+	if not get_tree().root.size_changed.is_connected(_apply_responsive_layout):
+		get_tree().root.size_changed.connect(_apply_responsive_layout)
 	refresh_modal()
+
+func _apply_responsive_layout() -> void:
+	var vp := size if size.x > 0.0 and size.y > 0.0 else get_viewport_rect().size
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		return
+	var safe: Dictionary = SafeAreaHelperClass.get_safe_margins(vp)
+	var avail_h := vp.y - float(safe.get("top", 24.0)) - float(safe.get("bottom", 20.0)) - 24.0
+	var card_w := clampf(vp.x - float(safe.get("left", 14.0)) - float(safe.get("right", 14.0)) - 16.0, 290.0, 500.0)
+	var card_h := clampf(avail_h * 0.72, 360.0, 580.0)
+	if card:
+		card.custom_minimum_size = Vector2(card_w, card_h)
+	if sword_texture:
+		sword_texture.custom_minimum_size = Vector2(56.0, clampf(card_h * 0.20, 68.0, 128.0))
 
 func _on_backdrop_gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:

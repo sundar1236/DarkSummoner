@@ -11,6 +11,8 @@ signal closed()
 @export var btn_ad: Button
 @export var btn_close: Button
 
+const SafeAreaHelperClass = preload("res://scripts/ui/safe_area_helper.gd")
+
 var _timer_secs: int = 245
 var _t: float = 0.0
 
@@ -28,9 +30,32 @@ func _ready() -> void:
 	if btn_ad:
 		btn_ad.pressed.connect(_on_watch_ad)
 		
+	_apply_responsive_layout()
+	if not resized.is_connected(_apply_responsive_layout):
+		resized.connect(_apply_responsive_layout)
+	if not get_tree().root.size_changed.is_connected(_apply_responsive_layout):
+		get_tree().root.size_changed.connect(_apply_responsive_layout)
 	refresh_modal()
 	if SaveManager:
 		SaveManager.energy_changed.connect(func(_c, _m): refresh_modal())
+
+func _apply_responsive_layout() -> void:
+	var vp := size if size.x > 0.0 and size.y > 0.0 else get_viewport_rect().size
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		return
+	var safe: Dictionary = SafeAreaHelperClass.get_safe_margins(vp)
+	var card_w := clampf(vp.x - float(safe.get("left", 14.0)) - float(safe.get("right", 14.0)) - 16.0, 290.0, 500.0)
+	var card := get_node_or_null("CenterContainer/Card") as Control
+	if card:
+		card.custom_minimum_size = Vector2(card_w, 0.0)
+	var btn_w := clampf(card_w - 52.0, 220.0, 420.0)
+	var compact := vp.y < 820.0
+	for btn in [btn_free, btn_gems, btn_ad]:
+		if btn:
+			btn.custom_minimum_size = Vector2(btn_w, 50.0 if compact else 58.0)
+			btn.add_theme_font_size_override("font_size", 18 if compact else 21)
+	if btn_close:
+		btn_close.custom_minimum_size = Vector2(clampf(btn_w * 0.6, 160.0, 240.0), 46.0 if compact else 52.0)
 
 func open_modal() -> void:
 	visible = true

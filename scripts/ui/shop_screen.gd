@@ -35,6 +35,9 @@ var _toast_label: Label = null
 func _ready() -> void:
 	_setup_buttons()
 	_setup_toast_label()
+	_apply_responsive_layout()
+	if not resized.is_connected(_apply_responsive_layout):
+		resized.connect(_apply_responsive_layout)
 	visibility_changed.connect(func():
 		if is_visible_in_tree():
 			_refresh_daily_missions()
@@ -47,7 +50,7 @@ func _ready() -> void:
 		remaining_seconds = SaveManager.get_seconds_until_daily_reset()
 		_daily_date_key = SaveManager.daily_shop_date_key
 		if btn_chapter_pack:
-			btn_chapter_pack.text = "STORE UNAVAILABLE"
+			btn_chapter_pack.text = "CAMPAIGN REWARD ONLY"
 			btn_chapter_pack.disabled = true
 		_refresh_daily_offer_buttons()
 		_refresh_daily_missions()
@@ -67,10 +70,14 @@ func _setup_toast_label() -> void:
 	_toast_label = Label.new()
 	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_toast_label.custom_minimum_size = Vector2(400, 48)
-	_toast_label.anchors_preset = PRESET_CENTER
-	_toast_label.position = Vector2(160, 460)
-	_toast_label.add_theme_font_size_override("font_size", 16)
+	_toast_label.custom_minimum_size = Vector2(320, 44)
+	_toast_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_toast_label.offset_left = -190.0
+	_toast_label.offset_right = 190.0
+	_toast_label.offset_top = -114.0
+	_toast_label.offset_bottom = -68.0
+	_toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_toast_label.add_theme_font_size_override("font_size", 15)
 	_toast_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.45, 1.0))
 	_toast_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
 	
@@ -84,6 +91,32 @@ func _setup_toast_label() -> void:
 	_toast_label.z_index = 50
 	add_child(_toast_label)
 
+func _apply_responsive_layout() -> void:
+	var avail_w := size.x if size.x > 0.0 else get_viewport_rect().size.x
+	if avail_w <= 0.0:
+		avail_w = 692.0
+	var grid := get_node_or_null("ScrollContainer/VBox/DailyShopSection/Grid3x2") as GridContainer
+	if grid:
+		var cols := 2 if avail_w < 540.0 else (4 if avail_w >= 880.0 else 3)
+		grid.columns = cols
+		for child in grid.get_children():
+			if child is Control:
+				child.custom_minimum_size.x = 0.0
+				var buy_btn := child.get_node_or_null("VBox/Btn") as Button
+				if buy_btn:
+					buy_btn.custom_minimum_size.x = 128.0 if cols == 2 or avail_w < 640.0 else 152.0
+	var subtabs_hbox := get_node_or_null("BottomSubTabs/HBox") as HBoxContainer
+	if subtabs_hbox:
+		var compact := avail_w < 620.0
+		subtabs_hbox.add_theme_constant_override("separation", 6 if compact else 12)
+		for child in subtabs_hbox.get_children():
+			if child is Button:
+				child.add_theme_font_size_override("font_size", 13 if compact else 15)
+	if _toast_label:
+		var half_w := clampf((avail_w - 40.0) * 0.5, 130.0, 210.0)
+		_toast_label.offset_left = -half_w
+		_toast_label.offset_right = half_w
+
 func show_toast(text: String) -> void:
 	if not _toast_label: return
 	_toast_label.text = text
@@ -95,6 +128,9 @@ func show_toast(text: String) -> void:
 	tw.tween_callback(func(): _toast_label.visible = false)
 
 func _setup_buttons() -> void:
+	var scroll := get_node_or_null("ScrollContainer")
+	if scroll:
+		SafeAreaHelper.enable_touch_scroll_passthrough(scroll)
 	if btn_chapter_pack:
 		btn_chapter_pack.pressed.connect(_on_buy_chapter_pack)
 		
@@ -127,8 +163,8 @@ func _on_buy_chapter_pack() -> void:
 	# Do not grant paid currency until a platform billing provider confirms a purchase.
 	if btn_chapter_pack:
 		btn_chapter_pack.disabled = true
-		btn_chapter_pack.text = "STORE UNAVAILABLE"
-	show_toast("Real-money purchases are not enabled in this build.")
+		btn_chapter_pack.text = "CAMPAIGN REWARD ONLY"
+	show_toast("Earn Conqueror Pack rewards through Campaign milestones.")
 
 func _buy_daily_item(btn: Button, item_id: String, cost: int, is_gems: bool, success_msg: String) -> void:
 	if not SaveManager:
@@ -318,6 +354,7 @@ func _populate_progress_rows(container: VBoxContainer, entries: Array[Dictionary
 		claim_button.pressed.connect(_on_progress_reward_claimed.bind(entry_id, is_achievement))
 		row.add_child(claim_button)
 		container.add_child(row)
+	SafeAreaHelper.enable_touch_scroll_passthrough(container)
 
 func _on_progress_reward_claimed(entry_id: String, is_achievement: bool) -> void:
 	if not SaveManager:

@@ -22,9 +22,13 @@ signal back_requested()
 @export var lbl_unlock_requirement: Label
 @export var btn_action: Button
 
+const SafeAreaHelperClass = preload("res://scripts/ui/safe_area_helper.gd")
+const HeroPedestalViewClass = preload("res://scripts/ui/hero_pedestal_view.gd")
+
 var selected_character_id: String = "kael_varyn"
 var is_initial_selection: bool = false
 var _stage_backdrop: ShowcasePedestalBackdrop
+var _hero_pedestal: HeroPedestalView
 var _info_crest: InfoCardCrest
 
 const CARD_ART_PATHS: Dictionary = {
@@ -37,7 +41,7 @@ const CARD_ART_PATHS: Dictionary = {
 const PORTRAIT_PATHS: Dictionary = {
 	"kael_varyn": "res://assets/art/characters/kael_varyn_portrait.png",
 	"shadow_hunter": "res://assets/art/characters/shadow_hunter_portrait.png",
-	"storm_reaper": "res://assets/art/ui_reference/hero_stage_storm_reaper.png",
+	"storm_reaper": "res://assets/art/characters/storm_reaper_portrait.png",
 	"soul_binder": "res://assets/art/characters/soul_binder_portrait.png",
 	"death_knight": "res://assets/art/characters/death_knight_portrait.png"
 }
@@ -147,6 +151,13 @@ func _ready() -> void:
 	_setup_signals()
 	_refresh_tabs()
 	_update_view()
+	if _hero_pedestal:
+		_hero_pedestal.trigger_select_pulse()
+	_apply_responsive_layout()
+	if not resized.is_connected(_apply_responsive_layout):
+		resized.connect(_apply_responsive_layout)
+	if not get_tree().root.size_changed.is_connected(_apply_responsive_layout):
+		get_tree().root.size_changed.connect(_apply_responsive_layout)
 	
 	visibility_changed.connect(func():
 		if visible:
@@ -154,7 +165,37 @@ func _ready() -> void:
 			_update_shades_display()
 			_refresh_tabs()
 			_update_view()
+			_apply_responsive_layout()
 	)
+
+func _apply_responsive_layout() -> void:
+	var vp := size if size.x > 0.0 and size.y > 0.0 else get_viewport_rect().size
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		return
+	var safe: Dictionary = SafeAreaHelperClass.get_safe_margins(vp)
+	var top_inset := float(safe.get("top", 24.0))
+	var bot_inset := float(safe.get("bottom", 20.0))
+	var left_inset := float(safe.get("left", 14.0))
+	var right_inset := float(safe.get("right", 14.0))
+	var max_w := minf(vp.x - left_inset - right_inset - 12.0, 820.0)
+	var side_x := (vp.x - max_w) * 0.5
+	var avail_h := maxf(480.0, vp.y - top_inset - bot_inset - 16.0)
+	var compact := avail_h < 820.0
+
+	var vbox := get_node_or_null("VBoxMain") as VBoxContainer
+	if vbox:
+		vbox.offset_left = side_x
+		vbox.offset_right = -side_x
+		vbox.offset_top = top_inset + 6.0
+		vbox.offset_bottom = -(bot_inset + 10.0)
+		vbox.add_theme_constant_override("separation", 6 if compact else 10)
+	if tabs_container:
+		tabs_container.custom_minimum_size.y = clampf(avail_h * 0.16, 124.0, 200.0)
+	var showcase := get_node_or_null("VBoxMain/ShowcasePanel") as Control
+	if showcase:
+		showcase.custom_minimum_size.y = clampf(avail_h * 0.25, 160.0, 340.0)
+	if btn_action:
+		btn_action.custom_minimum_size.y = 54.0 if compact else 64.0
 
 func _install_stage_ornaments() -> void:
 	var stage_ctrl := get_node_or_null("VBoxMain/ShowcasePanel/StageControl") as Control
@@ -165,6 +206,16 @@ func _install_stage_ornaments() -> void:
 		_stage_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		stage_ctrl.add_child(_stage_backdrop)
 		stage_ctrl.move_child(_stage_backdrop, 0)
+	if stage_ctrl and _hero_pedestal == null:
+		_hero_pedestal = HeroPedestalViewClass.new()
+		_hero_pedestal.name = "HeroPedestal"
+		_hero_pedestal.enable_diorama_stage = false
+		_hero_pedestal.diorama_include_pillars = false
+		_hero_pedestal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		stage_ctrl.add_child(_hero_pedestal)
+		var locked_node := stage_ctrl.get_node_or_null("LockedOverlay")
+		if locked_node:
+			stage_ctrl.move_child(_hero_pedestal, locked_node.get_index())
 
 	var info_card := get_node_or_null("VBoxMain/InfoCard") as Control
 	if info_card and _info_crest == null:
@@ -215,6 +266,8 @@ func set_initial_selection_mode(enabled: bool) -> void:
 		btn_back.visible = not enabled
 	_refresh_tabs()
 	_update_view()
+	if _hero_pedestal:
+		_hero_pedestal.trigger_select_pulse()
 
 func _refresh_tabs() -> void:
 	if not tabs_container:
@@ -250,15 +303,13 @@ func _refresh_tabs() -> void:
 
 		var card_art := TextureRect.new()
 		card_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		if ch.id != "kael_varyn":
-			card_art.offset_top = -36.0
-			card_art.offset_bottom = 46.0
-		var card_texture_path := str(CARD_ART_PATHS.get(ch.id, ""))
-		card_art.texture = load(card_texture_path) as Texture2D if not card_texture_path.is_empty() else null
+		card_art.offset_bottom = -38.0
+		var portrait_path := str(PORTRAIT_PATHS.get(ch.id, ""))
+		card_art.texture = load(portrait_path) as Texture2D if not portrait_path.is_empty() else null
 		if card_art.texture == null:
-			card_art.texture = load(str(PORTRAIT_PATHS.get(ch.id, ""))) as Texture2D
+			card_art.texture = load(str(CARD_ART_PATHS.get(ch.id, ""))) as Texture2D
 		card_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		card_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		card_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		card_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card_art.modulate = Color.WHITE if is_unlocked else Color(0.45, 0.44, 0.52, 0.95)
 		art_clip.add_child(card_art)
@@ -306,10 +357,16 @@ func _select_character(char_id: String) -> void:
 		push_warning("Character selection ignored unknown id: %s" % char_id)
 		return
 	selected_character_id = char_id
+	if not is_initial_selection and SaveManager and SaveManager.is_character_unlocked(char_id):
+		SaveManager.set_active_character(char_id)
+		if GameManager:
+			GameManager.set_character(char_id)
 	if AudioManager:
 		AudioManager.play_sfx("ui_click")
 	_refresh_tabs()
 	_update_view()
+	if _hero_pedestal:
+		_hero_pedestal.trigger_select_pulse()
 
 func _update_view() -> void:
 	var ch := CharacterDatabase.get_character(selected_character_id)
@@ -328,13 +385,19 @@ func _update_view() -> void:
 		_info_crest.accent_color = ch.primary_color
 		_info_crest.queue_redraw()
 
-	# Show the clean 2D/3D-rendered character portrait cutout standing on the pedestal.
+	# Show animated 8-directional hero showcase standing on the pedestal, with static portrait fallback.
+	var model_loaded := false
+	if _hero_pedestal:
+		model_loaded = _hero_pedestal.set_character(ch.id)
+		_hero_pedestal.visible = model_loaded
+		_hero_pedestal.modulate = Color(0.35, 0.3, 0.45, 0.85) if not is_unlocked else Color(1.0, 1.0, 1.0, 1.0)
 	var path: String = PORTRAIT_PATHS.get(ch.id, "res://assets/art/characters/kael_varyn_portrait.png")
 	if portrait_rect:
 		var tex := TextureLoader.get_texture(path)
 		if tex == null:
 			tex = load(str(CARD_ART_PATHS.get(ch.id, ""))) as Texture2D
 		portrait_rect.texture = tex
+		portrait_rect.visible = not model_loaded
 	
 	# Locked silhouette and overlay
 	if locked_overlay:

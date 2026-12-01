@@ -20,6 +20,10 @@ func _ready() -> void:
 	await test_pause_inventory_interaction()
 	await test_back_navigation_and_screen_leave_flows()
 	await test_responsive_menu_navigation_and_name_setup()
+	await test_adaptive_fullscreen_layout_matrix()
+	await test_repeated_run_lifecycle_stability()
+	await test_mobile_lifecycle_and_back_handling()
+	await test_scroll_passthrough_hitboxes_and_hero_stage()
 	
 	print("\n==================================================")
 	print("  PHASE 4 TEST RESULTS: %d PASSED, %d FAILED" % [passed, failed])
@@ -140,7 +144,7 @@ func test_main_shell_orchestration() -> void:
 	shell.nav_dock.select_tab(4)
 	await get_tree().process_frame
 	assert_test(shell.screen_sanctuary.visible, "Events tab opens dedicated Events page")
-	assert_test(shell.screen_sanctuary.get_node("Content/EventsTitle").text == "ABYSSAL EVENTS", "Events page no longer displays champion selection")
+	assert_test(shell.screen_sanctuary.get_node("ScrollContainer/Content/EventsTitle").text == "ABYSSAL EVENTS", "Events page no longer displays champion selection")
 	shell.nav_dock.select_tab(2)
 	await get_tree().process_frame
 
@@ -211,7 +215,7 @@ func test_campaign_screen_features() -> void:
 	await get_tree().process_frame
 	
 	# Campaign hub shows only real, implemented actions.
-	assert_test(camp.banner_title.text == "Tower Expedition", "Campaign banner describes the actual tower progression")
+	assert_test(camp.banner_title.text.to_upper().begins_with("TOWER EXPEDITION"), "Campaign banner describes the actual tower progression")
 	assert_test(not camp.banner_btn.visible, "Non-functional live-event carousel is not clickable")
 	assert_test(not (camp.get_node("LeftSidebar") as Control).visible, "Unimplemented VIP, gift, and ranking shortcuts are hidden")
 	assert_test(not camp.btn_friends.visible, "Unimplemented social shortcut is hidden")
@@ -232,7 +236,7 @@ func test_campaign_screen_features() -> void:
 	# Start Button Energy Check
 	SaveManager.energy = 2
 	var camp_res := {"start": false, "energy_needed": false}
-	camp.start_run_requested.connect(func(): camp_res.start = true)
+	camp.start_run_requested.connect(func(_floor: int = 1): camp_res.start = true)
 	camp.insufficient_energy.connect(func(): camp_res.energy_needed = true)
 	camp._on_start_pressed()
 	assert_test(not camp_res.start and camp_res.energy_needed, "Start blocked when Energy < 5, emitting insufficient_energy")
@@ -282,10 +286,20 @@ func test_hero_loadout_subtabs_and_progression() -> void:
 	assert_test(circle != null, "SummoningCircleView is embedded in ViewRunes")
 	assert_test(circle.socket_positions.size() == 13, "SummoningCircle maintains 13 ritual sockets")
 	
-	# Character selection persistence
+	# Character selection persistence (locked rejected; unlocked switches and persists)
+	var saved_active_char := SaveManager.active_character_id
+	var saved_unlocked_chars := SaveManager.unlocked_characters.duplicate()
+	if not SaveManager.is_character_unlocked("storm_reaper"):
+		loadout._select_character("storm_reaper")
+		assert_test(SaveManager.active_character_id != "storm_reaper", "Locked storm_reaper cannot be equipped prematurely")
+		SaveManager.unlocked_characters.append("storm_reaper")
 	loadout._select_character("storm_reaper")
 	assert_test(GameManager.current_character != null and GameManager.current_character.id == "storm_reaper", "GameManager switches to storm_reaper")
 	assert_test(SaveManager.active_character_id == "storm_reaper", "SaveManager saves active_character_id")
+	SaveManager.unlocked_characters = saved_unlocked_chars
+	SaveManager.active_character_id = saved_active_char
+	GameManager.set_character(saved_active_char)
+	SaveManager.save_profile()
 	
 	# Blacksmith exposes all six persistent gear slots.
 	var smith_scene := load("res://scenes/ui/blacksmith_modal.tscn") as PackedScene
@@ -444,8 +458,14 @@ func test_modals_functionality() -> void:
 	add_child(p_modal)
 	await get_tree().process_frame
 	
+	var saved_player_name := SaveManager.player_name
+	SaveManager.player_name = ""
 	p_modal.refresh_modal()
-	assert_test(p_modal.lbl_name.text == SaveManager.player_name, "Profile modal displays correct player name")
+	assert_test(p_modal.lbl_name.text == "WANDERER", "Profile modal uses WANDERER fallback when name is empty")
+	SaveManager.player_name = "TestSummoner"
+	p_modal.refresh_modal()
+	assert_test(p_modal.lbl_name.text == "TestSummoner", "Profile modal displays correct player name")
+	SaveManager.player_name = saved_player_name
 	assert_test(p_modal.lbl_power.text.contains("Combat Power"), "Profile modal displays Combat Power")
 	var saved_level := SaveManager.player_level
 	var saved_floor := SaveManager.highest_floor_unlocked
@@ -506,6 +526,10 @@ func test_pause_inventory_interaction() -> void:
 	if not inventory_scene or not settings_scene:
 		return
 
+	var saved_onboard_char := SaveManager.has_completed_initial_character_selection
+	var saved_onboard_name := SaveManager.has_set_player_name
+	SaveManager.has_completed_initial_character_selection = true
+	SaveManager.has_set_player_name = true
 	var controller := MainController.new()
 	var inventory := inventory_scene.instantiate() as InventoryView
 	var settings := settings_scene.instantiate() as SettingsModal
@@ -545,11 +569,17 @@ func test_pause_inventory_interaction() -> void:
 
 	get_tree().paused = was_paused
 	controller.queue_free()
+	SaveManager.has_completed_initial_character_selection = saved_onboard_char
+	SaveManager.has_set_player_name = saved_onboard_name
 	await get_tree().process_frame
 
 
 func test_back_navigation_and_screen_leave_flows() -> void:
 	print("--- 9. Back Navigation, Leave Flows & UI Fixes ---")
+	var saved_onboard_char := SaveManager.has_completed_initial_character_selection
+	var saved_onboard_name := SaveManager.has_set_player_name
+	SaveManager.has_completed_initial_character_selection = true
+	SaveManager.has_set_player_name = true
 	var controller := MainController.new()
 	var shell_scene := load("res://scenes/main/main_shell.tscn") as PackedScene
 	var menu_scene := load("res://scenes/menus/main_menu.tscn") as PackedScene
@@ -627,6 +657,8 @@ func test_back_navigation_and_screen_leave_flows() -> void:
 	bs.free()
 
 	controller.queue_free()
+	SaveManager.has_completed_initial_character_selection = saved_onboard_char
+	SaveManager.has_set_player_name = saved_onboard_name
 	await get_tree().process_frame
 
 # ---------------------------------------------------------------------
@@ -678,3 +710,332 @@ func test_responsive_menu_navigation_and_name_setup() -> void:
 	assert_test(name_modal.btn_confirm != null and name_modal.name_input.max_length == 16, "First-run name setup retains validation and a clear confirm action")
 	name_modal.queue_free()
 	await get_tree().process_frame
+
+# ---------------------------------------------------------------------
+# 11. Adaptive Full-Screen Layout & Safe-Area Validation Matrix (Task 22)
+# ---------------------------------------------------------------------
+func test_adaptive_fullscreen_layout_matrix() -> void:
+	print("--- 11. Adaptive Full-Screen Layout & Safe-Area Matrix ---")
+	assert_test(
+		ProjectSettings.get_setting("display/window/stretch/aspect", "") == "expand",
+		"Stretch aspect is set to expand so mobile aspect ratios fill the screen"
+	)
+
+	var safe_script := load("res://scripts/ui/safe_area_helper.gd")
+	var notched: Dictionary = safe_script.compute_safe_margins(
+		Vector2i(1080, 2400),
+		Rect2i(0, 96, 1080, 2244),
+		Vector2(720.0, 1600.0),
+		true
+	)
+	assert_test(absf(float(notched.get("top", 0.0)) - 64.0) < 1.0, "Notch cutout scales accurately into viewport top margin")
+	assert_test(absf(float(notched.get("bottom", 0.0)) - 40.0) < 1.0, "Gesture bar cutout scales accurately into viewport bottom margin")
+
+	var sv := SubViewport.new()
+	sv.size = Vector2i(720, 1600)
+	add_child(sv)
+	var shell_scene := load("res://scenes/main/main_shell.tscn") as PackedScene
+	var shell := shell_scene.instantiate() as MainShellUI
+	sv.add_child(shell)
+	await get_tree().process_frame
+
+	var matrix := [
+		Vector2i(720, 1280),
+		Vector2i(720, 1560),
+		Vector2i(720, 1600),
+		Vector2i(720, 1680),
+		Vector2i(960, 1280),
+		Vector2i(720, 960),
+		Vector2i(1080, 960),
+	]
+	var all_matrix_ok := true
+	for vp_i in matrix:
+		sv.size = vp_i
+		shell.size = Vector2(vp_i)
+		shell._apply_safe_area()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var top_r: Rect2 = (shell.get_node("TopResourceBar") as Control).get_rect()
+		var scr_r: Rect2 = (shell.get_node("ScreensContainer") as Control).get_rect()
+		var nav_r: Rect2 = (shell.get_node("BottomNavDock") as Control).get_rect()
+		if top_r.end.y > scr_r.position.y + 0.5 or scr_r.end.y > nav_r.position.y + 0.5:
+			all_matrix_ok = false
+		var gems_pill := shell.get_node("TopResourceBar/HeaderContent/RightCluster/GemsPill") as Control
+		if gems_pill.global_position.x + gems_pill.size.x > top_r.end.x + 1.0:
+			all_matrix_ok = false
+		shell._switch_to_tab(2)
+		await get_tree().process_frame
+		var camp := shell.get_node("ScreensContainer/CampaignScreen") as Control
+		var chap_hdr := camp.get_node("IslandStage/ChapterHeader") as Control
+		var right_sb := camp.get_node("RightSidebar") as Control
+		var start_btn := camp.get_node("BottomControls/MainActionRow/StartButton") as Control
+		if chap_hdr.get_global_rect().intersects(right_sb.get_global_rect()):
+			all_matrix_ok = false
+		if start_btn.get_global_rect().end.y > scr_r.end.y + 1.0:
+			all_matrix_ok = false
+		shell._switch_to_tab(3)
+		await get_tree().process_frame
+		var col_grid := shell.get_node("ScreensContainer/CollectibleScreen/ScrollContainer/CardGrid") as Control
+		if col_grid.get_global_rect().end.x > scr_r.end.x + 2.0:
+			all_matrix_ok = false
+
+	assert_test(all_matrix_ok, "MainShell, TopResourceBar, Campaign, Collectible, and BottomNav fit cleanly across 7 aspect ratios")
+	sv.queue_free()
+	await get_tree().process_frame
+
+# ---------------------------------------------------------------------
+# 12. Repeated Run Lifecycle, Pause, Death & Retry Stability (Task 25)
+# ---------------------------------------------------------------------
+func test_repeated_run_lifecycle_stability() -> void:
+	print("--- 12. Repeated Run Lifecycle & Screen Cleanup Stability ---")
+	var saved_onboard_char := SaveManager.has_completed_initial_character_selection
+	var saved_onboard_name := SaveManager.has_set_player_name
+	var saved_energy := SaveManager.energy
+	SaveManager.has_completed_initial_character_selection = true
+	SaveManager.has_set_player_name = true
+	SaveManager.energy = 20
+
+	var main_scene := load("res://scenes/main/main.tscn") as PackedScene
+	assert_test(main_scene != null, "Main root scene loads cleanly")
+	var app := main_scene.instantiate() as MainController
+	add_child(app)
+	await get_tree().process_frame
+
+	var cycles_clean := true
+	for cycle in range(2):
+		app._on_start_run_requested("kael_varyn", 1)
+		await get_tree().process_frame
+		if not is_instance_valid(app.current_arena) or app.combat_container.get_child_count() != 1:
+			cycles_clean = false
+			break
+		app._pause_combat()
+		await get_tree().process_frame
+		if not get_tree().paused or not app.settings_modal.visible:
+			cycles_clean = false
+			break
+		app._on_settings_resumed()
+		await get_tree().process_frame
+		if get_tree().paused:
+			cycles_clean = false
+			break
+		# Simulate defeat -> retry same floor -> abandon cleanly
+		GameManager.on_player_death()
+		await get_tree().process_frame
+		if is_instance_valid(app.current_arena) or not app.game_over_view.visible:
+			cycles_clean = false
+			break
+		GameManager.retry_current_floor()
+		await get_tree().process_frame
+		if not is_instance_valid(app.current_arena) or app.combat_container.get_child_count() != 1:
+			cycles_clean = false
+			break
+		app._abandon_active_run_and_return("shell")
+		await get_tree().process_frame
+		if is_instance_valid(app.current_arena) or GameManager.is_in_run or not app.main_shell.visible:
+			cycles_clean = false
+			break
+
+	assert_test(cycles_clean, "Repeated start/pause/resume/death/retry/abandon cycles leave zero stale arenas or paused states")
+
+	app._clear_arena()
+	GameManager.abandon_run()
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	app.queue_free()
+	SaveManager.has_completed_initial_character_selection = saved_onboard_char
+	SaveManager.has_set_player_name = saved_onboard_name
+	SaveManager.energy = saved_energy
+	await get_tree().process_frame
+
+# ---------------------------------------------------------------------
+# 13. Android / Mobile Lifecycle, Back Button & Audio Focus (Task 27)
+# ---------------------------------------------------------------------
+func test_mobile_lifecycle_and_back_handling() -> void:
+	print("--- 13. Android Back Navigation, Background Pause & Audio Focus ---")
+	var saved_onboard_char := SaveManager.has_completed_initial_character_selection
+	var saved_onboard_name := SaveManager.has_set_player_name
+	var saved_muted := AudioManager.is_muted if AudioManager else false
+	SaveManager.has_completed_initial_character_selection = true
+	SaveManager.has_set_player_name = true
+
+	var main_scene := load("res://scenes/main/main.tscn") as PackedScene
+	var app := main_scene.instantiate() as MainController
+	add_child(app)
+	await get_tree().process_frame
+
+	assert_test(not get_tree().is_quit_on_go_back(), "MainController disables automatic Android quit-on-back so back routes in-app")
+
+	app._on_start_run_requested("kael_varyn", 1)
+	await get_tree().process_frame
+	if AudioManager:
+		AudioManager.set_muted(false)
+	app.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	assert_test(get_tree().paused and app.settings_modal.visible, "Backgrounding active combat auto-pauses with SettingsModal")
+	assert_test(AudioServer.is_bus_mute(0), "Backgrounding suspends master audio output cleanly")
+	assert_test(AudioManager != null and not AudioManager.is_muted, "Backgrounding does not alter user's persistent mute preference")
+
+	app.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	assert_test(not AudioServer.is_bus_mute(0), "Resuming foreground restores active audio volume")
+
+	app._abandon_active_run_and_return("shell")
+	app._clear_arena()
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	if AudioManager:
+		AudioManager.set_muted(saved_muted)
+	app.queue_free()
+	SaveManager.has_completed_initial_character_selection = saved_onboard_char
+	SaveManager.has_set_player_name = saved_onboard_name
+	await get_tree().process_frame
+
+# ---------------------------------------------------------------------
+# 14. Device-Verified Fixes: Scroll Passthrough, + Hitboxes & Hero Stage
+# ---------------------------------------------------------------------
+func test_scroll_passthrough_hitboxes_and_hero_stage() -> void:
+	print("--- 14. Touch Scroll Passthrough, + Hitboxes & Hero Stage ---")
+	var saved_active := SaveManager.active_character_id
+	var saved_onboard_char := SaveManager.has_completed_initial_character_selection
+	var saved_onboard_name := SaveManager.has_set_player_name
+	SaveManager.has_completed_initial_character_selection = true
+	SaveManager.has_set_player_name = true
+
+	var shell := (load("res://scenes/main/main_shell.tscn") as PackedScene).instantiate() as MainShellUI
+	add_child(shell)
+	shell.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shell.size = Vector2(720.0, 1600.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	# 1. TopResourceBar '+' hitboxes must align over the visual '+' badge on the right of each pill
+	var top_bar := shell.top_bar as Control
+	var hitboxes_ok := true
+	for pill_name in ["EnergyPill", "GoldPill", "GemsPill"]:
+		var pill := top_bar.get_node_or_null("HeaderContent/RightCluster/" + pill_name) as Control
+		var plus_btn := top_bar.get_node_or_null("HeaderContent/RightCluster/" + pill_name + "/HBox/PlusBtn") as Button
+		if not pill or not plus_btn:
+			hitboxes_ok = false
+			continue
+		var pr := pill.get_global_rect()
+		var br := plus_btn.get_global_rect()
+		var plus_visual_pt := Vector2(pr.end.x - 14.0, pr.get_center().y)
+		if not br.has_point(plus_visual_pt):
+			hitboxes_ok = false
+	assert_test(hitboxes_ok, "TopResourceBar Energy/Gold/Gems '+' hitboxes align with visual '+' badges")
+
+	# 2. ShopScreen, CollectibleScreen, EventsScreen non-button ScrollContainer descendants must not STOP drags
+	shell.nav_dock.select_tab(0)
+	await get_tree().process_frame
+	var shop_scroll := shell.screen_shop.get_node_or_null("ScrollContainer") as Control
+	assert_test(_all_non_buttons_pass_mouse(shop_scroll), "ShopScreen cards/containers pass touch drags to ScrollContainer")
+
+	shell.nav_dock.select_tab(3)
+	await get_tree().process_frame
+	var col_scroll := shell.screen_collectible.get_node_or_null("ScrollContainer") as Control
+	var lock7 := shell.screen_collectible.get_node_or_null("ScrollContainer/CardGrid/Card7Locked/LockOverlay") as Control
+	var art_btn := shell.screen_collectible.get_node_or_null("SubNav/PillToggle/HBox/BtnArtifact") as Button
+	assert_test(_all_non_buttons_pass_mouse(col_scroll), "CollectibleScreen cards/overlays pass touch drags to ScrollContainer")
+	assert_test(lock7 != null and lock7.mouse_filter == Control.MOUSE_FILTER_IGNORE, "CollectibleScreen LockOverlay ignores input so locked card taps work")
+	assert_test(art_btn != null and art_btn.disabled and art_btn.text.contains("Soon"), "CollectibleScreen disabled Artifact tab clearly states Soon")
+
+	shell.nav_dock.select_tab(4)
+	await get_tree().process_frame
+	var evt_scroll := shell.screen_sanctuary.get_node_or_null("ScrollContainer") as Control
+	assert_test(_all_non_buttons_pass_mouse(evt_scroll), "EventsScreen cards pass touch drags to ScrollContainer")
+
+	# 3. HeroLoadoutScreen ViewCharacters shows live hero stage (no MasterStageTex overlay) and Runes fills vertical space
+	shell.nav_dock.select_tab(1)
+	await get_tree().process_frame
+	var loadout := shell.screen_loadout as HeroLoadoutScreen
+	loadout._switch_subtab(0)
+	await get_tree().process_frame
+	var master_tex := loadout.get_node_or_null("ContentContainer/ViewCharacters/MasterStageTex") as Control
+	var card_kael := loadout.get_node_or_null("ContentContainer/ViewCharacters/BottomRoster/Grid/CardKael") as Control
+	assert_test(master_tex != null and not master_tex.visible, "ViewCharacters hides static Storm Reaper mockup overlay")
+	assert_test(loadout.char_pedestal.visible and loadout.char_name_badge.visible, "ViewCharacters displays live HeroPedestal and hero nameplate")
+	assert_test(card_kael != null, "ViewCharacters includes selectable Kael Varyn roster card")
+
+	loadout._select_character("kael_varyn")
+	assert_test(SaveManager.active_character_id == "kael_varyn", "ViewCharacters switches active champion to Kael Varyn")
+	var hunter_card := loadout.get_node_or_null("ContentContainer/ViewCharacters/BottomRoster/Grid/CardHunter") as Control
+	if hunter_card:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.pressed = true
+		hunter_card.gui_input.emit(ev)
+	assert_test(SaveManager.active_character_id == "shadow_hunter", "Tapping CardHunter switches active champion back to Shadow Hunter")
+
+	loadout._switch_subtab(2)
+	await get_tree().process_frame
+	var runes_top := loadout.get_node_or_null("ContentContainer/ViewRunes/TopHalf") as Control
+	assert_test(runes_top != null and runes_top.size.y >= 640.0, "ViewRunes expands vertically to eliminate dead space")
+
+	# 4. CharacterSelectView mounts live animated HeroPedestal and syncs unlocked selection
+	var csv := (load("res://scenes/characters/character_select_view.tscn") as PackedScene).instantiate() as CharacterSelectView
+	add_child(csv)
+	csv.set_initial_selection_mode(false)
+	csv._select_character("kael_varyn")
+	assert_test(SaveManager.active_character_id == "kael_varyn", "CharacterSelectView syncs unlocked selection immediately on tap")
+	var csv_pedestal := csv.get_node_or_null("VBoxMain/ShowcasePanel/StageControl/HeroPedestal") as HeroPedestalView
+	assert_test(csv_pedestal != null and csv_pedestal.visible and csv_pedestal._model_preview_loaded, "CharacterSelectView renders live animated 8-dir HeroPedestal showcase")
+	assert_test(csv.portrait_rect != null and not csv.portrait_rect.visible, "CharacterSelectView hides static portrait image when live 8-dir hero is loaded")
+	if csv_pedestal:
+		var dir_before := csv_pedestal._dir_cycle_index
+		csv_pedestal.rotate_preview_step(1)
+		assert_test(csv_pedestal._dir_cycle_index != dir_before, "HeroPedestal rotates 8-dir angle on tap")
+	csv.queue_free()
+
+	# 5. Play Store label hygiene across entry, menu, shop, and energy replenish screens
+	var banned_terms := ["Online: Realm Abyss-1", "Godot 4.3 Mobile", "v1.2.0", "STORE OFFLINE", "Billing integration pending", "STORE UNAVAILABLE", "ORACLE VISION"]
+	var check_nodes := [
+		(load("res://scenes/menus/intro_screen.tscn") as PackedScene).instantiate(),
+		(load("res://scenes/menus/main_menu.tscn") as PackedScene).instantiate(),
+		(load("res://scenes/shops/shop_screen.tscn") as PackedScene).instantiate(),
+		(load("res://scenes/ui/energy_replenish_modal.tscn") as PackedScene).instantiate()
+	]
+	for scr in check_nodes:
+		add_child(scr)
+	await get_tree().process_frame
+	for scr in check_nodes:
+		var found_banned := _find_banned_label_text(scr, banned_terms)
+		assert_test(found_banned.is_empty(), "%s contains no dev/offline placeholder copy (%s)" % [scr.name, found_banned])
+		scr.queue_free()
+
+	shell.queue_free()
+	SaveManager.active_character_id = saved_active
+	if GameManager:
+		GameManager.set_character(saved_active)
+	SaveManager.has_completed_initial_character_selection = saved_onboard_char
+	SaveManager.has_set_player_name = saved_onboard_name
+	SaveManager.save_profile()
+	await get_tree().process_frame
+
+func _all_non_buttons_pass_mouse(root: Node) -> bool:
+	if root == null:
+		return false
+	for child in root.get_children():
+		if child is Control:
+			var ctrl := child as Control
+			if not (ctrl is BaseButton or ctrl is LineEdit or ctrl is TextEdit or (ctrl is Range and not (ctrl is ProgressBar)) or ctrl is ScrollBar):
+				if ctrl.mouse_filter == Control.MOUSE_FILTER_STOP:
+					return false
+		if not _all_non_buttons_pass_mouse(child):
+			return false
+	return true
+
+func _find_banned_label_text(root: Node, banned: Array) -> String:
+	if root == null:
+		return ""
+	var txt := ""
+	if root is Label:
+		txt = (root as Label).text
+	elif root is Button:
+		txt = (root as Button).text
+	if not txt.is_empty():
+		for term in banned:
+			if txt.contains(str(term)):
+				return "%s='%s'" % [root.name, txt]
+	for child in root.get_children():
+		var nested := _find_banned_label_text(child, banned)
+		if not nested.is_empty():
+			return nested
+	return ""

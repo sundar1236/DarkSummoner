@@ -16,10 +16,6 @@ const SHAKE_RETURN_SPEED := 18.0
 func _ready() -> void:
 	position_smoothing_enabled = false
 	global_position = ARENA_CENTER
-	limit_left = 0
-	limit_top = 0
-	limit_right = 720
-	limit_bottom = 1280
 
 func _process(delta: float) -> void:
 	# Keep the authored fixed arena framing; only the camera offset carries impact.

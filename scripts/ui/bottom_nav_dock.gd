@@ -54,9 +54,10 @@ const NAV_TAB_ICONS: Array[Dictionary] = [
 ]
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(0, 112)
 	_ensure_tab_icon_textures()
 	_apply_responsive_layout()
+	if not resized.is_connected(_apply_responsive_layout):
+		resized.connect(_apply_responsive_layout)
 	if not get_tree().root.size_changed.is_connected(_apply_responsive_layout):
 		get_tree().root.size_changed.connect(_apply_responsive_layout)
 	for i in range(tab_buttons.size()):
@@ -72,19 +73,21 @@ func _ready() -> void:
 
 func _apply_responsive_layout() -> void:
 	var viewport_size := get_viewport_rect().size
-	var compact := viewport_size.x < 390.0 or viewport_size.y < 700.0
-	custom_minimum_size.y = 100.0 if compact else 112.0
+	var dock_h := size.y if size.y > 0.0 else custom_minimum_size.y
+	if dock_h <= 0.0:
+		dock_h = 104.0
+	var compact := viewport_size.x < 560.0 or viewport_size.y < 1050.0 or dock_h < 90.0
 	for button in tab_buttons:
 		if button:
 			button.custom_minimum_size = Vector2(0, 56)
 			button.focus_mode = Control.FOCUS_NONE
 	for label in tab_labels:
 		if label:
-			label.add_theme_font_size_override("font_size", 13 if compact else 15)
+			label.add_theme_font_size_override("font_size", 12 if compact else 15)
 	for icon in tab_icons:
 		if icon:
-			icon.add_theme_font_size_override("font_size", 24 if compact else 26)
-	var tex_size := 44.0 if compact else 52.0
+			icon.add_theme_font_size_override("font_size", 22 if compact else 26)
+	var tex_size := clampf(dock_h * 0.48, 36.0, 50.0)
 	for container in tab_containers:
 		var texture := container.get_node_or_null("VBox/IconTex") as TextureRect
 		if texture:

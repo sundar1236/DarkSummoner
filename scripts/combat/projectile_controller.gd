@@ -28,6 +28,8 @@ var _visual_base_scale: Vector2 = Vector2.ONE
 var _visual_spin_speed: float = 0.0
 var _visual_pulse_strength: float = 0.08
 var hit_target_ids: Dictionary = {}
+var _homing_target: Node2D = null
+var _homing_reacquire_timer: float = 0.0
 
 static func can_spawn_projectile() -> bool:
 	var tree := Engine.get_main_loop() as SceneTree
@@ -143,11 +145,14 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 		
-	# Homing behavior for soul projectiles
+	# Homing behavior for soul projectiles (cached target reacquired every 0.1s using squared distance)
 	if is_homing and is_player_projectile:
-		var target := _find_nearest_enemy()
-		if target:
-			var target_dir := (target.global_position - global_position).normalized()
+		_homing_reacquire_timer -= delta
+		if not _is_valid_enemy_target(_homing_target) or _homing_reacquire_timer <= 0.0:
+			_homing_target = _find_nearest_enemy()
+			_homing_reacquire_timer = 0.10
+		if _homing_target:
+			var target_dir := (_homing_target.global_position - global_position).normalized()
 			direction = direction.slerp(target_dir, homing_turn_speed * delta).normalized()
 			rotation = direction.angle()
 			
@@ -169,14 +174,14 @@ func _find_nearest_enemy() -> Node2D:
 		return null
 	var enemies := get_tree().get_nodes_in_group("enemies")
 	var nearest: Node2D = null
-	var min_dist: float = 600.0
+	var min_dist_sq: float = 360000.0
 	for e in enemies:
 		if is_instance_valid(e) and e is Node2D:
 			if ("is_dead" in e and e.is_dead) or ("hp" in e and e.hp <= 0.0):
 				continue
-			var d := global_position.distance_to(e.global_position)
-			if d < min_dist:
-				min_dist = d
+			var d_sq := global_position.distance_squared_to(e.global_position)
+			if d_sq < min_dist_sq:
+				min_dist_sq = d_sq
 				nearest = e
 	return nearest
 

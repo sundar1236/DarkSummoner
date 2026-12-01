@@ -23,6 +23,8 @@ var refreshes_left: int = 1
 var btn_menu: Button = null
 var claim_feedback_label: Label = null
 
+const SafeAreaHelperClass = preload("res://scripts/ui/safe_area_helper.gd")
+
 func _ready() -> void:
 	if btn_continue:
 		btn_continue.pressed.connect(_on_continue_pressed)
@@ -30,6 +32,32 @@ func _ready() -> void:
 		btn_refresh.pressed.connect(_on_refresh_pressed)
 	_ensure_menu_button()
 	claim_feedback_label = get_node_or_null("VBox/ClaimFeedback") as Label
+	_apply_responsive_layout()
+	if not resized.is_connected(_apply_responsive_layout):
+		resized.connect(_apply_responsive_layout)
+	if not get_tree().root.size_changed.is_connected(_apply_responsive_layout):
+		get_tree().root.size_changed.connect(_apply_responsive_layout)
+
+func _apply_responsive_layout() -> void:
+	var vp := size if size.x > 0.0 and size.y > 0.0 else get_viewport_rect().size
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		return
+	var safe: Dictionary = SafeAreaHelperClass.get_safe_margins(vp)
+	var top_inset := float(safe.get("top", 24.0))
+	var bot_inset := float(safe.get("bottom", 20.0))
+	var left_inset := float(safe.get("left", 14.0))
+	var right_inset := float(safe.get("right", 14.0))
+	var vbox := get_node_or_null("VBox") as Control
+	if vbox:
+		vbox.offset_left = left_inset + 12.0
+		vbox.offset_right = -(right_inset + 12.0)
+		vbox.offset_top = top_inset + 52.0
+		vbox.offset_bottom = -(bot_inset + 16.0)
+	if btn_menu:
+		btn_menu.offset_top = top_inset + 6.0
+		btn_menu.offset_bottom = top_inset + 46.0
+		btn_menu.offset_right = -(right_inset + 8.0)
+		btn_menu.offset_left = -(right_inset + 104.0)
 
 
 func _ensure_menu_button() -> void:

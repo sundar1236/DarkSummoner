@@ -190,6 +190,9 @@ func _ready() -> void:
 		hunter_stars = int(SaveManager.character_stars.get("shadow_hunter", 1))
 	_refresh_hunter_star_up_button()
 	refresh_loadout()
+	_apply_responsive_layout()
+	if not resized.is_connected(_apply_responsive_layout):
+		resized.connect(_apply_responsive_layout)
 	_switch_subtab(active_subtab)
 
 func _setup_runes_dock_wiring() -> void:
@@ -269,17 +272,20 @@ func refresh_loadout() -> void:
 			vbox.move_child(art_rect, 0)
 
 		if art_rect:
+			art_rect.custom_minimum_size = Vector2(46, 46)
 			art_rect.texture = _get_gear_card_texture(item) if (item and item.data) else TextureLoader.get_texture("res://assets/art/ui_gear/slot_empty_rune.png")
 		if icon_lbl:
 			icon_lbl.visible = false
 		if level_lbl:
+			level_lbl.clip_text = false
+			level_lbl.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 			if item and item.data:
 				level_lbl.text = "%s\n+%d" % [item.data.name, item.upgrade_level]
-				level_lbl.add_theme_font_size_override("font_size", 11)
+				level_lbl.add_theme_font_size_override("font_size", 10)
 				level_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.48, 1.0) if slot_name != "ring" else Color(0.55, 0.86, 1.0, 1.0))
 			else:
 				level_lbl.text = "Empty"
-				level_lbl.add_theme_font_size_override("font_size", 12)
+				level_lbl.add_theme_font_size_override("font_size", 11)
 				level_lbl.add_theme_color_override("font_color", Color(0.55, 0.6, 0.7, 0.85))
 				
 	_update_character_ui()
@@ -610,10 +616,14 @@ func _setup_toast_label() -> void:
 	_toast_label = Label.new()
 	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_toast_label.custom_minimum_size = Vector2(420, 48)
-	_toast_label.anchors_preset = PRESET_CENTER
-	_toast_label.position = Vector2(150, 460)
-	_toast_label.add_theme_font_size_override("font_size", 16)
+	_toast_label.custom_minimum_size = Vector2(320, 44)
+	_toast_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_toast_label.offset_left = -200.0
+	_toast_label.offset_right = 200.0
+	_toast_label.offset_top = -64.0
+	_toast_label.offset_bottom = -18.0
+	_toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_toast_label.add_theme_font_size_override("font_size", 15)
 	_toast_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.45, 1.0))
 	_toast_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
 	
@@ -626,6 +636,120 @@ func _setup_toast_label() -> void:
 	_toast_label.visible = false
 	_toast_label.z_index = 50
 	add_child(_toast_label)
+
+func _apply_responsive_layout() -> void:
+	var avail := size
+	if avail.x <= 0.0 or avail.y <= 0.0:
+		avail = get_viewport_rect().size
+	if avail.x <= 0.0 or avail.y <= 0.0:
+		avail = Vector2(692.0, 978.0)
+	var avail_w := avail.x
+	var avail_h := maxf(420.0, avail.y - 52.0)
+
+	# Sub-tabs header responsiveness
+	var subtab_hbox := get_node_or_null("SubTabHeader/HBox") as HBoxContainer
+	if subtab_hbox:
+		var compact_tabs := avail_w < 540.0
+		subtab_hbox.add_theme_constant_override("separation", 8 if compact_tabs else 20)
+		for btn in [btn_sub_characters, btn_sub_gear, btn_sub_runes]:
+			if btn:
+				btn.custom_minimum_size.x = 92.0 if compact_tabs else 116.0
+				btn.add_theme_font_size_override("font_size", 16 if compact_tabs else 19)
+
+	# Characters view responsiveness
+	var char_top := get_node_or_null("ContentContainer/ViewCharacters/TopHalf") as Control
+	var char_bottom := get_node_or_null("ContentContainer/ViewCharacters/BottomRoster") as Control
+	var char_top_h := clampf(avail_h * 0.47, 250.0, 440.0)
+	if char_top:
+		char_top.custom_minimum_size.y = char_top_h
+		char_top.offset_top = 4.0
+		char_top.offset_bottom = 4.0 + char_top_h
+	var skill_card := get_node_or_null("ContentContainer/ViewCharacters/TopHalf/SkillCardContainer") as Control
+	if skill_card:
+		skill_card.custom_minimum_size = Vector2(clampf(avail_w * 0.37, 190.0, 290.0), clampf(char_top_h - 32.0, 210.0, 340.0))
+	if char_bottom:
+		char_bottom.offset_top = char_top_h + 10.0
+	var skill_scroll := get_node_or_null("ContentContainer/ViewCharacters/TopHalf/SkillCardContainer/VBox/Scroll")
+	if skill_scroll:
+		SafeAreaHelper.enable_touch_scroll_passthrough(skill_scroll)
+	var roster_grid := get_node_or_null("ContentContainer/ViewCharacters/BottomRoster/Grid") as HBoxContainer
+	if roster_grid:
+		var card_h := clampf(avail_h - char_top_h - 20.0, 180.0, 280.0)
+		roster_grid.add_theme_constant_override("separation", 6 if avail_w < 580.0 else 8)
+		for card in roster_grid.get_children():
+			if card is Control:
+				card.custom_minimum_size = Vector2(0, card_h)
+				card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	# Gear view responsiveness
+	var gear_top := get_node_or_null("ContentContainer/ViewGear/TopHalf") as Control
+	var gear_mid := get_node_or_null("ContentContainer/ViewGear/MiddleBar") as Control
+	var gear_bot := get_node_or_null("ContentContainer/ViewGear/BottomInventory") as Control
+	var gear_top_h := clampf(avail_h * 0.41, 256.0, 368.0)
+	if gear_top:
+		gear_top.custom_minimum_size.y = gear_top_h
+		gear_top.offset_top = 4.0
+		gear_top.offset_bottom = 4.0 + gear_top_h
+	var slot_sz := clampf(gear_top_h * 0.255, 74.0, 106.0)
+	for side_path in ["ContentContainer/ViewGear/TopHalf/LeftSlots", "ContentContainer/ViewGear/TopHalf/RightSlots"]:
+		var side_col := get_node_or_null(side_path) as VBoxContainer
+		if side_col:
+			if side_path.ends_with("LeftSlots"):
+				side_col.offset_left = 10.0
+				side_col.offset_right = 10.0 + slot_sz
+			else:
+				side_col.offset_left = -(10.0 + slot_sz)
+				side_col.offset_right = -10.0
+			for slot_node in side_col.get_children():
+				if slot_node is Control:
+					slot_node.custom_minimum_size = Vector2(slot_sz, slot_sz)
+	var stat_pill := get_node_or_null("ContentContainer/ViewGear/TopHalf/StatPill") as Control
+	if stat_pill:
+		var pill_w := clampf(avail_w - (slot_sz * 2.0 + 36.0), 250.0, 420.0)
+		stat_pill.custom_minimum_size = Vector2(pill_w, 42.0)
+		stat_pill.offset_left = -pill_w * 0.5
+		stat_pill.offset_right = pill_w * 0.5
+	if gear_mid:
+		gear_mid.offset_top = gear_top_h + 8.0
+		gear_mid.offset_bottom = gear_top_h + 54.0
+	if gear_bot:
+		gear_bot.offset_top = gear_top_h + 60.0
+	var gear_grid := get_node_or_null("ContentContainer/ViewGear/BottomInventory/Grid") as GridContainer
+	if gear_grid:
+		gear_grid.columns = 3 if avail_w < 460.0 else (4 if avail_w < 580.0 else (6 if avail_w >= 820.0 else 5))
+
+	# Runes view responsiveness
+	var runes_top := get_node_or_null("ContentContainer/ViewRunes/TopHalf") as Control
+	if runes_top:
+		var rune_inv := get_node_or_null("ContentContainer/ViewRunes/BottomInventory") as Control
+		var runes_h := maxf(280.0, avail_h - 16.0) if (not rune_inv or not rune_inv.visible) else clampf(avail_h * 0.78, 280.0, 620.0)
+		runes_top.custom_minimum_size.y = runes_h
+		runes_top.offset_top = 8.0
+		runes_top.offset_bottom = 8.0 + runes_h
+	var gear_inv := get_node_or_null("ContentContainer/ViewGear/BottomInventory")
+	if gear_inv:
+		SafeAreaHelper.enable_touch_scroll_passthrough(gear_inv)
+
+	# Modals & Toast responsiveness
+	var modal_w := minf(500.0, avail_w - 28.0)
+	var info_h := minf(430.0, avail_h)
+	if _info_modal:
+		_info_modal.custom_minimum_size = Vector2(modal_w, info_h)
+		_info_modal.offset_left = -modal_w * 0.5
+		_info_modal.offset_right = modal_w * 0.5
+		_info_modal.offset_top = -info_h * 0.5
+		_info_modal.offset_bottom = info_h * 0.5
+	var detail_h := minf(460.0, avail_h)
+	if _gear_detail_modal:
+		_gear_detail_modal.custom_minimum_size = Vector2(modal_w, detail_h)
+		_gear_detail_modal.offset_left = -modal_w * 0.5
+		_gear_detail_modal.offset_right = modal_w * 0.5
+		_gear_detail_modal.offset_top = -detail_h * 0.5
+		_gear_detail_modal.offset_bottom = detail_h * 0.5
+	if _toast_label:
+		var half_w := clampf((avail_w - 40.0) * 0.5, 130.0, 210.0)
+		_toast_label.offset_left = -half_w
+		_toast_label.offset_right = half_w
 
 func _setup_info_modal() -> void:
 	_info_modal = PanelContainer.new()
@@ -757,8 +881,228 @@ func _setup_character_roster_wiring() -> void:
 		btn_unlock_valkyrie.disabled = true
 		btn_unlock_valkyrie.tooltip_text = "Frost Valkyrie is still in development."
 	if ribbon_valkyrie:
-		ribbon_valkyrie.text = "IN DEVELOPMENT"
+		ribbon_valkyrie.text = "COMING SOON"
 		ribbon_valkyrie.visible = true
+	_configure_live_character_stage()
+	_sync_roster_cards()
+
+var _card_kael: PanelContainer = null
+var _btn_select_kael: Button = null
+var _ribbon_kael: Label = null
+
+func _configure_live_character_stage() -> void:
+	var master_tex := get_node_or_null("ContentContainer/ViewCharacters/MasterStageTex") as Control
+	if master_tex:
+		master_tex.visible = false
+	var hero_stage_img := get_node_or_null("ContentContainer/ViewCharacters/TopHalf/PedestalContainer/HeroStageImg") as Control
+	if hero_stage_img:
+		hero_stage_img.visible = false
+	if char_pedestal:
+		char_pedestal.visible = true
+		char_pedestal.set_character(current_char_id)
+	if char_name_badge:
+		char_name_badge.visible = true
+		char_name_badge.add_theme_font_size_override("font_size", 22)
+		char_name_badge.add_theme_color_override("font_color", Color(1.0, 0.9, 0.55, 1.0))
+	if star_rating_row:
+		star_rating_row.visible = true
+
+	var skill_card := get_node_or_null("ContentContainer/ViewCharacters/TopHalf/SkillCardContainer") as Control
+	if skill_card:
+		if not skill_card.get_node_or_null("SkillBg"):
+			var skill_bg := Panel.new()
+			skill_bg.name = "SkillBg"
+			skill_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			skill_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var skill_sb := StyleBoxFlat.new()
+			skill_sb.bg_color = Color(0.065, 0.08, 0.135, 0.94)
+			skill_sb.border_color = Color(0.55, 0.45, 0.25, 0.85)
+			skill_sb.set_border_width_all(2)
+			skill_sb.set_corner_radius_all(12)
+			skill_bg.add_theme_stylebox_override("panel", skill_sb)
+			skill_card.add_child(skill_bg)
+			skill_card.move_child(skill_bg, 0)
+		var skill_vbox := skill_card.get_node_or_null("VBox") as VBoxContainer
+		if skill_vbox:
+			skill_vbox.visible = true
+			skill_vbox.offset_left = 12.0
+			skill_vbox.offset_top = 10.0
+			skill_vbox.offset_right = -12.0
+			skill_vbox.offset_bottom = -10.0
+			skill_vbox.add_theme_constant_override("separation", 6)
+			var hdr := skill_vbox.get_node_or_null("Header") as Label
+			if hdr:
+				hdr.add_theme_font_size_override("font_size", 16)
+				hdr.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45, 1.0))
+				hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			for sk in [skill_lbl_1, skill_lbl_2, skill_lbl_3, skill_lbl_4]:
+				if sk:
+					sk.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+					sk.add_theme_font_size_override("font_size", 13)
+
+	var roster_grid := get_node_or_null("ContentContainer/ViewCharacters/BottomRoster/Grid") as HBoxContainer
+	if not roster_grid:
+		return
+
+	if not _card_kael and not roster_grid.get_node_or_null("CardKael"):
+		_card_kael = _build_kael_roster_card()
+		roster_grid.add_child(_card_kael)
+		roster_grid.move_child(_card_kael, 0)
+
+	var card_specs := [
+		{"node": "CardKael", "id": "kael_varyn", "name": "Kael Varyn", "portrait": "res://assets/art/characters/kael_varyn_portrait.png", "selectable": true},
+		{"node": "CardHunter", "id": "shadow_hunter", "name": "Shadow Hunter", "portrait": "res://assets/art/characters/shadow_hunter_portrait.png", "selectable": true},
+		{"node": "CardReaper", "id": "storm_reaper", "name": "Storm Reaper", "portrait": "res://assets/art/characters/storm_reaper_portrait.png", "selectable": true},
+		{"node": "CardBinder", "id": "soul_binder", "name": "Soul Binder", "portrait": "res://assets/art/characters/soul_binder_portrait.png", "selectable": true},
+		{"node": "CardValkyrie", "id": "frost_valkyrie", "name": "Frost Valkyrie", "portrait": "res://assets/art/ui/icon_padlock.png", "selectable": false}
+	]
+	for spec in card_specs:
+		var card := roster_grid.get_node_or_null(str(spec["node"])) as Control
+		if not card:
+			continue
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if not (card is PanelContainer) and not card.get_node_or_null("CardBg"):
+			var card_bg := Panel.new()
+			card_bg.name = "CardBg"
+			card_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			card_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			card.add_child(card_bg)
+			card.move_child(card_bg, 0)
+		var vbox := card.get_node_or_null("VBox") as VBoxContainer
+		if vbox:
+			vbox.modulate = Color.WHITE
+			if not (card is PanelContainer):
+				vbox.offset_left = 6.0
+				vbox.offset_top = 6.0
+				vbox.offset_right = -6.0
+				vbox.offset_bottom = -6.0
+			vbox.add_theme_constant_override("separation", 4)
+			SafeAreaHelper.enable_touch_scroll_passthrough(vbox)
+			for lbl_name in ["Ribbon", "Name", "ShardProgress"]:
+				var lbl := vbox.get_node_or_null(lbl_name) as Label
+				if lbl:
+					lbl.visible = true
+					lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+					lbl.clip_text = true
+					lbl.add_theme_font_size_override("font_size", 11 if lbl_name == "ShardProgress" else 13)
+			var name_lbl := vbox.get_node_or_null("Name") as Label
+			if name_lbl:
+				name_lbl.text = str(spec["name"])
+				name_lbl.add_theme_color_override("font_color", Color(0.96, 0.94, 0.88, 1.0))
+			var emoji_port := vbox.get_node_or_null("Portrait") as Control
+			if emoji_port:
+				emoji_port.visible = false
+			if not vbox.get_node_or_null("PortraitImg"):
+				var img := TextureRect.new()
+				img.name = "PortraitImg"
+				img.custom_minimum_size = Vector2(88, 108)
+				img.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				img.size_flags_vertical = Control.SIZE_EXPAND_FILL
+				img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				img.texture = TextureLoader.get_texture(str(spec["portrait"]))
+				vbox.add_child(img)
+				var name_idx := name_lbl.get_index() if name_lbl else 1
+				vbox.move_child(img, mini(name_idx, vbox.get_child_count() - 1))
+			for child in vbox.get_children():
+				if child is Button:
+					var btn := child as Button
+					btn.flat = false
+					btn.custom_minimum_size = Vector2(0, 38)
+					btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+					btn.clip_text = true
+					btn.add_theme_font_size_override("font_size", 11)
+		if bool(spec["selectable"]) and not card.has_meta("roster_tap_wired"):
+			card.set_meta("roster_tap_wired", true)
+			var tap_id: String = str(spec["id"])
+			card.gui_input.connect(func(ev: InputEvent):
+				if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+					_select_character(tap_id)
+			)
+
+func _build_kael_roster_card() -> PanelContainer:
+	var card := PanelContainer.new()
+	card.name = "CardKael"
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var vbox := VBoxContainer.new()
+	vbox.name = "VBox"
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	card.add_child(vbox)
+	_ribbon_kael = Label.new()
+	_ribbon_kael.name = "Ribbon"
+	_ribbon_kael.text = "Select"
+	vbox.add_child(_ribbon_kael)
+	var name_lbl := Label.new()
+	name_lbl.name = "Name"
+	name_lbl.text = "Kael Varyn"
+	vbox.add_child(name_lbl)
+	var shard_lbl := Label.new()
+	shard_lbl.name = "ShardProgress"
+	shard_lbl.text = "Soulbound"
+	vbox.add_child(shard_lbl)
+	_btn_select_kael = Button.new()
+	_btn_select_kael.name = "SelectBtn"
+	_btn_select_kael.text = "Select"
+	_btn_select_kael.pressed.connect(func(): _select_character("kael_varyn"))
+	vbox.add_child(_btn_select_kael)
+	return card
+
+func _sync_roster_cards() -> void:
+	var roster_grid := get_node_or_null("ContentContainer/ViewCharacters/BottomRoster/Grid") as HBoxContainer
+	if not roster_grid:
+		return
+	var hunter_stars := int(SaveManager.character_stars.get("shadow_hunter", 1)) if SaveManager else 1
+	var hunter_shards := int(SaveManager.character_shards.get("shadow_hunter", 0)) if SaveManager else 0
+	var card_map := [
+		{"node": "CardKael", "id": "kael_varyn", "sub": "Soulbound"},
+		{"node": "CardHunter", "id": "shadow_hunter", "sub": "Shards: %d/%d" % [hunter_shards, hunter_stars * 15]},
+		{"node": "CardReaper", "id": "storm_reaper", "sub": "40 Shades / F2"},
+		{"node": "CardBinder", "id": "soul_binder", "sub": "80 Shades / F3"},
+		{"node": "CardValkyrie", "id": "frost_valkyrie", "sub": "In Development"}
+	]
+	for entry in card_map:
+		var card := roster_grid.get_node_or_null(str(entry["node"])) as Control
+		if not card:
+			continue
+		var cid: String = str(entry["id"])
+		var is_active := (cid == current_char_id)
+		var is_unlocked := (cid != "frost_valkyrie") and (not SaveManager or SaveManager.is_character_unlocked(cid))
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.11, 0.13, 0.22, 0.96) if is_active else (Color(0.065, 0.08, 0.13, 0.94) if is_unlocked else Color(0.05, 0.055, 0.085, 0.88))
+		sb.border_color = Color(0.95, 0.78, 0.3, 1.0) if is_active else (Color(0.32, 0.42, 0.58, 0.8) if is_unlocked else Color(0.24, 0.25, 0.32, 0.7))
+		sb.set_border_width_all(2 if is_active else 1)
+		sb.set_corner_radius_all(10)
+		sb.content_margin_left = 6.0
+		sb.content_margin_right = 6.0
+		sb.content_margin_top = 6.0
+		sb.content_margin_bottom = 6.0
+		if card is PanelContainer:
+			card.add_theme_stylebox_override("panel", sb)
+		else:
+			var card_bg := card.get_node_or_null("CardBg") as Panel
+			if card_bg:
+				card_bg.add_theme_stylebox_override("panel", sb)
+
+		var shard_lbl := card.get_node_or_null("VBox/ShardProgress") as Label
+		if shard_lbl:
+			shard_lbl.text = str(entry["sub"])
+			shard_lbl.add_theme_color_override("font_color", Color(0.75, 0.8, 0.9, 1.0) if is_unlocked else Color(0.55, 0.58, 0.66, 0.9))
+
+		var ribbon := card.get_node_or_null("VBox/Ribbon") as Label
+		if ribbon and cid in ["kael_varyn", "shadow_hunter"]:
+			ribbon.text = "● IN USE" if is_active else "Ready"
+		if cid == "kael_varyn" and _btn_select_kael:
+			_btn_select_kael.text = "IN USE" if is_active else "Select"
+			_btn_select_kael.disabled = is_active
+		elif cid == "storm_reaper" and btn_select_reaper:
+			btn_select_reaper.text = "IN USE" if is_active else ("Select" if is_unlocked else "Locked")
+			btn_select_reaper.disabled = is_active or not is_unlocked
+		elif cid == "soul_binder" and btn_select_binder:
+			btn_select_binder.text = "IN USE" if is_active else ("Select" if is_unlocked else "Locked")
+			btn_select_binder.disabled = is_active or not is_unlocked
+		if ribbon:
+			ribbon.add_theme_color_override("font_color", Color(1.0, 0.88, 0.38, 1.0) if is_active else Color(0.68, 0.74, 0.86, 1.0))
 
 func _select_character(char_id: String) -> void:
 	# Roster cards must never bypass profile unlock requirements.
@@ -785,6 +1129,7 @@ func _select_character(char_id: String) -> void:
 	if gear_pedestal: gear_pedestal.set_character(char_id)
 	
 	_update_character_ui()
+	_sync_roster_cards()
 	character_changed.emit(char_id)
 	show_toast("Switched Active Hero: %s" % char_name_badge.text)
 
@@ -841,7 +1186,7 @@ func _refresh_hunter_star_up_button() -> void:
 
 	var shard_cost := hunter_stars * 15
 	var gold_cost := hunter_stars * 800
-	btn_star_up_hunter.text = "STAR UP\n%d SHARDS · %d GOLD" % [shard_cost, gold_cost]
+	btn_star_up_hunter.text = "STAR UP\n%d♦ · %d🪙" % [shard_cost, gold_cost]
 	btn_star_up_hunter.disabled = false
 	btn_star_up_hunter.tooltip_text = "Requires %d Shadow Shards and %d Gold." % [shard_cost, gold_cost]
 
@@ -946,6 +1291,13 @@ func _format_num(val: int) -> String:
 
 func _switch_subtab(idx: int) -> void:
 	active_subtab = idx
+	if SaveManager and not SaveManager.active_character_id.is_empty() and CharacterDatabase.has_character(SaveManager.active_character_id):
+		if current_char_id != SaveManager.active_character_id:
+			current_char_id = SaveManager.active_character_id
+			if char_pedestal: char_pedestal.set_character(current_char_id)
+			if gear_pedestal: gear_pedestal.set_character(current_char_id)
+			_update_character_ui()
+	_sync_roster_cards()
 	if AudioManager:
 		AudioManager.play_sfx("ui_click")
 		

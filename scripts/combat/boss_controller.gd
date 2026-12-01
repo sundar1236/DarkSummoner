@@ -121,10 +121,10 @@ func _ready() -> void:
 
 func setup(p_floor: int) -> void:
 	var floor_step := maxi(p_floor - 1, 0)
-	var scale_mult := 1.0 + float(floor_step) * 0.35
+	var scale_mult := 1.0 + float(floor_step) * 0.42
 	var difficulty_mods: Dictionary = SaveManager.get_difficulty_multipliers() if SaveManager else {}
-	max_hp = 380.0 * scale_mult * float(difficulty_mods.get("boss_hp", 1.0))
-	damage_multiplier = (1.0 + float(floor_step) * 0.08) * float(difficulty_mods.get("boss_damage", 1.0))
+	max_hp = 850.0 * scale_mult * float(difficulty_mods.get("boss_hp", 1.0))
+	damage_multiplier = (1.0 + float(floor_step) * 0.10) * float(difficulty_mods.get("boss_damage", 1.0))
 	hp = max_hp
 	boss_hp_changed.emit(hp, max_hp)
 	_setup_8dir_boss_visual(p_floor)
@@ -563,8 +563,8 @@ func _on_boss_death() -> void:
 		return
 	# Stop boss combat/collision immediately; keep only the death presentation alive.
 	velocity = Vector2.ZERO
-	collision_layer = 0
-	collision_mask = 0
+	set_deferred("collision_layer", 0)
+	set_deferred("collision_mask", 0)
 	for child in get_children():
 		if child is CollisionShape2D or child is CollisionPolygon2D:
 			child.set_deferred("disabled", true)
