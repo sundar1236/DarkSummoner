@@ -33,6 +33,7 @@ func setup(p_val: float, start_pos: Vector2) -> void:
 	var pop_force := randf_range(70.0, 160.0)
 	velocity = Vector2.RIGHT.rotated(angle) * pop_force
 	magnetize_delay = 0.28
+	queue_redraw()
 
 func _draw() -> void:
 	# Draw glowing celestial soul crystal (diamond shape)
@@ -58,7 +59,6 @@ func _draw() -> void:
 
 func _physics_process(delta: float) -> void:
 	lifetime += delta
-	queue_redraw()
 	
 	if not is_magnetized:
 		magnetize_delay -= delta

@@ -451,7 +451,7 @@ func _setup_elite_aura() -> void:
 func _physics_process(delta: float) -> void:
 	anim_time += delta
 	_model_attack_timer = maxf(0.0, _model_attack_timer - delta)
-	if elite_aura:
+	if elite_aura and not is_dead:
 		elite_aura.queue_redraw()
 		
 	if not is_instance_valid(player_ref):

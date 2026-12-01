@@ -661,8 +661,11 @@ func _handle_aim_and_attack(delta: float) -> void:
 		else:
 			is_attacking = false
 			
-	aim_indicator.rotation = aim_direction.angle()
-	aim_indicator.queue_redraw()
+	if aim_indicator:
+		aim_indicator.visible = is_attacking
+		aim_indicator.rotation = aim_direction.angle()
+		if is_attacking:
+			aim_indicator.queue_redraw()
 	weapon_socket.position = aim_direction * 20.0
 	weapon_socket.rotation = aim_direction.angle()
 	_sync_authored_attachment_points()
@@ -728,11 +731,6 @@ func _handle_animations(delta: float) -> void:
 			authored_rig_root.visible = false
 		if is_instance_valid(sprite) and sprite.visible:
 			sprite.visible = false
-		
-	if spirit_wisp:
-		spirit_wisp.queue_redraw()
-	if storm_sparks:
-		storm_sparks.queue_redraw()
 
 func _handle_combo_streak(delta: float) -> void:
 	if combo_streak_timer > 0.0:
@@ -856,6 +854,7 @@ func _fire_basic_attack() -> void:
 func _trigger_storm_reaper_passive(base_damage: float) -> void:
 	# Static Discharge: every fourth basic attack shocks nearby enemies.
 	var pulse_radius := 165.0
+	var pulse_radius_sq := pulse_radius * pulse_radius
 	var pulse_damage := base_damage * 1.25
 	var hit_count := 0
 	for enemy in get_tree().get_nodes_in_group("enemies"):
@@ -867,7 +866,7 @@ func _trigger_storm_reaper_passive(base_damage: float) -> void:
 			continue
 		if not enemy.has_method("take_damage"):
 			continue
-		if global_position.distance_to(enemy.global_position) > pulse_radius:
+		if global_position.distance_squared_to(enemy.global_position) > pulse_radius_sq:
 			continue
 		enemy.take_damage(pulse_damage, false)
 		hit_count += 1
