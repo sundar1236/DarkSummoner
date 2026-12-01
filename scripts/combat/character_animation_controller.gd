@@ -295,10 +295,10 @@ func _process_attack(delta: float) -> void:
 			pulse_strength = 0.19
 			recovery_rate = 9.0
 			impact_envelope = pow(impact_envelope, 0.65)
-		procedural_offset = procedural_offset.lerp(Vector2.ZERO, clampf(7.0 * delta, 0.0, 1.0))
-		var pulse_scale := Vector2(1.0 + impact_envelope * pulse_strength, 1.0 - impact_envelope * pulse_strength * 0.72)
-		procedural_scale = procedural_scale.lerp(pulse_scale, clampf(recovery_rate * delta, 0.0, 1.0))
-		procedural_rotation = lerp_angle(procedural_rotation, 0.0, 14.0 * delta)
+	procedural_offset = procedural_offset.lerp(Vector2.ZERO, clampf(7.0 * delta, 0.0, 1.0))
+	var pulse_scale := Vector2(1.0 + impact_envelope * pulse_strength, 1.0 - impact_envelope * pulse_strength * 0.72)
+	procedural_scale = procedural_scale.lerp(pulse_scale, clampf(recovery_rate * delta, 0.0, 1.0))
+	procedural_rotation = lerp_angle(procedural_rotation, 0.0, 14.0 * delta)
 
 func _process_skill(_delta: float) -> void:
 	# Levitation pulse

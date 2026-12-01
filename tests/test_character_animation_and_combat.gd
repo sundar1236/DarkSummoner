@@ -76,7 +76,7 @@ func test_hero_specific_attack_accent_vfx() -> void:
 	var player_source := (load("res://scripts/combat/player_controller.gd") as Script).get_source_code()
 	assert_true(player_source.contains("class HeroAttackAccentVFX extends Node2D"), "Hero attack accents are isolated in a dedicated effect class")
 	for hero_id in ["kael_varyn", "shadow_hunter", "storm_reaper", "soul_binder"]:
-		assert_true(player_source.contains("\\t\\t\\t" + hero_id + ":"), "%s has a unique accent drawing branch" % hero_id)
+		assert_true(player_source.contains('\t\t\t"' + hero_id + '":'), "%s has a unique accent drawing branch" % hero_id)
 	assert_true(player_source.contains("hero_accent.setup(hero_id, dir, origin)"), "Accent is attached to the actual weapon spawn origin and attack direction")
 
 func test_animation_controller_state_machine() -> void:
@@ -443,12 +443,12 @@ func test_enemy_damage_reaction_feedback() -> void:
 
 
 func test_player_hit_impact_ring_feedback() -> void:
-	print("\\n--- Test: Player Attack Impact Ring Feedback ---")
+	print("\n--- Test: Player Attack Impact Ring Feedback ---")
 	var vfx_script := load("res://scripts/combat/impact_spark_vfx.gd") as Script
 	var source := vfx_script.get_source_code() if vfx_script else ""
 	assert_true(source.contains("A readable expanding ring marks every confirmed hit"), "Every confirmed hit has an expanding impact ring")
 	assert_true(source.contains("24, ring_color, 1.6 if _burst_crit else 1.2"), "Regular and critical hits use different ring weights")
-	assert_true(source.contains("if _burst_crit:\\n\\t\\tvar crit_ring_color"), "Critical hits retain their additional bright ring")
+	assert_true(source.contains("if _burst_crit:\n\t\tvar crit_ring_color"), "Critical hits retain their additional bright ring")
 	assert_true(source.contains("lerpf(5.0, 24.0 if _burst_crit else 16.0, progress)"), "Impact ring expansion remains compact for mobile readability")
 
 

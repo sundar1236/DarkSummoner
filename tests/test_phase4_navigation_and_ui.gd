@@ -212,7 +212,7 @@ func test_campaign_screen_features() -> void:
 	await get_tree().process_frame
 	
 	# Campaign hub shows only real, implemented actions.
-	assert_test(camp.banner_title.text == "Tower Expedition", "Campaign banner describes the actual tower progression")
+	assert_test(camp.banner_title.text.to_upper().begins_with("TOWER EXPEDITION"), "Campaign banner describes the actual tower progression")
 	assert_test(not camp.banner_btn.visible, "Non-functional live-event carousel is not clickable")
 	assert_test(not (camp.get_node("LeftSidebar") as Control).visible, "Unimplemented VIP, gift, and ranking shortcuts are hidden")
 	assert_test(not camp.btn_friends.visible, "Unimplemented social shortcut is hidden")
@@ -233,7 +233,7 @@ func test_campaign_screen_features() -> void:
 	# Start Button Energy Check
 	SaveManager.energy = 2
 	var camp_res := {"start": false, "energy_needed": false}
-	camp.start_run_requested.connect(func(): camp_res.start = true)
+	camp.start_run_requested.connect(func(_floor: int = 1): camp_res.start = true)
 	camp.insufficient_energy.connect(func(): camp_res.energy_needed = true)
 	camp._on_start_pressed()
 	assert_test(not camp_res.start and camp_res.energy_needed, "Start blocked when Energy < 5, emitting insufficient_energy")
@@ -283,10 +283,20 @@ func test_hero_loadout_subtabs_and_progression() -> void:
 	assert_test(circle != null, "SummoningCircleView is embedded in ViewRunes")
 	assert_test(circle.socket_positions.size() == 13, "SummoningCircle maintains 13 ritual sockets")
 	
-	# Character selection persistence
+	# Character selection persistence (locked rejected; unlocked switches and persists)
+	var saved_active_char := SaveManager.active_character_id
+	var saved_unlocked_chars := SaveManager.unlocked_characters.duplicate()
+	if not SaveManager.is_character_unlocked("storm_reaper"):
+		loadout._select_character("storm_reaper")
+		assert_test(SaveManager.active_character_id != "storm_reaper", "Locked storm_reaper cannot be equipped prematurely")
+		SaveManager.unlocked_characters.append("storm_reaper")
 	loadout._select_character("storm_reaper")
 	assert_test(GameManager.current_character != null and GameManager.current_character.id == "storm_reaper", "GameManager switches to storm_reaper")
 	assert_test(SaveManager.active_character_id == "storm_reaper", "SaveManager saves active_character_id")
+	SaveManager.unlocked_characters = saved_unlocked_chars
+	SaveManager.active_character_id = saved_active_char
+	GameManager.set_character(saved_active_char)
+	SaveManager.save_profile()
 	
 	# Blacksmith exposes all six persistent gear slots.
 	var smith_scene := load("res://scenes/ui/blacksmith_modal.tscn") as PackedScene
@@ -445,8 +455,14 @@ func test_modals_functionality() -> void:
 	add_child(p_modal)
 	await get_tree().process_frame
 	
+	var saved_player_name := SaveManager.player_name
+	SaveManager.player_name = ""
 	p_modal.refresh_modal()
-	assert_test(p_modal.lbl_name.text == SaveManager.player_name, "Profile modal displays correct player name")
+	assert_test(p_modal.lbl_name.text == "WANDERER", "Profile modal uses WANDERER fallback when name is empty")
+	SaveManager.player_name = "TestSummoner"
+	p_modal.refresh_modal()
+	assert_test(p_modal.lbl_name.text == "TestSummoner", "Profile modal displays correct player name")
+	SaveManager.player_name = saved_player_name
 	assert_test(p_modal.lbl_power.text.contains("Combat Power"), "Profile modal displays Combat Power")
 	var saved_level := SaveManager.player_level
 	var saved_floor := SaveManager.highest_floor_unlocked

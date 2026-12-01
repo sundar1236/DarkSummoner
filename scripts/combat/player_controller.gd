@@ -624,12 +624,12 @@ func _handle_movement(_delta: float) -> void:
 				footstep_timer = 0.0
 				if AudioManager:
 					AudioManager.play_sfx("footstep", 0.1)
-		else:
-			# Stronger braking prevents unwanted drift when the stick is released.
-			velocity = velocity.move_toward(Vector2.ZERO, current_speed * 12.0 * _delta)
-			if velocity.length_squared() < 16.0:
-				velocity = Vector2.ZERO
-			footstep_timer = 0.0
+	else:
+		# Stronger braking prevents unwanted drift when the stick is released.
+		velocity = velocity.move_toward(Vector2.ZERO, current_speed * 12.0 * _delta)
+		if velocity.length_squared() < 16.0:
+			velocity = Vector2.ZERO
+		footstep_timer = 0.0
 		
 	move_and_slide()
 

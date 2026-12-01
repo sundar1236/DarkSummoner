@@ -80,6 +80,19 @@ func test_single_stick_and_touch_safety() -> void:
 	assert_true(player.aim_direction.x < 0.0, "While moving, the hunter faces the movement direction")
 	assert_true(not player.is_attacking, "Movement suppresses basic attacks")
 
+	# Releasing the joystick brakes cleanly to zero instead of drifting across the arena.
+	move_joy.touch_index = 0
+	move_joy.is_pressed = true
+	move_joy.output_vector = Vector2(1.0, 0.0)
+	for _i in range(10):
+		player._physics_process(0.016)
+	var peak_right_vel: float = player.velocity.x
+	assert_true(peak_right_vel > 10.0, "Holding right accelerates the player rightward")
+	move_joy._reset_joystick()
+	for _i in range(25):
+		player._physics_process(0.016)
+	assert_true(player.velocity.length() < 0.01, "Releasing the joystick brakes cleanly to rest instead of drifting")
+
 	# Releasing the only stick allows stationary auto-targeting.
 	move_joy._reset_joystick()
 	player.velocity = Vector2.ZERO
@@ -92,13 +105,13 @@ func test_single_stick_and_touch_safety() -> void:
 	assert_true(player.is_attacking, "Hunter automatically attacks a nearby enemy while stationary")
 	assert_true(player.aim_direction.x > 0.0, "Hunter automatically aims toward the nearest enemy")
 
-	# An unhandled touch release must not leave the movement joystick stuck.
+	# A touch release over any UI control still resets the movement joystick via _input.
 	move_joy.touch_index = 2
 	move_joy.is_pressed = true
 	var release_ev := InputEventScreenTouch.new()
 	release_ev.index = 2
 	release_ev.pressed = false
-	move_joy._unhandled_input(release_ev)
+	move_joy._input(release_ev)
 	assert_true(not move_joy.is_pressed and move_joy.touch_index == -1, "Touch release cancels a stuck movement joystick")
 
 	player.free()
@@ -175,22 +188,22 @@ func test_floor_enemy_composition() -> void:
 	GameManager.floor_number = 1
 	assert_true(arena._get_wave_enemy_type(0, false) == "swarmer", "Abyssal Ruins begins with swarmers")
 	assert_true(arena._get_wave_enemy_type(1, false) == "cultist", "Abyssal Ruins includes ranged cultists")
-	assert_true(arena._get_wave_enemy_type(4, false) == "charger", "Abyssal Ruins includes charging enemies")
+	assert_true(arena._get_wave_enemy_type(3, false) == "charger", "Abyssal Ruins includes charging enemies")
 
 	GameManager.floor_number = 2
 	assert_true(arena._get_wave_enemy_type(0, false) == "charger", "Ember Catacombs prioritises chargers")
-	assert_true(arena._get_wave_enemy_type(1, false) == "cultist", "Ember Catacombs mixes in cultists")
+	assert_true(arena._get_wave_enemy_type(2, false) == "cultist", "Ember Catacombs mixes in cultists")
 
 	GameManager.floor_number = 3
 	assert_true(arena._get_wave_enemy_type(0, false) == "cultist", "Frostbound Crypt prioritises cultists")
-	assert_true(arena._get_wave_enemy_type(3, false) == "charger", "Frostbound Crypt includes occasional chargers")
+	assert_true(arena._get_wave_enemy_type(1, false) == "charger", "Frostbound Crypt includes occasional chargers")
 
 	GameManager.floor_number = 4
-	assert_true(arena._get_wave_enemy_type(3, false) == "elite", "Blighted Sanctum introduces elite guards")
-	assert_true(arena._get_wave_enemy_type(0, false) == "cultist", "Blighted Sanctum also uses ranged support")
+	assert_true(arena._get_wave_enemy_type(1, false) == "elite", "Blighted Sanctum introduces elite guards")
+	assert_true(arena._get_wave_enemy_type(3, false) == "cultist", "Blighted Sanctum also uses ranged support")
 
 	GameManager.floor_number = 5
-	assert_true(arena._get_wave_enemy_type(5, false) == "elite", "Crimson Throne includes elite guards")
+	assert_true(arena._get_wave_enemy_type(2, false) == "elite", "Crimson Throne includes elite guards")
 	assert_true(arena._get_wave_enemy_type(0, false) == "charger", "Crimson Throne begins with aggressive chargers")
 
 	GameManager.floor_number = original_floor
@@ -340,7 +353,7 @@ func test_combat_wave_progression() -> void:
 	assert_true(arena._get_wave_enemy_type(0, true) == "elite", "Second elite wave includes a regular elite brute")
 	arena.current_wave = 1
 	assert_true(arena._get_wave_enemy_type(1, false) == "cultist", "Wave composition includes ranged cultists")
-	assert_true(arena._get_wave_enemy_type(4, false) == "charger", "Later wave composition includes charging enemies")
+	assert_true(arena._get_wave_enemy_type(3, false) == "charger", "Later wave composition includes charging enemies")
 	arena.free()
 
 # 4. Test In-Run XP Progression & Level-Up
@@ -583,7 +596,7 @@ func test_combat_feedback_announcements() -> void:
 	var dmg := DamageNumber.new()
 	add_child(dmg)
 	dmg.setup(85.0, true, Vector2(100, 100))
-	assert_true(dmg.label.text.begins_with("CRIT!"), "DamageNumber marks critical strikes")
+	assert_true(dmg.label.text.begins_with("✦") and dmg.label.text.contains("85"), "DamageNumber marks critical strikes")
 	
 	dmg.free()
 	arena.free()

@@ -102,7 +102,7 @@ func _spawn_wave_group(floor_num: int, level_num: int, enc_type: String) -> void
 		enemy.enemy_defeated.connect(_on_enemy_defeated)
 
 		# Stagger reinforcements so waves feel like an encounter instead of a single spawn burst.
-		if (i + 1) % ENEMIES_PER_SPAWN_BATCH == 0 and i + 1 < enemy_count:
+		if (i + 1) % ENEMIES_PER_SPAWN_BATCH == 0 and i + 1 < enemy_count and is_inside_tree():
 			await get_tree().create_timer(SPAWN_BATCH_DELAY).timeout
 			if not is_inside_tree() or encounter_completed:
 				return
