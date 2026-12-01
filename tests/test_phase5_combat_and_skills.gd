@@ -29,6 +29,7 @@ func _ready() -> void:
 	test_hero_active_skill_identity_feedback()
 	test_pause_confirmation_and_defeat_revive()
 	await test_revive_respawn_and_skill_accumulation()
+	test_hero_and_floor_balance_parity()
 	
 	print("\n==================================================")
 	print("  PHASE 5 TEST RESULTS: %d PASSED, %d FAILED" % [tests_passed, tests_failed])
@@ -729,3 +730,41 @@ func test_hero_active_skill_identity_feedback() -> void:
 		assert_true(announced[0], "Successful active skill emits its hero-specific identity")
 		player.active_skill_used.disconnect(on_skill)
 	arena.free()
+
+
+func test_hero_and_floor_balance_parity() -> void:
+	print("--- 10. Hero & Floor Progression Balance Parity ---")
+	var saved_diff: String = SaveManager.difficulty
+	SaveManager.difficulty = "normal"
+
+	var heroes := CharacterDatabase.get_all_characters()
+	assert_true(heroes.size() == 4, "All 4 playable heroes exist for balance verification")
+	var dps_by_id: Dictionary = {}
+	for ch in heroes:
+		var effective_dps: float = ch.base_atk * ch.base_attack_rate * (1.0 + ch.base_crit_chance)
+		dps_by_id[ch.id] = effective_dps
+		assert_true(ch.base_speed >= 225.0, "%s retains kiteable movement speed >= 225" % ch.id)
+
+	var starter_ref_dps: float = float(dps_by_id.get("kael_varyn", 50.0))
+	assert_true(float(dps_by_id.get("storm_reaper", 0.0)) >= starter_ref_dps * 0.95, "Storm Reaper basic DPS stays competitive with starter heroes")
+	assert_true(float(dps_by_id.get("soul_binder", 0.0)) >= starter_ref_dps * 0.72, "Soul Binder basic DPS stays viable before companion scaling")
+
+	var f1_swarmer := EnemyController.new()
+	f1_swarmer.setup("swarmer", 1)
+	var f5_swarmer := EnemyController.new()
+	f5_swarmer.setup("swarmer", 5)
+	assert_true(is_equal_approx(f1_swarmer.max_hp, 35.0), "Floor 1 Swarmer preserves 35 HP baseline")
+	assert_true(f5_swarmer.max_hp >= f1_swarmer.max_hp * 2.0, "Floor 5 enemies double Floor 1 health for late-tower progression")
+
+	var f1_boss := BossController.new()
+	f1_boss.setup(1)
+	var f5_boss := BossController.new()
+	f5_boss.setup(5)
+	assert_true(is_equal_approx(f1_boss.max_hp, 380.0), "Floor 1 Boss preserves 380 HP baseline")
+	assert_true(f5_boss.max_hp >= 1000.0, "Floor 5 Boss exceeds 1000 HP to match upgraded player power")
+
+	f1_swarmer.free()
+	f5_swarmer.free()
+	f1_boss.free()
+	f5_boss.free()
+	SaveManager.difficulty = saved_diff

@@ -338,8 +338,8 @@ func setup(p_type: String, p_floor: int) -> void:
 func _init_stats(floor_scale: int = 1) -> void:
 	var difficulty_mods: Dictionary = SaveManager.get_difficulty_multipliers() if SaveManager else {}
 	var floor_step := maxi(floor_scale - 1, 0)
-	var hp_mult := (1.0 + (float(floor_step) * 0.22)) * float(difficulty_mods.get("enemy_hp", 1.0))
-	var floor_damage_mult := 1.0 + (float(floor_step) * 0.08)
+	var hp_mult := (1.0 + (float(floor_step) * 0.28)) * float(difficulty_mods.get("enemy_hp", 1.0))
+	var floor_damage_mult := 1.0 + (float(floor_step) * 0.10)
 	var damage_mult: float = float(difficulty_mods.get("enemy_damage", 1.0))
 	var reward_mult: float = float(difficulty_mods.get("rewards", 1.0))
 	match enemy_type:

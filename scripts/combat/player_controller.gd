@@ -855,8 +855,8 @@ func _fire_basic_attack() -> void:
 # direction used by combat. This keeps projectile origins attached to the hero.
 func _trigger_storm_reaper_passive(base_damage: float) -> void:
 	# Static Discharge: every fourth basic attack shocks nearby enemies.
-	var pulse_radius := 132.0
-	var pulse_damage := base_damage * 1.10
+	var pulse_radius := 165.0
+	var pulse_damage := base_damage * 1.25
 	var hit_count := 0
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		if not is_instance_valid(enemy) or not enemy is Node2D:
@@ -1090,7 +1090,7 @@ func trigger_active_skill() -> bool:
 				var proj := ProjectileController.new()
 				get_parent().add_child(proj)
 				proj.global_position = global_position
-				proj.setup(atk * 1.3, false, dir, 460.0, "soul", true)
+				proj.setup(atk * 1.55, false, dir, 480.0, "soul", true)
 				proj.is_homing = true
 
 	var active_data: CharacterData = GameManager.current_character

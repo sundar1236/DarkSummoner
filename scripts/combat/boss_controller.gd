@@ -121,10 +121,10 @@ func _ready() -> void:
 
 func setup(p_floor: int) -> void:
 	var floor_step := maxi(p_floor - 1, 0)
-	var scale_mult := 1.0 + float(floor_step) * 0.35
+	var scale_mult := 1.0 + float(floor_step) * 0.42
 	var difficulty_mods: Dictionary = SaveManager.get_difficulty_multipliers() if SaveManager else {}
 	max_hp = 380.0 * scale_mult * float(difficulty_mods.get("boss_hp", 1.0))
-	damage_multiplier = (1.0 + float(floor_step) * 0.08) * float(difficulty_mods.get("boss_damage", 1.0))
+	damage_multiplier = (1.0 + float(floor_step) * 0.10) * float(difficulty_mods.get("boss_damage", 1.0))
 	hp = max_hp
 	boss_hp_changed.emit(hp, max_hp)
 	_setup_8dir_boss_visual(p_floor)

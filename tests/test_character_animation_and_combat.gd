@@ -619,7 +619,7 @@ func test_storm_reaper_passive_definition() -> void:
 	var source := player_script.get_source_code() if player_script else ""
 	assert_true(source.contains("_storm_attack_count >= 4"), "Storm Reaper passive triggers on every fourth basic attack")
 	assert_true(source.contains("_trigger_storm_reaper_passive(base_dmg)"), "Fourth attack routes through Static Discharge effect")
-	assert_true(source.contains("var pulse_damage := base_damage * 1.10") and source.contains("enemy.take_damage(pulse_damage, false)"), "Passive shockwave deals tuned AoE damage to nearby enemies")
+	assert_true(source.contains("var pulse_damage := base_damage * 1.25") and source.contains("enemy.take_damage(pulse_damage, false)"), "Passive shockwave deals tuned AoE damage to nearby enemies")
 	assert_true(source.contains("passive_triggered.emit(\"STATIC DISCHARGE\""), "Passive announces when enemies are hit")
 
 func test_shadow_hunter_momentum_passive() -> void:
@@ -652,10 +652,10 @@ func test_floor_difficulty_scaling_balance() -> void:
 	var boss_script := load("res://scripts/combat/boss_controller.gd") as Script
 	var enemy_source := enemy_script.get_source_code() if enemy_script else ""
 	var boss_source := boss_script.get_source_code() if boss_script else ""
-	assert_true(enemy_source.contains("float(floor_step) * 0.22"), "Regular enemy HP scales 22% per floor step")
-	assert_true(enemy_source.contains("float(floor_step) * 0.08"), "Regular enemy contact damage scales 8% per floor step")
-	assert_true(boss_source.contains("float(floor_step) * 0.35"), "Boss HP scales 35% per floor step")
-	assert_true(boss_source.contains("float(floor_step) * 0.08"), "Boss attack damage scales 8% per floor step")
+	assert_true(enemy_source.contains("float(floor_step) * 0.28"), "Regular enemy HP scales 28% per floor step")
+	assert_true(enemy_source.contains("float(floor_step) * 0.10"), "Regular enemy contact damage scales 10% per floor step")
+	assert_true(boss_source.contains("float(floor_step) * 0.42"), "Boss HP scales 42% per floor step")
+	assert_true(boss_source.contains("float(floor_step) * 0.10"), "Boss attack damage scales 10% per floor step")
 	assert_true(boss_source.contains("float(difficulty_mods.get(\"boss_damage\", 1.0))"), "Difficulty damage modifier still stacks with floor progression")
 
 

@@ -70,16 +70,16 @@ static func init_database() -> void:
 	reaper.unlocked_by_default = false
 	reaper.unlock_cost_shades = 40
 	reaper.unlock_floor_required = 2
-	reaper.base_hp = 105.0
-	reaper.base_speed = 230.0
-	reaper.base_atk = 24.0
-	reaper.base_crit_chance = 0.10
-	reaper.base_attack_rate = 1.8
+	reaper.base_hp = 115.0
+	reaper.base_speed = 240.0
+	reaper.base_atk = 26.0
+	reaper.base_crit_chance = 0.12
+	reaper.base_attack_rate = 1.95
 	reaper.attack_type = "lightning_bolts"
 	reaper.primary_color = Color(0.2, 0.75, 1.0)
 	reaper.accent_color = Color(0.85, 0.95, 1.0)
 	reaper.active_skill_name = "Chain Lightning"
-	reaper.active_skill_cooldown = 7.5
+	reaper.active_skill_cooldown = 7.0
 	reaper.starter_item_ids = ["lightning_orb", "iron_shield"]
 	_characters[reaper.id] = reaper
 
@@ -95,15 +95,15 @@ static func init_database() -> void:
 	binder.unlock_cost_shades = 80
 	binder.unlock_floor_required = 3
 	binder.base_hp = 140.0
-	binder.base_speed = 210.0
-	binder.base_atk = 15.0
-	binder.base_crit_chance = 0.08
-	binder.base_attack_rate = 1.6
+	binder.base_speed = 225.0
+	binder.base_atk = 19.0
+	binder.base_crit_chance = 0.10
+	binder.base_attack_rate = 1.85
 	binder.attack_type = "soul_missiles"
 	binder.primary_color = Color(0.18, 0.85, 0.55)
 	binder.accent_color = Color(0.4, 1.0, 0.8)
 	binder.active_skill_name = "Soul Swarm"
-	binder.active_skill_cooldown = 8.0
+	binder.active_skill_cooldown = 7.0
 	binder.starter_item_ids = ["wolf_core", "soul_urn"]
 	_characters[binder.id] = binder
 
