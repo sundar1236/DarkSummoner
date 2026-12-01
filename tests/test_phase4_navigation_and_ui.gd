@@ -23,6 +23,7 @@ func _ready() -> void:
 	await test_adaptive_fullscreen_layout_matrix()
 	await test_repeated_run_lifecycle_stability()
 	await test_mobile_lifecycle_and_back_handling()
+	await test_scroll_passthrough_hitboxes_and_hero_stage()
 	
 	print("\n==================================================")
 	print("  PHASE 4 TEST RESULTS: %d PASSED, %d FAILED" % [passed, failed])
@@ -886,3 +887,114 @@ func test_mobile_lifecycle_and_back_handling() -> void:
 	SaveManager.has_completed_initial_character_selection = saved_onboard_char
 	SaveManager.has_set_player_name = saved_onboard_name
 	await get_tree().process_frame
+
+# ---------------------------------------------------------------------
+# 14. Device-Verified Fixes: Scroll Passthrough, + Hitboxes & Hero Stage
+# ---------------------------------------------------------------------
+func test_scroll_passthrough_hitboxes_and_hero_stage() -> void:
+	print("--- 14. Touch Scroll Passthrough, + Hitboxes & Hero Stage ---")
+	var saved_active := SaveManager.active_character_id
+	var saved_onboard_char := SaveManager.has_completed_initial_character_selection
+	var saved_onboard_name := SaveManager.has_set_player_name
+	SaveManager.has_completed_initial_character_selection = true
+	SaveManager.has_set_player_name = true
+
+	var shell := (load("res://scenes/main/main_shell.tscn") as PackedScene).instantiate() as MainShellUI
+	add_child(shell)
+	shell.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shell.size = Vector2(720.0, 1600.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	# 1. TopResourceBar '+' hitboxes must align over the visual '+' badge on the right of each pill
+	var top_bar := shell.top_bar as Control
+	var hitboxes_ok := true
+	for pill_name in ["EnergyPill", "GoldPill", "GemsPill"]:
+		var pill := top_bar.get_node_or_null("HeaderContent/RightCluster/" + pill_name) as Control
+		var plus_btn := top_bar.get_node_or_null("HeaderContent/RightCluster/" + pill_name + "/HBox/PlusBtn") as Button
+		if not pill or not plus_btn:
+			hitboxes_ok = false
+			continue
+		var pr := pill.get_global_rect()
+		var br := plus_btn.get_global_rect()
+		var plus_visual_pt := Vector2(pr.end.x - 14.0, pr.get_center().y)
+		if not br.has_point(plus_visual_pt):
+			hitboxes_ok = false
+	assert_test(hitboxes_ok, "TopResourceBar Energy/Gold/Gems '+' hitboxes align with visual '+' badges")
+
+	# 2. ShopScreen, CollectibleScreen, EventsScreen non-button ScrollContainer descendants must not STOP drags
+	shell.nav_dock.select_tab(0)
+	await get_tree().process_frame
+	var shop_scroll := shell.screen_shop.get_node_or_null("ScrollContainer") as Control
+	assert_test(_all_non_buttons_pass_mouse(shop_scroll), "ShopScreen cards/containers pass touch drags to ScrollContainer")
+
+	shell.nav_dock.select_tab(3)
+	await get_tree().process_frame
+	var col_scroll := shell.screen_collectible.get_node_or_null("ScrollContainer") as Control
+	var lock7 := shell.screen_collectible.get_node_or_null("ScrollContainer/CardGrid/Card7Locked/LockOverlay") as Control
+	var art_btn := shell.screen_collectible.get_node_or_null("SubNav/PillToggle/HBox/BtnArtifact") as Button
+	assert_test(_all_non_buttons_pass_mouse(col_scroll), "CollectibleScreen cards/overlays pass touch drags to ScrollContainer")
+	assert_test(lock7 != null and lock7.mouse_filter == Control.MOUSE_FILTER_IGNORE, "CollectibleScreen LockOverlay ignores input so locked card taps work")
+	assert_test(art_btn != null and art_btn.disabled and art_btn.text.contains("Soon"), "CollectibleScreen disabled Artifact tab clearly states Soon")
+
+	shell.nav_dock.select_tab(4)
+	await get_tree().process_frame
+	var evt_scroll := shell.screen_sanctuary.get_node_or_null("ScrollContainer") as Control
+	assert_test(_all_non_buttons_pass_mouse(evt_scroll), "EventsScreen cards pass touch drags to ScrollContainer")
+
+	# 3. HeroLoadoutScreen ViewCharacters shows live hero stage (no MasterStageTex overlay) and Runes fills vertical space
+	shell.nav_dock.select_tab(1)
+	await get_tree().process_frame
+	var loadout := shell.screen_loadout as HeroLoadoutScreen
+	loadout._switch_subtab(0)
+	await get_tree().process_frame
+	var master_tex := loadout.get_node_or_null("ContentContainer/ViewCharacters/MasterStageTex") as Control
+	var card_kael := loadout.get_node_or_null("ContentContainer/ViewCharacters/BottomRoster/Grid/CardKael") as Control
+	assert_test(master_tex != null and not master_tex.visible, "ViewCharacters hides static Storm Reaper mockup overlay")
+	assert_test(loadout.char_pedestal.visible and loadout.char_name_badge.visible, "ViewCharacters displays live HeroPedestal and hero nameplate")
+	assert_test(card_kael != null, "ViewCharacters includes selectable Kael Varyn roster card")
+
+	loadout._select_character("kael_varyn")
+	assert_test(SaveManager.active_character_id == "kael_varyn", "ViewCharacters switches active champion to Kael Varyn")
+	var hunter_card := loadout.get_node_or_null("ContentContainer/ViewCharacters/BottomRoster/Grid/CardHunter") as Control
+	if hunter_card:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.pressed = true
+		hunter_card.gui_input.emit(ev)
+	assert_test(SaveManager.active_character_id == "shadow_hunter", "Tapping CardHunter switches active champion back to Shadow Hunter")
+
+	loadout._switch_subtab(2)
+	await get_tree().process_frame
+	var runes_top := loadout.get_node_or_null("ContentContainer/ViewRunes/TopHalf") as Control
+	assert_test(runes_top != null and runes_top.size.y >= 640.0, "ViewRunes expands vertically to eliminate dead space")
+
+	# 4. CharacterSelectView syncs active character immediately when not in initial onboarding
+	var csv := (load("res://scenes/characters/character_select_view.tscn") as PackedScene).instantiate() as CharacterSelectView
+	add_child(csv)
+	csv.set_initial_selection_mode(false)
+	csv._select_character("kael_varyn")
+	assert_test(SaveManager.active_character_id == "kael_varyn", "CharacterSelectView syncs unlocked selection immediately on tap")
+	csv.queue_free()
+
+	shell.queue_free()
+	SaveManager.active_character_id = saved_active
+	if GameManager:
+		GameManager.set_character(saved_active)
+	SaveManager.has_completed_initial_character_selection = saved_onboard_char
+	SaveManager.has_set_player_name = saved_onboard_name
+	SaveManager.save_profile()
+	await get_tree().process_frame
+
+func _all_non_buttons_pass_mouse(root: Node) -> bool:
+	if root == null:
+		return false
+	for child in root.get_children():
+		if child is Control:
+			var ctrl := child as Control
+			if not (ctrl is BaseButton or ctrl is LineEdit or ctrl is TextEdit or (ctrl is Range and not (ctrl is ProgressBar)) or ctrl is ScrollBar):
+				if ctrl.mouse_filter == Control.MOUSE_FILTER_STOP:
+					return false
+		if not _all_non_buttons_pass_mouse(child):
+			return false
+	return true

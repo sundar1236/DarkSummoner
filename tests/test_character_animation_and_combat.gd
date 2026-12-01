@@ -43,6 +43,7 @@ func _ready() -> void:
 	test_boss_controller_telegraphs()
 	test_summoning_circle_hero_presentation()
 	test_eight_directional_split_assets_and_floors()
+	test_hero_walk_gait_and_footsteps()
 	
 	print("\n=== Phase 3 Test Results: %d/%d PASSED (%d failed) ===" % [passed, total, failed])
 	if failed == 0:
@@ -680,3 +681,41 @@ func test_floor_wave_composition() -> void:
 	assert_true(source.contains("var wave_offset := 2 if current_wave > 1 else 0"), "Wave two rotates composition to create a different enemy mix")
 	assert_true(source.contains("return str(pattern[posmod(index + wave_offset, pattern.size())])"), "Wave composition selection cycles safely within each floor pattern")
 	assert_true(source.contains("return \"mini_boss\" if current_wave == 1 else \"elite\""), "Elite rooms retain their special first spawn by wave")
+
+
+func test_hero_walk_gait_and_footsteps() -> void:
+	print("\n--- Test: Hero Walk Gait Leg Stride & Grounded Footsteps ---")
+	var d8 := DirectionalSprite8Class.new()
+	add_child(d8)
+	var loaded := d8.setup("res://assets/art/characters/8dir/shadow_hunter_8dir.png", 96.0, 24.0)
+	d8.set_gait_profile("shadow_hunter")
+	assert_true(loaded and d8.sprite.material is ShaderMaterial, "DirectionalSprite8 binds walk gait shader material for hero")
+
+	d8.set_facing_vector(Vector2.RIGHT)
+	for step in range(8):
+		d8.update_pose("run", float(step) * 0.03, 0.03, Vector2(240.0, 0.0), "hero")
+	var mat := d8.sprite.material as ShaderMaterial
+	var walk_amt := float(mat.get_shader_parameter("u_walk_amount"))
+	var dir_mode_e := float(mat.get_shader_parameter("u_dir_mode"))
+	var stride_phase_e := float(mat.get_shader_parameter("u_stride_phase"))
+	assert_true(walk_amt > 0.8, "Running ramps hero walk gait shader active")
+	assert_true(absf(dir_mode_e) < 0.01, "Side profile movement enables dual-leg scissor mode")
+	assert_true(stride_phase_e > 1.0, "Running advances alternating stride phase")
+	assert_true(d8.sprite.position.y >= d8.base_offset_y - 0.8, "Hero walk keeps planted foot grounded on shadow rather than floating")
+
+	d8.set_facing_vector(Vector2.DOWN)
+	d8.update_pose("run", 0.3, 0.03, Vector2(0.0, 240.0), "hero")
+	assert_true(absf(float(mat.get_shader_parameter("u_dir_mode")) - 1.0) < 0.01, "Vertical movement selects alternating left/right step mode")
+
+	for step in range(10):
+		d8.update_pose("idle", 0.5 + float(step) * 0.03, 0.03, Vector2.ZERO, "hero")
+	assert_true(float(mat.get_shader_parameter("u_walk_amount")) < 0.05, "Idle fades walk gait shader smoothly back to rest pose")
+	d8.queue_free()
+
+	var p := PlayerController.new()
+	add_child(p)
+	assert_true(is_instance_valid(p.footstep_dust), "PlayerController attaches pooled FootstepDust visual")
+	if p.footstep_dust:
+		p.footstep_dust.spawn_step(Vector2.ZERO, Color.WHITE)
+		assert_true(p.footstep_dust._puffs.size() == 1, "Footstep dust records alternating step puffs cleanly")
+	p.queue_free()

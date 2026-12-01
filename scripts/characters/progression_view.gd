@@ -147,6 +147,9 @@ func _on_char_action_pressed() -> void:
 	if not ch: return
 	
 	if SaveManager.is_character_unlocked(ch.id):
+		SaveManager.set_active_character(ch.id)
+		if GameManager:
+			GameManager.set_character(ch.id)
 		# Start run!
 		start_run_requested.emit(ch.id)
 	else:
@@ -215,3 +218,4 @@ func _init_upgrades_ui() -> void:
 		hbox.add_child(btn_upg)
 		card.add_child(hbox)
 		upgrades_list.add_child(card)
+	SafeAreaHelperClass.enable_touch_scroll_passthrough(upgrades_list)

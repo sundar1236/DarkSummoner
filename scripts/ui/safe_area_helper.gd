@@ -50,3 +50,18 @@ static func get_safe_margins(viewport_size: Vector2 = Vector2.ZERO) -> Dictionar
 	var safe_area := DisplayServer.get_display_safe_area()
 	var is_mobile := OS.has_feature("android") or OS.has_feature("ios")
 	return compute_safe_margins(win_size, safe_area, vp, is_mobile)
+
+## Allows touch/mouse drags inside a ScrollContainer to bubble past non-interactive
+## child panels, icons, labels, and progress bars without blocking buttons or text inputs.
+static func enable_touch_scroll_passthrough(root: Node) -> void:
+	if root == null:
+		return
+	for child in root.get_children():
+		if child is Control:
+			var ctrl := child as Control
+			if not (ctrl is BaseButton or ctrl is LineEdit or ctrl is TextEdit or (ctrl is Range and not (ctrl is ProgressBar)) or ctrl is ScrollBar):
+				if ctrl.mouse_filter == Control.MOUSE_FILTER_STOP:
+					ctrl.mouse_filter = Control.MOUSE_FILTER_PASS
+			enable_touch_scroll_passthrough(ctrl)
+		else:
+			enable_touch_scroll_passthrough(child)

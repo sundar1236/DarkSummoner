@@ -44,10 +44,10 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_energy"]
-content_margin_left = 32.0
-content_margin_top = 4.0
-content_margin_right = 24.0
-content_margin_bottom = 4.0
+content_margin_left = 26.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
 texture = ExtResource("4_pe")
 texture_margin_left = 18.0
 texture_margin_top = 8.0
@@ -55,10 +55,10 @@ texture_margin_right = 18.0
 texture_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_gold"]
-content_margin_left = 32.0
-content_margin_top = 4.0
-content_margin_right = 24.0
-content_margin_bottom = 4.0
+content_margin_left = 26.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
 texture = ExtResource("5_pg")
 texture_margin_left = 18.0
 texture_margin_top = 8.0
@@ -66,10 +66,10 @@ texture_margin_right = 18.0
 texture_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_gems"]
-content_margin_left = 32.0
-content_margin_top = 4.0
-content_margin_right = 24.0
-content_margin_bottom = 4.0
+content_margin_left = 26.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
 texture = ExtResource("6_pd")
 texture_margin_left = 18.0
 texture_margin_top = 8.0
@@ -282,7 +282,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="PlusBtn" type="Button" parent="HeaderContent/RightCluster/EnergyPill/HBox"]
-custom_minimum_size = Vector2(28, 32)
+custom_minimum_size = Vector2(36, 44)
 layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0
@@ -319,7 +319,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="PlusBtn" type="Button" parent="HeaderContent/RightCluster/GoldPill/HBox"]
-custom_minimum_size = Vector2(28, 32)
+custom_minimum_size = Vector2(36, 44)
 layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0
@@ -356,7 +356,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="PlusBtn" type="Button" parent="HeaderContent/RightCluster/GemsPill/HBox"]
-custom_minimum_size = Vector2(28, 32)
+custom_minimum_size = Vector2(36, 44)
 layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0

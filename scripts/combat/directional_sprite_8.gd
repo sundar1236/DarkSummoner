@@ -8,6 +8,35 @@ extends Node2D
 # cut into idle/run/attack/dodge/hurt/skill/defeat/victory strips).
 
 const DIRECTION_NAMES: Array[String] = ["e", "se", "s", "sw", "w", "nw", "n", "ne"]
+const WALK_GAIT_SHADER_PATH := "res://assets/shaders/walk_gait_8dir.gdshader"
+
+# Per-hero 8-dir [leg_split_x, dir_mode (0=profile, 0.5=diagonal, 1=front/back), leg_half_w, hip_y]
+const HERO_GAIT_PROFILES: Dictionary = {
+	"shadow_hunter": {
+		"splits": [0.46, 0.53, 0.50, 0.47, 0.54, 0.44, 0.50, 0.52],
+		"modes": [0.0, 0.5, 1.0, 0.5, 0.0, 0.5, 1.0, 0.5],
+		"half_w": 0.145,
+		"hip_y": 0.72
+	},
+	"kael_varyn": {
+		"splits": [0.42, 0.56, 0.45, 0.45, 0.55, 0.49, 0.50, 0.50],
+		"modes": [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.5],
+		"half_w": 0.16,
+		"hip_y": 0.71
+	},
+	"storm_reaper": {
+		"splits": [0.48, 0.51, 0.50, 0.49, 0.52, 0.49, 0.50, 0.50],
+		"modes": [0.0, 0.5, 1.0, 0.5, 0.0, 0.5, 1.0, 0.5],
+		"half_w": 0.135,
+		"hip_y": 0.75
+	},
+	"soul_binder": {
+		"splits": [0.48, 0.50, 0.50, 0.50, 0.52, 0.49, 0.50, 0.50],
+		"modes": [0.0, 0.5, 1.0, 0.5, 0.0, 0.5, 1.0, 0.5],
+		"half_w": 0.135,
+		"hip_y": 0.75
+	}
+}
 
 var sprite: Sprite2D
 var current_direction_index: int = 2 # Default facing South (toward camera)
@@ -21,6 +50,11 @@ var _anim_state: String = "idle"
 var _attack_flash_timer: float = 0.0
 const ATTACK_FLASH_DURATION: float = 0.16
 const ATTACK_FLASH_TINT: Color = Color(1.0, 0.96, 0.82, 1.0)
+
+var _gait_hero_id: String = ""
+var _gait_material: ShaderMaterial
+var _gait_walk_blend: float = 0.0
+var _gait_stride_phase: float = 0.0
 
 # Multi-state animation strip support
 var _multi_state_enabled: bool = false
@@ -185,6 +219,30 @@ func _resolved_tint() -> Color:
 		return _base_tint * Color(1.28, 0.52, 0.48, 1.0)
 	return _base_tint
 
+func set_gait_profile(hero_id: String) -> void:
+	var normalized := hero_id.to_lower()
+	if not HERO_GAIT_PROFILES.has(normalized):
+		normalized = "shadow_hunter"
+	_gait_hero_id = normalized
+	_ensure_gait_material()
+
+func _ensure_gait_material() -> void:
+	if _gait_material or not is_instance_valid(sprite):
+		return
+	if not ResourceLoader.exists(WALK_GAIT_SHADER_PATH):
+		return
+	var shader := load(WALK_GAIT_SHADER_PATH) as Shader
+	if shader == null:
+		return
+	_gait_material = ShaderMaterial.new()
+	_gait_material.shader = shader
+	_gait_material.set_shader_parameter("u_hframes", float(maxi(1, sprite.hframes)))
+	_gait_material.set_shader_parameter("u_walk_amount", 0.0)
+	sprite.material = _gait_material
+
+func get_gait_stride_phase() -> float:
+	return _gait_stride_phase
+
 func update_pose(state: String, anim_time: float, delta: float = 0.016, velocity: Vector2 = Vector2.ZERO, motion_style: String = "default") -> void:
 	if not is_loaded or not is_instance_valid(sprite):
 		return
@@ -212,14 +270,21 @@ func update_pose(state: String, anim_time: float, delta: float = 0.016, velocity
 	var sx := 1.0
 	var sy := 1.0
 	var rot := 0.0
+	var is_hero_walk := (motion_style == "hero")
 	var motion_scale := 0.55 if _multi_state_enabled else 1.0
+	var walk_target := 1.0 if (is_hero_walk and state in ["move", "run"]) else 0.0
+	_gait_walk_blend = move_toward(_gait_walk_blend, walk_target, clampf(delta * 12.0, 0.0, 1.0))
 
 	match state:
 		"move", "run":
-			var cadence := 12.0
+			var cadence := 13.5 if is_hero_walk else 12.0
 			var stride_height := 5.0
 			var stride_sway := 0.05
 			match motion_style:
+				"hero":
+					cadence = 13.5
+					stride_height = 1.6
+					stride_sway = 0.032
 				"swarmer":
 					cadence = 17.0
 					stride_height = 3.8
@@ -240,13 +305,24 @@ func update_pose(state: String, anim_time: float, delta: float = 0.016, velocity
 					cadence = 6.0
 					stride_height = 2.6
 					stride_sway = 0.018
-			var speed_factor := clampf(velocity.length() / 160.0, 0.7, 1.4) if velocity.length_squared() > 1.0 else 1.0
+			var speed_factor := clampf(velocity.length() / 180.0, 0.75, 1.4) if velocity.length_squared() > 1.0 else 1.0
 			var stride_phase := anim_time * cadence * speed_factor
-			var bounce := absf(sin(stride_phase))
-			bob_y = -bounce * stride_height * motion_scale
-			sx = 1.0 + (-0.04 + bounce * 0.05) * motion_scale
-			sy = 1.0 + (0.04 - bounce * 0.05) * motion_scale
-			rot = sin(stride_phase) * stride_sway * motion_scale
+			if is_hero_walk:
+				_gait_stride_phase += clampf(delta, 0.0, 0.05) * cadence * speed_factor
+				stride_phase = _gait_stride_phase
+				# Ground-anchored settle: planted boot stays on the floor shadow while
+				# the torso settles slightly on footstrike instead of floating upward.
+				var settle := 1.0 - absf(sin(stride_phase))
+				bob_y = settle * stride_height - 0.5
+				sx = 1.0 + (0.025 - settle * 0.03)
+				sy = 1.0 + (-0.02 + settle * 0.025)
+				rot = sin(stride_phase) * stride_sway
+			else:
+				var bounce := absf(sin(stride_phase))
+				bob_y = -bounce * stride_height * motion_scale
+				sx = 1.0 + (-0.04 + bounce * 0.05) * motion_scale
+				sy = 1.0 + (0.04 - bounce * 0.05) * motion_scale
+				rot = sin(stride_phase) * stride_sway * motion_scale
 		"attack", "attack_1", "attack_2", "attack_3":
 			var swing := sin(anim_time * 24.0)
 			bob_y = (-3.0 + swing * 2.0) * motion_scale
@@ -308,3 +384,21 @@ func update_pose(state: String, anim_time: float, delta: float = 0.016, velocity
 	sprite.position = Vector2(0.0, base_offset_y + bob_y)
 	sprite.scale = Vector2(base_scale.x * sx, base_scale.y * sy)
 	sprite.rotation = rot
+
+	if is_hero_walk and not _gait_hero_id.is_empty():
+		_ensure_gait_material()
+	if _gait_material:
+		var directional := _is_current_strip_directional()
+		var walk_val := _gait_walk_blend if (is_hero_walk and directional) else 0.0
+		_gait_material.set_shader_parameter("u_hframes", float(maxi(1, sprite.hframes)))
+		_gait_material.set_shader_parameter("u_walk_amount", walk_val)
+		_gait_material.set_shader_parameter("u_stride_phase", _gait_stride_phase)
+		if walk_val > 0.005:
+			var prof: Dictionary = HERO_GAIT_PROFILES.get(_gait_hero_id, HERO_GAIT_PROFILES["shadow_hunter"])
+			var idx := clampi(current_direction_index, 0, 7)
+			var splits: Array = prof.get("splits", [])
+			var modes: Array = prof.get("modes", [])
+			_gait_material.set_shader_parameter("u_leg_split_x", float(splits[idx]) if idx < splits.size() else 0.5)
+			_gait_material.set_shader_parameter("u_dir_mode", float(modes[idx]) if idx < modes.size() else 1.0)
+			_gait_material.set_shader_parameter("u_leg_half_w", float(prof.get("half_w", 0.145)))
+			_gait_material.set_shader_parameter("u_hip_y", float(prof.get("hip_y", 0.73)))

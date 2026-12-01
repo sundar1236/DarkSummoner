@@ -106,6 +106,7 @@ func _ready() -> void:
 					screen_loadout.refresh_loadout()
 			)
 	if screen_sanctuary:
+		SafeAreaHelperClass.enable_touch_scroll_passthrough(screen_sanctuary)
 		if screen_sanctuary.has_signal("campaign_requested"):
 			screen_sanctuary.campaign_requested.connect(func():
 				if nav_dock: nav_dock.select_tab(2)
@@ -116,6 +117,11 @@ func _ready() -> void:
 				if screen_shop and screen_shop.has_method("focus_daily_missions"):
 					screen_shop.call_deferred("focus_daily_missions")
 			)
+	if screen_collectible:
+		SafeAreaHelperClass.enable_touch_scroll_passthrough(screen_collectible)
+		var btn_art := screen_collectible.get_node_or_null("SubNav/PillToggle/HBox/BtnArtifact") as Button
+		if btn_art and btn_art.disabled:
+			btn_art.text = "Artifact · Soon"
 	_switch_to_tab(current_tab)
 
 func close_all_modals() -> void:

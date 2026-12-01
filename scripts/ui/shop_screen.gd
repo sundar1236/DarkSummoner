@@ -128,6 +128,9 @@ func show_toast(text: String) -> void:
 	tw.tween_callback(func(): _toast_label.visible = false)
 
 func _setup_buttons() -> void:
+	var scroll := get_node_or_null("ScrollContainer")
+	if scroll:
+		SafeAreaHelper.enable_touch_scroll_passthrough(scroll)
 	if btn_chapter_pack:
 		btn_chapter_pack.pressed.connect(_on_buy_chapter_pack)
 		
@@ -351,6 +354,7 @@ func _populate_progress_rows(container: VBoxContainer, entries: Array[Dictionary
 		claim_button.pressed.connect(_on_progress_reward_claimed.bind(entry_id, is_achievement))
 		row.add_child(claim_button)
 		container.add_child(row)
+	SafeAreaHelper.enable_touch_scroll_passthrough(container)
 
 func _on_progress_reward_claimed(entry_id: String, is_achievement: bool) -> void:
 	if not SaveManager:

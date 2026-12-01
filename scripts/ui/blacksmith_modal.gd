@@ -36,6 +36,9 @@ func _ready() -> void:
 		btn_upgrade_boots.pressed.connect(func(): _upgrade_slot("boots"))
 	if btn_upgrade_amulet:
 		btn_upgrade_amulet.pressed.connect(func(): _upgrade_slot("amulet"))
+	var shop_scroll := get_node_or_null("CenterContainer/Card/VBox/ShopScroll")
+	if shop_scroll:
+		SafeAreaHelperClass.enable_touch_scroll_passthrough(shop_scroll)
 		
 	_apply_responsive_layout()
 	if not resized.is_connected(_apply_responsive_layout):
@@ -144,6 +147,7 @@ func _refresh_shop_items() -> void:
 		button.disabled = SaveManager.profile_gold < item_data.price
 		button.pressed.connect(func(): _purchase_gear(item_id))
 		shop_items_container.add_child(button)
+	SafeAreaHelperClass.enable_touch_scroll_passthrough(shop_items_container)
 
 
 func _purchase_gear(item_id: String) -> void:

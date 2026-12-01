@@ -286,15 +286,13 @@ func _refresh_tabs() -> void:
 
 		var card_art := TextureRect.new()
 		card_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		if ch.id != "kael_varyn":
-			card_art.offset_top = -36.0
-			card_art.offset_bottom = 46.0
-		var card_texture_path := str(CARD_ART_PATHS.get(ch.id, ""))
-		card_art.texture = load(card_texture_path) as Texture2D if not card_texture_path.is_empty() else null
+		card_art.offset_bottom = -38.0
+		var portrait_path := str(PORTRAIT_PATHS.get(ch.id, ""))
+		card_art.texture = load(portrait_path) as Texture2D if not portrait_path.is_empty() else null
 		if card_art.texture == null:
-			card_art.texture = load(str(PORTRAIT_PATHS.get(ch.id, ""))) as Texture2D
+			card_art.texture = load(str(CARD_ART_PATHS.get(ch.id, ""))) as Texture2D
 		card_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		card_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		card_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		card_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card_art.modulate = Color.WHITE if is_unlocked else Color(0.45, 0.44, 0.52, 0.95)
 		art_clip.add_child(card_art)
@@ -342,6 +340,10 @@ func _select_character(char_id: String) -> void:
 		push_warning("Character selection ignored unknown id: %s" % char_id)
 		return
 	selected_character_id = char_id
+	if not is_initial_selection and SaveManager and SaveManager.is_character_unlocked(char_id):
+		SaveManager.set_active_character(char_id)
+		if GameManager:
+			GameManager.set_character(char_id)
 	if AudioManager:
 		AudioManager.play_sfx("ui_click")
 	_refresh_tabs()
