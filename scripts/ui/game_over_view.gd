@@ -17,6 +17,8 @@ signal revive_requested()
 @export var btn_retry: Button
 @export var btn_sanctuary: Button
 
+const SafeAreaHelperClass = preload("res://scripts/ui/safe_area_helper.gd")
+
 func _ready() -> void:
 	if btn_revive:
 		btn_revive.pressed.connect(func():
@@ -29,6 +31,22 @@ func _ready() -> void:
 		btn_retry.pressed.connect(func(): retry_requested.emit())
 	if btn_sanctuary:
 		btn_sanctuary.pressed.connect(func(): sanctuary_requested.emit())
+	_apply_responsive_layout()
+	if not resized.is_connected(_apply_responsive_layout):
+		resized.connect(_apply_responsive_layout)
+	if not get_tree().root.size_changed.is_connected(_apply_responsive_layout):
+		get_tree().root.size_changed.connect(_apply_responsive_layout)
+
+func _apply_responsive_layout() -> void:
+	var vp := size if size.x > 0.0 and size.y > 0.0 else get_viewport_rect().size
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		return
+	var safe: Dictionary = SafeAreaHelperClass.get_safe_margins(vp)
+	var half_w := clampf((vp.x - float(safe.get("left", 14.0)) - float(safe.get("right", 14.0)) - 24.0) * 0.5, 140.0, 260.0)
+	var vbox := get_node_or_null("VBox") as Control
+	if vbox:
+		vbox.offset_left = -half_w
+		vbox.offset_right = half_w
 
 func setup(floor_num: int, level_num: int) -> void:
 	if lbl_title:

@@ -22,6 +22,8 @@ signal back_requested()
 @export var lbl_unlock_requirement: Label
 @export var btn_action: Button
 
+const SafeAreaHelperClass = preload("res://scripts/ui/safe_area_helper.gd")
+
 var selected_character_id: String = "kael_varyn"
 var is_initial_selection: bool = false
 var _stage_backdrop: ShowcasePedestalBackdrop
@@ -146,6 +148,11 @@ func _ready() -> void:
 	_setup_signals()
 	_refresh_tabs()
 	_update_view()
+	_apply_responsive_layout()
+	if not resized.is_connected(_apply_responsive_layout):
+		resized.connect(_apply_responsive_layout)
+	if not get_tree().root.size_changed.is_connected(_apply_responsive_layout):
+		get_tree().root.size_changed.connect(_apply_responsive_layout)
 	
 	visibility_changed.connect(func():
 		if visible:
@@ -153,7 +160,37 @@ func _ready() -> void:
 			_update_shades_display()
 			_refresh_tabs()
 			_update_view()
+			_apply_responsive_layout()
 	)
+
+func _apply_responsive_layout() -> void:
+	var vp := size if size.x > 0.0 and size.y > 0.0 else get_viewport_rect().size
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		return
+	var safe: Dictionary = SafeAreaHelperClass.get_safe_margins(vp)
+	var top_inset := float(safe.get("top", 24.0))
+	var bot_inset := float(safe.get("bottom", 20.0))
+	var left_inset := float(safe.get("left", 14.0))
+	var right_inset := float(safe.get("right", 14.0))
+	var max_w := minf(vp.x - left_inset - right_inset - 12.0, 820.0)
+	var side_x := (vp.x - max_w) * 0.5
+	var avail_h := maxf(480.0, vp.y - top_inset - bot_inset - 16.0)
+	var compact := avail_h < 820.0
+
+	var vbox := get_node_or_null("VBoxMain") as VBoxContainer
+	if vbox:
+		vbox.offset_left = side_x
+		vbox.offset_right = -side_x
+		vbox.offset_top = top_inset + 6.0
+		vbox.offset_bottom = -(bot_inset + 10.0)
+		vbox.add_theme_constant_override("separation", 6 if compact else 10)
+	if tabs_container:
+		tabs_container.custom_minimum_size.y = clampf(avail_h * 0.16, 124.0, 200.0)
+	var showcase := get_node_or_null("VBoxMain/ShowcasePanel") as Control
+	if showcase:
+		showcase.custom_minimum_size.y = clampf(avail_h * 0.25, 160.0, 340.0)
+	if btn_action:
+		btn_action.custom_minimum_size.y = 54.0 if compact else 64.0
 
 func _install_stage_ornaments() -> void:
 	var stage_ctrl := get_node_or_null("VBoxMain/ShowcasePanel/StageControl") as Control

@@ -196,8 +196,11 @@ func _draw() -> void:
 	if using_authored_floor_art:
 		return
 
-	# Deep dark void floor
-	draw_rect(Rect2(0, 0, 720, 1280), floor_background_color, true)
+	# Deep dark void floor covering the entire visible viewport around ARENA_CENTER (360, 640)
+	var vp_size := get_viewport_rect().size if is_inside_tree() else Vector2(720.0, 1280.0)
+	var bg_w := maxf(720.0, vp_size.x) + 120.0
+	var bg_h := maxf(1280.0, vp_size.y) + 120.0
+	draw_rect(Rect2(360.0 - bg_w * 0.5, 640.0 - bg_h * 0.5, bg_w, bg_h), floor_background_color, true)
 
 	# Beveled 2.5D stone tile grid
 	var tile_size := 75.0

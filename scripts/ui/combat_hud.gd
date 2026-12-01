@@ -469,13 +469,17 @@ func _on_potion_count_changed(count: int) -> void:
 	_refresh_potion_button_state()
 
 func _apply_safe_area() -> void:
-	var safe: Dictionary = SafeAreaHelperClass.get_safe_margins()
-	var top_inset: float = float(safe.get("top", 46.0))
-	var bot_inset: float = float(safe.get("bottom", 28.0))
-	var right_inset: float = float(safe.get("right", 14.0))
-	var left_inset: float = float(safe.get("left", 14.0))
-	var viewport_size := get_viewport_rect().size
-	var ui_scale := clampf(minf(viewport_size.x / 720.0, viewport_size.y / 1280.0), 0.82, 1.08)
+	var viewport_size := size
+	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+		viewport_size = get_viewport_rect().size
+	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+		viewport_size = Vector2(720.0, 1280.0)
+	var safe: Dictionary = SafeAreaHelperClass.get_safe_margins(viewport_size)
+	var top_inset: float = float(safe.get("top", 44.0))
+	var bot_inset: float = float(safe.get("bottom", 24.0))
+	var right_inset: float = float(safe.get("right", 12.0))
+	var left_inset: float = float(safe.get("left", 12.0))
+	var ui_scale := clampf(minf(viewport_size.x / 720.0, viewport_size.y / 1280.0), 0.78, 1.08)
 	var top_height := (212.0 if _last_boss_status_visible else 168.0) * ui_scale
 
 	var top_container := get_node_or_null("TopContainer") as Control

@@ -44,34 +44,46 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_energy"]
+content_margin_left = 32.0
+content_margin_top = 4.0
+content_margin_right = 24.0
+content_margin_bottom = 4.0
 texture = ExtResource("4_pe")
-texture_margin_left = 32.0
+texture_margin_left = 18.0
 texture_margin_top = 8.0
-texture_margin_right = 32.0
+texture_margin_right = 18.0
 texture_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_gold"]
+content_margin_left = 32.0
+content_margin_top = 4.0
+content_margin_right = 24.0
+content_margin_bottom = 4.0
 texture = ExtResource("5_pg")
-texture_margin_left = 32.0
+texture_margin_left = 18.0
 texture_margin_top = 8.0
-texture_margin_right = 32.0
+texture_margin_right = 18.0
 texture_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_gems"]
+content_margin_left = 32.0
+content_margin_top = 4.0
+content_margin_right = 24.0
+content_margin_bottom = 4.0
 texture = ExtResource("6_pd")
-texture_margin_left = 32.0
+texture_margin_left = 18.0
 texture_margin_top = 8.0
-texture_margin_right = 32.0
+texture_margin_right = 18.0
 texture_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_plus"]
 
 [node name="TopResourceBar" type="Control"]
-custom_minimum_size = Vector2(0, 116)
+custom_minimum_size = Vector2(0, 100)
 layout_mode = 3
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 116.0
+offset_bottom = 100.0
 grow_horizontal = 2
 script = ExtResource("1_scr")
 
@@ -113,9 +125,11 @@ visible = false
 layout_mode = 2
 
 [node name="LeftCluster" type="HBoxContainer" parent="HeaderContent"]
-custom_minimum_size = Vector2(276, 94)
+custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
-theme_override_constants/separation = 10
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.35
+theme_override_constants/separation = 12
 
 [node name="CartoucheBg" type="Panel" parent="HeaderContent/LeftCluster"]
 visible = false
@@ -130,22 +144,22 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="AvatarAnchor" type="Control" parent="HeaderContent/LeftCluster"]
-custom_minimum_size = Vector2(82, 82)
+custom_minimum_size = Vector2(68, 68)
 layout_mode = 2
 size_flags_vertical = 4
 
 [node name="AvatarFrame" type="Panel" parent="HeaderContent/LeftCluster/AvatarAnchor"]
-custom_minimum_size = Vector2(76, 76)
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -38.0
-offset_top = -38.0
-offset_right = 38.0
-offset_bottom = 38.0
+offset_left = -32.0
+offset_top = -32.0
+offset_right = 32.0
+offset_bottom = 32.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_avatar")
@@ -157,10 +171,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -32.0
-offset_top = -32.0
-offset_right = 32.0
-offset_bottom = 32.0
+offset_left = -28.0
+offset_top = -28.0
+offset_right = 28.0
+offset_bottom = 28.0
 grow_horizontal = 2
 grow_vertical = 2
 expand_mode = 1
@@ -209,8 +223,10 @@ alignment = 1
 [node name="PlayerNameLabel" type="Label" parent="HeaderContent/LeftCluster/InfoCluster"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.96, 1, 1)
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "Hunter Raven"
+clip_text = true
+text_overrun_behavior = 3
 
 [node name="PowerPill" type="HBoxContainer" parent="HeaderContent/LeftCluster/InfoCluster"]
 layout_mode = 2
@@ -218,16 +234,19 @@ layout_mode = 2
 [node name="PowerLabel" type="Label" parent="HeaderContent/LeftCluster/InfoCluster/PowerPill"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 15
 text = "⚔ 6,420"
 
 [node name="Spacer" type="Control" parent="HeaderContent"]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="RightCluster" type="HBoxContainer" parent="HeaderContent"]
 layout_mode = 2
-theme_override_constants/separation = 6
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+theme_override_constants/separation = 5
 
 [node name="CapsulesTex" type="TextureRect" parent="HeaderContent/RightCluster"]
 visible = false
@@ -237,8 +256,9 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="EnergyPill" type="PanelContainer" parent="HeaderContent/RightCluster"]
-custom_minimum_size = Vector2(142, 54)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 4
 theme_override_styles/panel = SubResource("StyleBoxTexture_energy")
 
@@ -273,8 +293,9 @@ flat = true
 text = ""
 
 [node name="GoldPill" type="PanelContainer" parent="HeaderContent/RightCluster"]
-custom_minimum_size = Vector2(134, 54)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 4
 theme_override_styles/panel = SubResource("StyleBoxTexture_gold")
 
@@ -309,8 +330,9 @@ flat = true
 text = ""
 
 [node name="GemsPill" type="PanelContainer" parent="HeaderContent/RightCluster"]
-custom_minimum_size = Vector2(130, 54)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 4
 theme_override_styles/panel = SubResource("StyleBoxTexture_gems")
 

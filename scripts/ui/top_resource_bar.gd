@@ -27,9 +27,11 @@ var player_power: int = 14850
 var player_level: int = 24
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(0, 116)
 	_apply_cartouche_frame()
 	_setup_signals()
+	_apply_responsive_layout()
+	if not resized.is_connected(_apply_responsive_layout):
+		resized.connect(_apply_responsive_layout)
 	refresh_display()
 	if SaveManager:
 		SaveManager.energy_changed.connect(func(_c, _m): refresh_display())
@@ -42,20 +44,63 @@ func _ready() -> void:
 
 func _apply_cartouche_frame() -> void:
 	var left_cluster := get_node_or_null("HeaderContent/LeftCluster") as Control
+	var header_content := get_node_or_null("HeaderContent") as Control
 	var crt_tex := TextureLoader.get_texture("res://assets/art/ui_header/profile_cartouche_left.png")
-	if not left_cluster or not crt_tex:
+	if not left_cluster or not header_content or not crt_tex:
 		return
-	var frame_rect := left_cluster.get_node_or_null("CartoucheFrameRect") as TextureRect
+	var frame_rect := get_node_or_null("CartoucheFrameRect") as TextureRect
 	if not frame_rect:
 		frame_rect = TextureRect.new()
 		frame_rect.name = "CartoucheFrameRect"
 		frame_rect.texture = crt_tex
 		frame_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		frame_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		frame_rect.stretch_mode = TextureRect.STRETCH_SCALE
 		frame_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		left_cluster.add_child(frame_rect)
-		left_cluster.move_child(frame_rect, 0)
-		frame_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		add_child(frame_rect)
+		move_child(frame_rect, 1)
+	_sync_cartouche_rect()
+
+func _sync_cartouche_rect() -> void:
+	var left_cluster := get_node_or_null("HeaderContent/LeftCluster") as Control
+	var header_content := get_node_or_null("HeaderContent") as Control
+	var frame_rect := get_node_or_null("CartoucheFrameRect") as TextureRect
+	if left_cluster and header_content and frame_rect:
+		frame_rect.position = header_content.position + left_cluster.position
+		frame_rect.size = left_cluster.size
+
+func _apply_responsive_layout() -> void:
+	var w := size.x if size.x > 0.0 else get_viewport_rect().size.x
+	var h := size.y if size.y > 0.0 else custom_minimum_size.y
+	if w <= 0.0:
+		w = 720.0
+	if h <= 0.0:
+		h = 106.0
+	var compact := w < 620.0 or h < 94.0
+	var avatar_box := clampf(h * 0.68, 52.0, 72.0)
+	var avatar_anchor := get_node_or_null("HeaderContent/LeftCluster/AvatarAnchor") as Control
+	if avatar_anchor:
+		avatar_anchor.custom_minimum_size = Vector2(avatar_box, avatar_box)
+	var avatar_frame := get_node_or_null("HeaderContent/LeftCluster/AvatarAnchor/AvatarFrame") as Control
+	if avatar_frame:
+		var frame_sz := avatar_box - 4.0
+		avatar_frame.custom_minimum_size = Vector2(frame_sz, frame_sz)
+		avatar_frame.offset_left = -frame_sz * 0.5
+		avatar_frame.offset_top = -frame_sz * 0.5
+		avatar_frame.offset_right = frame_sz * 0.5
+		avatar_frame.offset_bottom = frame_sz * 0.5
+	var pill_h := clampf(h * 0.46, 38.0, 50.0)
+	for pill_name in ["EnergyPill", "GoldPill", "GemsPill"]:
+		var pill := get_node_or_null("HeaderContent/RightCluster/" + pill_name) as Control
+		if pill:
+			pill.custom_minimum_size.y = pill_h
+	if name_label:
+		name_label.add_theme_font_size_override("font_size", 15 if compact else 18)
+	if power_label:
+		power_label.add_theme_font_size_override("font_size", 13 if compact else 15)
+	for lbl in [energy_label, gold_label, gems_label]:
+		if lbl:
+			lbl.add_theme_font_size_override("font_size", 13 if compact else 15)
+	call_deferred("_sync_cartouche_rect")
 
 func _setup_signals() -> void:
 	var btn_energy := $HeaderContent/RightCluster/EnergyPill/HBox/PlusBtn as Button
@@ -72,7 +117,7 @@ func _setup_signals() -> void:
 
 func refresh_display() -> void:
 	var lvl: int = SaveManager.player_level if SaveManager else 1
-	var p_name: String = SaveManager.player_name if SaveManager else "Hunter Raven"
+	var p_name: String = SaveManager.player_name if (SaveManager and not SaveManager.player_name.strip_edges().is_empty()) else "WANDERER"
 	var power: int = SaveManager.calculate_combat_power() if SaveManager else 6420
 	var cur_eng: int = SaveManager.energy if SaveManager else 45
 	var max_eng: int = SaveManager.max_energy if SaveManager else 50

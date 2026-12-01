@@ -4,15 +4,15 @@ extends Control
 signal campaign_requested()
 signal missions_requested()
 
-@onready var patrol_status: Label = $Content/PatrolCard/PatrolStatus
-@onready var patrol_button: Button = $Content/PatrolCard/PatrolButton
+@onready var patrol_status: Label = $ScrollContainer/Content/PatrolCard/VBox/PatrolStatus
+@onready var patrol_button: Button = $ScrollContainer/Content/PatrolCard/VBox/PatrolButton
 
 var _patrol_refresh_elapsed: float = 0.0
 
 func _ready() -> void:
 	_refresh_patrol()
-	var tower_button := get_node_or_null("Content/TowerCard/VBox/TowerButton") as Button
-	var missions_button := get_node_or_null("Content/MissionsCard/VBox/MissionsButton") as Button
+	var tower_button := get_node_or_null("ScrollContainer/Content/TowerCard/VBox/TowerButton") as Button
+	var missions_button := get_node_or_null("ScrollContainer/Content/MissionsCard/VBox/MissionsButton") as Button
 	if tower_button:
 		tower_button.pressed.connect(func(): campaign_requested.emit())
 	if missions_button:

@@ -16,6 +16,8 @@ signal intro_completed()
 @export var profile_pill_label: Label
 @export var version_label: Label
 
+const SafeAreaHelperClass = preload("res://scripts/ui/safe_area_helper.gd")
+
 var _has_proceeded: bool = false
 var _entrance_tween: Tween = null
 var _progress_tween: Tween = null
@@ -28,6 +30,11 @@ func _ready() -> void:
 		btn_skip.pressed.connect(_on_proceed)
 
 	_refresh_profile_badge()
+	_apply_responsive_layout()
+	if not resized.is_connected(_apply_responsive_layout):
+		resized.connect(_apply_responsive_layout)
+	if not get_tree().root.size_changed.is_connected(_apply_responsive_layout):
+		get_tree().root.size_changed.connect(_apply_responsive_layout)
 
 	if AudioManager:
 		AudioManager.play_ambience(true)
@@ -36,6 +43,50 @@ func _ready() -> void:
 	_animate_entrance()
 	_animate_loading_seal()
 	_start_prompt_pulse()
+
+func _apply_responsive_layout() -> void:
+	var vp := size
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		vp = get_viewport_rect().size
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		return
+	var safe: Dictionary = SafeAreaHelperClass.get_safe_margins(vp)
+	var top_inset := float(safe.get("top", 24.0))
+	var bot_inset := float(safe.get("bottom", 20.0))
+	var left_inset := float(safe.get("left", 14.0))
+	var right_inset := float(safe.get("right", 14.0))
+
+	var top_bar := get_node_or_null("TopBar") as Control
+	if top_bar:
+		top_bar.offset_top = top_inset + 6.0
+		top_bar.offset_bottom = top_inset + 50.0
+		top_bar.offset_left = left_inset + 10.0
+		top_bar.offset_right = -(right_inset + 10.0)
+
+	var header_block := get_node_or_null("HeaderLogoBlock") as Control
+	if header_block:
+		var logo_w := clampf(vp.x - left_inset - right_inset - 40.0, 260.0, 520.0)
+		var logo_h := clampf(vp.y * 0.20, 140.0, 260.0)
+		header_block.offset_left = -logo_w * 0.5
+		header_block.offset_right = logo_w * 0.5
+		header_block.offset_top = top_inset + 44.0
+		header_block.offset_bottom = top_inset + 44.0 + logo_h + 44.0
+		if logo_rect:
+			logo_rect.custom_minimum_size = Vector2(logo_w, logo_h)
+			logo_rect.pivot_offset = Vector2(logo_w * 0.5, logo_h * 0.5)
+
+	var bottom_block := get_node_or_null("BottomBlock") as Control
+	if bottom_block:
+		var side_pad := clampf(vp.x * 0.08, 24.0, 72.0)
+		bottom_block.offset_left = maxf(left_inset + 12.0, side_pad)
+		bottom_block.offset_right = -maxf(right_inset + 12.0, side_pad)
+		bottom_block.offset_bottom = -maxf(20.0, bot_inset + 8.0)
+		bottom_block.offset_top = -(maxf(20.0, bot_inset + 8.0) + clampf(vp.y * 0.25, 220.0, 310.0))
+
+	var embers := get_node_or_null("EmberParticles") as CPUParticles2D
+	if embers:
+		embers.position = Vector2(vp.x * 0.5, vp.y - 20.0)
+		embers.emission_rect_extents = Vector2(vp.x * 0.48, 20.0)
 
 
 func _exit_tree() -> void:

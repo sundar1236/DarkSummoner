@@ -20,6 +20,7 @@ func _ready() -> void:
 	await test_pause_inventory_interaction()
 	await test_back_navigation_and_screen_leave_flows()
 	await test_responsive_menu_navigation_and_name_setup()
+	await test_adaptive_fullscreen_layout_matrix()
 	
 	print("\n==================================================")
 	print("  PHASE 4 TEST RESULTS: %d PASSED, %d FAILED" % [passed, failed])
@@ -140,7 +141,7 @@ func test_main_shell_orchestration() -> void:
 	shell.nav_dock.select_tab(4)
 	await get_tree().process_frame
 	assert_test(shell.screen_sanctuary.visible, "Events tab opens dedicated Events page")
-	assert_test(shell.screen_sanctuary.get_node("Content/EventsTitle").text == "ABYSSAL EVENTS", "Events page no longer displays champion selection")
+	assert_test(shell.screen_sanctuary.get_node("ScrollContainer/Content/EventsTitle").text == "ABYSSAL EVENTS", "Events page no longer displays champion selection")
 	shell.nav_dock.select_tab(2)
 	await get_tree().process_frame
 
@@ -677,4 +678,76 @@ func test_responsive_menu_navigation_and_name_setup() -> void:
 	assert_test(name_card.custom_minimum_size.x >= 240.0, "Name setup card preserves a readable minimum width")
 	assert_test(name_modal.btn_confirm != null and name_modal.name_input.max_length == 16, "First-run name setup retains validation and a clear confirm action")
 	name_modal.queue_free()
+	await get_tree().process_frame
+
+# ---------------------------------------------------------------------
+# 11. Adaptive Full-Screen Layout & Safe-Area Validation Matrix (Task 22)
+# ---------------------------------------------------------------------
+func test_adaptive_fullscreen_layout_matrix() -> void:
+	print("--- 11. Adaptive Full-Screen Layout & Safe-Area Matrix ---")
+	assert_test(
+		ProjectSettings.get_setting("display/window/stretch/aspect", "") == "expand",
+		"Stretch aspect is set to expand so mobile aspect ratios fill the screen"
+	)
+
+	var safe_script := load("res://scripts/ui/safe_area_helper.gd")
+	var notched: Dictionary = safe_script.compute_safe_margins(
+		Vector2i(1080, 2400),
+		Rect2i(0, 96, 1080, 2244),
+		Vector2(720.0, 1600.0),
+		true
+	)
+	assert_test(absf(float(notched.get("top", 0.0)) - 64.0) < 1.0, "Notch cutout scales accurately into viewport top margin")
+	assert_test(absf(float(notched.get("bottom", 0.0)) - 40.0) < 1.0, "Gesture bar cutout scales accurately into viewport bottom margin")
+
+	var sv := SubViewport.new()
+	sv.size = Vector2i(720, 1600)
+	add_child(sv)
+	var shell_scene := load("res://scenes/main/main_shell.tscn") as PackedScene
+	var shell := shell_scene.instantiate() as MainShellUI
+	sv.add_child(shell)
+	await get_tree().process_frame
+
+	var matrix := [
+		Vector2i(720, 1280),
+		Vector2i(720, 1560),
+		Vector2i(720, 1600),
+		Vector2i(720, 1680),
+		Vector2i(960, 1280),
+		Vector2i(720, 960),
+		Vector2i(1080, 960),
+	]
+	var all_matrix_ok := true
+	for vp_i in matrix:
+		sv.size = vp_i
+		shell.size = Vector2(vp_i)
+		shell._apply_safe_area()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var top_r: Rect2 = (shell.get_node("TopResourceBar") as Control).get_rect()
+		var scr_r: Rect2 = (shell.get_node("ScreensContainer") as Control).get_rect()
+		var nav_r: Rect2 = (shell.get_node("BottomNavDock") as Control).get_rect()
+		if top_r.end.y > scr_r.position.y + 0.5 or scr_r.end.y > nav_r.position.y + 0.5:
+			all_matrix_ok = false
+		var gems_pill := shell.get_node("TopResourceBar/HeaderContent/RightCluster/GemsPill") as Control
+		if gems_pill.global_position.x + gems_pill.size.x > top_r.end.x + 1.0:
+			all_matrix_ok = false
+		shell._switch_to_tab(2)
+		await get_tree().process_frame
+		var camp := shell.get_node("ScreensContainer/CampaignScreen") as Control
+		var chap_hdr := camp.get_node("IslandStage/ChapterHeader") as Control
+		var right_sb := camp.get_node("RightSidebar") as Control
+		var start_btn := camp.get_node("BottomControls/MainActionRow/StartButton") as Control
+		if chap_hdr.get_global_rect().intersects(right_sb.get_global_rect()):
+			all_matrix_ok = false
+		if start_btn.get_global_rect().end.y > scr_r.end.y + 1.0:
+			all_matrix_ok = false
+		shell._switch_to_tab(3)
+		await get_tree().process_frame
+		var col_grid := shell.get_node("ScreensContainer/CollectibleScreen/ScrollContainer/CardGrid") as Control
+		if col_grid.get_global_rect().end.x > scr_r.end.x + 2.0:
+			all_matrix_ok = false
+
+	assert_test(all_matrix_ok, "MainShell, TopResourceBar, Campaign, Collectible, and BottomNav fit cleanly across 7 aspect ratios")
+	sv.queue_free()
 	await get_tree().process_frame

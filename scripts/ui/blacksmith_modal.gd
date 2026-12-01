@@ -15,6 +15,8 @@ signal closed()
 @export var lbl_gold_balance: Label
 @export var shop_items_container: VBoxContainer
 
+const SafeAreaHelperClass = preload("res://scripts/ui/safe_area_helper.gd")
+
 func _ready() -> void:
 	if btn_close:
 		btn_close.pressed.connect(func():
@@ -35,10 +37,39 @@ func _ready() -> void:
 	if btn_upgrade_amulet:
 		btn_upgrade_amulet.pressed.connect(func(): _upgrade_slot("amulet"))
 		
+	_apply_responsive_layout()
+	if not resized.is_connected(_apply_responsive_layout):
+		resized.connect(_apply_responsive_layout)
+	if not get_tree().root.size_changed.is_connected(_apply_responsive_layout):
+		get_tree().root.size_changed.connect(_apply_responsive_layout)
 	refresh_modal()
 	if SaveManager:
 		SaveManager.gold_changed.connect(func(_g): refresh_modal())
 		SaveManager.profile_changed.connect(refresh_modal)
+
+func _apply_responsive_layout() -> void:
+	var vp := size if size.x > 0.0 and size.y > 0.0 else get_viewport_rect().size
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		return
+	var safe: Dictionary = SafeAreaHelperClass.get_safe_margins(vp)
+	var avail_h := maxf(460.0, vp.y - float(safe.get("top", 24.0)) - float(safe.get("bottom", 20.0)) - 24.0)
+	var card_w := clampf(vp.x - float(safe.get("left", 14.0)) - float(safe.get("right", 14.0)) - 16.0, 300.0, 560.0)
+	var card := get_node_or_null("CenterContainer/Card") as Control
+	if card:
+		card.custom_minimum_size = Vector2(card_w, 0.0)
+	var compact := avail_h < 780.0
+	var btn_w := clampf(card_w - 48.0, 240.0, 440.0)
+	var btn_h := 42.0 if compact else 52.0
+	for btn in [btn_upgrade_weapon, btn_upgrade_armor, btn_upgrade_ring, btn_upgrade_helmet, btn_upgrade_boots, btn_upgrade_amulet]:
+		if btn:
+			btn.custom_minimum_size = Vector2(btn_w, btn_h)
+			btn.add_theme_font_size_override("font_size", 16 if compact else 18)
+	var vbox := get_node_or_null("CenterContainer/Card/VBox") as VBoxContainer
+	if vbox:
+		vbox.add_theme_constant_override("separation", 8 if compact else 12)
+	var shop_scroll := get_node_or_null("CenterContainer/Card/VBox/ShopScroll") as Control
+	if shop_scroll:
+		shop_scroll.custom_minimum_size = Vector2(btn_w, clampf(avail_h * 0.18, 96.0, 160.0))
 
 func open_modal() -> void:
 	visible = true

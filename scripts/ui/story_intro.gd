@@ -18,6 +18,7 @@ signal story_completed()
 @export var btn_next: Button
 @export var progress_bar: ProgressBar
 
+const SafeAreaHelperClass = preload("res://scripts/ui/safe_area_helper.gd")
 const ACT_DURATION: float = 10.0
 
 var current_act_index: int = 0
@@ -71,6 +72,29 @@ func _ready() -> void:
 		btn_skip.pressed.connect(_finish_story)
 	if btn_next and not btn_next.pressed.is_connected(_on_next_pressed):
 		btn_next.pressed.connect(_on_next_pressed)
+	_apply_responsive_layout()
+	if not resized.is_connected(_apply_responsive_layout):
+		resized.connect(_apply_responsive_layout)
+	if not get_tree().root.size_changed.is_connected(_apply_responsive_layout):
+		get_tree().root.size_changed.connect(_apply_responsive_layout)
+
+func _apply_responsive_layout() -> void:
+	var vp := size
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		vp = get_viewport_rect().size
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		return
+	var safe: Dictionary = SafeAreaHelperClass.get_safe_margins(vp)
+	var main_margin := get_node_or_null("MainMargin") as MarginContainer
+	if main_margin:
+		var side_pad := roundi(clampf(vp.x * 0.04, 16.0, 48.0))
+		main_margin.add_theme_constant_override("margin_left", maxi(roundi(float(safe.get("left", 14.0))), side_pad))
+		main_margin.add_theme_constant_override("margin_right", maxi(roundi(float(safe.get("right", 14.0))), side_pad))
+		main_margin.add_theme_constant_override("margin_top", roundi(float(safe.get("top", 24.0))))
+		main_margin.add_theme_constant_override("margin_bottom", roundi(float(safe.get("bottom", 20.0))))
+	var illus := get_node_or_null("MainMargin/MainVBox/IllustrationFrame") as Control
+	if illus:
+		illus.custom_minimum_size.y = clampf(vp.y * 0.30, 170.0, 380.0)
 
 
 func _exit_tree() -> void:

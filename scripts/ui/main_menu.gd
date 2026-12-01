@@ -33,6 +33,8 @@ func _ready() -> void:
 	_setup_signals()
 	_refresh_state()
 	_apply_responsive_layout()
+	if not resized.is_connected(_apply_responsive_layout):
+		resized.connect(_apply_responsive_layout)
 	if not get_tree().root.size_changed.is_connected(_apply_responsive_layout):
 		get_tree().root.size_changed.connect(_apply_responsive_layout)
 	
@@ -42,20 +44,30 @@ func _ready() -> void:
 	)
 
 func _apply_responsive_layout() -> void:
-	var viewport_size := get_viewport_rect().size
+	var viewport_size := size
+	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+		viewport_size = get_viewport_rect().size
 	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
 		return
-	var safe: Dictionary = SafeAreaHelperClass.get_safe_margins()
+	var safe: Dictionary = SafeAreaHelperClass.get_safe_margins(viewport_size)
 	var top_inset := float(safe.get("top", 24.0))
 	var bottom_inset := float(safe.get("bottom", 16.0))
+	var left_inset := float(safe.get("left", 12.0))
+	var right_inset := float(safe.get("right", 12.0))
 	_layout_scale = clampf(minf(viewport_size.x / 720.0, viewport_size.y / 1280.0), 0.72, 1.0)
 	var layout := get_node_or_null("MainLayout") as VBoxContainer
 	if layout:
-		layout.offset_left = 16.0
-		layout.offset_right = -16.0
+		var max_layout_w := minf(viewport_size.x - left_inset - right_inset - 12.0, 760.0)
+		var side_x := (viewport_size.x - max_layout_w) * 0.5
+		layout.offset_left = side_x
+		layout.offset_right = -side_x
 		layout.offset_top = maxf(16.0, top_inset)
 		layout.offset_bottom = -maxf(12.0, bottom_inset)
 		layout.add_theme_constant_override("separation", roundi(12.0 * _layout_scale))
+	var sparks := get_node_or_null("Sparks") as CPUParticles2D
+	if sparks:
+		sparks.position = Vector2(viewport_size.x * 0.5, viewport_size.y - 20.0)
+		sparks.emission_rect_extents = Vector2(viewport_size.x * 0.48, 10.0)
 	if logo_rect:
 		logo_rect.custom_minimum_size.y = clampf(viewport_size.y * 0.145, 112.0, 180.0)
 	if hero_pedestal:

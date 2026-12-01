@@ -35,6 +35,9 @@ var _toast_label: Label = null
 func _ready() -> void:
 	_setup_buttons()
 	_setup_toast_label()
+	_apply_responsive_layout()
+	if not resized.is_connected(_apply_responsive_layout):
+		resized.connect(_apply_responsive_layout)
 	visibility_changed.connect(func():
 		if is_visible_in_tree():
 			_refresh_daily_missions()
@@ -67,10 +70,14 @@ func _setup_toast_label() -> void:
 	_toast_label = Label.new()
 	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_toast_label.custom_minimum_size = Vector2(400, 48)
-	_toast_label.anchors_preset = PRESET_CENTER
-	_toast_label.position = Vector2(160, 460)
-	_toast_label.add_theme_font_size_override("font_size", 16)
+	_toast_label.custom_minimum_size = Vector2(320, 44)
+	_toast_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_toast_label.offset_left = -190.0
+	_toast_label.offset_right = 190.0
+	_toast_label.offset_top = -114.0
+	_toast_label.offset_bottom = -68.0
+	_toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_toast_label.add_theme_font_size_override("font_size", 15)
 	_toast_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.45, 1.0))
 	_toast_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
 	
@@ -83,6 +90,32 @@ func _setup_toast_label() -> void:
 	_toast_label.visible = false
 	_toast_label.z_index = 50
 	add_child(_toast_label)
+
+func _apply_responsive_layout() -> void:
+	var avail_w := size.x if size.x > 0.0 else get_viewport_rect().size.x
+	if avail_w <= 0.0:
+		avail_w = 692.0
+	var grid := get_node_or_null("ScrollContainer/VBox/DailyShopSection/Grid3x2") as GridContainer
+	if grid:
+		var cols := 2 if avail_w < 540.0 else (4 if avail_w >= 880.0 else 3)
+		grid.columns = cols
+		for child in grid.get_children():
+			if child is Control:
+				child.custom_minimum_size.x = 0.0
+				var buy_btn := child.get_node_or_null("VBox/Btn") as Button
+				if buy_btn:
+					buy_btn.custom_minimum_size.x = 128.0 if cols == 2 or avail_w < 640.0 else 152.0
+	var subtabs_hbox := get_node_or_null("BottomSubTabs/HBox") as HBoxContainer
+	if subtabs_hbox:
+		var compact := avail_w < 620.0
+		subtabs_hbox.add_theme_constant_override("separation", 6 if compact else 12)
+		for child in subtabs_hbox.get_children():
+			if child is Button:
+				child.add_theme_font_size_override("font_size", 13 if compact else 15)
+	if _toast_label:
+		var half_w := clampf((avail_w - 40.0) * 0.5, 130.0, 210.0)
+		_toast_label.offset_left = -half_w
+		_toast_label.offset_right = half_w
 
 func show_toast(text: String) -> void:
 	if not _toast_label: return

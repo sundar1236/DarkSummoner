@@ -161,6 +161,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.88, 0.9, 0.96, 1)
 theme_override_font_sizes/font_size = 14
 text = "Clear five levels, defeat Lord Malakar, and unlock the next floor."
+autowrap_mode = 3
 
 [node name="Dots" type="Label" parent="TopBannerSection/EventBanner/HBox"]
 visible = false
@@ -293,7 +294,7 @@ theme_override_font_sizes/font_size = 30
 text = "‹"
 
 [node name="ChapterShield" type="PanelContainer" parent="IslandStage/ChapterHeader/FloorSelectorRow"]
-custom_minimum_size = Vector2(464, 58)
+custom_minimum_size = Vector2(260, 52)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_styles/panel = SubResource("StyleBoxTexture_shield")
@@ -305,6 +306,8 @@ theme_override_font_sizes/font_size = 19
 text = "FLOOR 01  •  ABYSSAL RUINS"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
 
 [node name="NextFloorButton" type="Button" parent="IslandStage/ChapterHeader/FloorSelectorRow"]
 custom_minimum_size = Vector2(48, 58)
@@ -355,39 +358,42 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="DifficultyScrollBg" type="PanelContainer" parent="IslandStage/ChapterHeader"]
-custom_minimum_size = Vector2(448, 48)
+custom_minimum_size = Vector2(300, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_styles/panel = SubResource("StyleBoxTexture_scroll")
 
 [node name="DifficultyHBox" type="HBoxContainer" parent="IslandStage/ChapterHeader"]
-custom_minimum_size = Vector2(420, 44)
+custom_minimum_size = Vector2(280, 40)
 layout_mode = 2
 size_flags_horizontal = 4
 alignment = 1
-theme_override_constants/separation = 8
+theme_override_constants/separation = 6
 
 [node name="BtnNormal" type="Button" parent="IslandStage/ChapterHeader/DifficultyHBox"]
-custom_minimum_size = Vector2(130, 38)
+custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
+size_flags_horizontal = 3
 focus_mode = 0
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxEmpty_diff")
 text = "Normal 1.0x"
 
 [node name="BtnHard" type="Button" parent="IslandStage/ChapterHeader/DifficultyHBox"]
-custom_minimum_size = Vector2(130, 38)
+custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
+size_flags_horizontal = 3
 focus_mode = 0
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxEmpty_diff")
 text = "Hard 1.5x"
 
 [node name="BtnTorment" type="Button" parent="IslandStage/ChapterHeader/DifficultyHBox"]
-custom_minimum_size = Vector2(130, 38)
+custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
+size_flags_horizontal = 3
 focus_mode = 0
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxEmpty_diff")
 text = "Torment 2.0x"
 

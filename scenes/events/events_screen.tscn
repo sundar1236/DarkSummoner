@@ -17,111 +17,120 @@ anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.035, 0.025, 0.07, 1)
 
-[node name="Content" type="VBoxContainer" parent="."]
+[node name="ScrollContainer" type="ScrollContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 18.0
-offset_top = 18.0
-offset_right = -18.0
-offset_bottom = -18.0
+offset_left = 16.0
+offset_top = 12.0
+offset_right = -16.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
+
+[node name="Content" type="VBoxContainer" parent="ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 14
 
-[node name="EventsTitle" type="Label" parent="Content"]
+[node name="EventsTitle" type="Label" parent="ScrollContainer/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.82, 0.35, 1)
 theme_override_font_sizes/font_size = 26
 text = "ABYSSAL EVENTS"
 horizontal_alignment = 1
 
-[node name="Subtitle" type="Label" parent="Content"]
+[node name="Subtitle" type="Label" parent="ScrollContainer/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.72, 0.7, 0.83, 1)
 theme_override_font_sizes/font_size = 15
 text = "Expeditions, daily objectives, and rewards"
 horizontal_alignment = 1
 
-[node name="TowerCard" type="PanelContainer" parent="Content"]
-custom_minimum_size = Vector2(0, 174)
+[node name="TowerCard" type="PanelContainer" parent="ScrollContainer/Content"]
+custom_minimum_size = Vector2(0, 168)
 layout_mode = 2
 
-[node name="VBox" type="VBoxContainer" parent="Content/TowerCard"]
+[node name="VBox" type="VBoxContainer" parent="ScrollContainer/Content/TowerCard"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Heading" type="Label" parent="Content/TowerCard/VBox"]
+[node name="Heading" type="Label" parent="ScrollContainer/Content/TowerCard/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.88, 0.75, 1, 1)
 theme_override_font_sizes/font_size = 20
 text = "🏰  TOWER EXPEDITION"
 
-[node name="Details" type="Label" parent="Content/TowerCard/VBox"]
+[node name="Details" type="Label" parent="ScrollContainer/Content/TowerCard/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_colors/font_color = Color(0.86, 0.84, 0.9, 1)
 text = "Advance through the Abyssal floors, face elite encounters, and defeat each floor boss. Your campaign progress is saved."
 autowrap_mode = 3
 
-[node name="TowerButton" type="Button" parent="Content/TowerCard/VBox"]
+[node name="TowerButton" type="Button" parent="ScrollContainer/Content/TowerCard/VBox"]
 custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 text = "OPEN CAMPAIGN"
 
-[node name="MissionsCard" type="PanelContainer" parent="Content"]
+[node name="MissionsCard" type="PanelContainer" parent="ScrollContainer/Content"]
 custom_minimum_size = Vector2(0, 150)
 layout_mode = 2
 
-[node name="VBox" type="VBoxContainer" parent="Content/MissionsCard"]
+[node name="VBox" type="VBoxContainer" parent="ScrollContainer/Content/MissionsCard"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Heading" type="Label" parent="Content/MissionsCard/VBox"]
+[node name="Heading" type="Label" parent="ScrollContainer/Content/MissionsCard/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.92, 0.72, 1)
 theme_override_font_sizes/font_size = 20
 text = "📜  DAILY MISSIONS & ACHIEVEMENTS"
 
-[node name="Details" type="Label" parent="Content/MissionsCard/VBox"]
+[node name="Details" type="Label" parent="ScrollContainer/Content/MissionsCard/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_colors/font_color = Color(0.86, 0.84, 0.9, 1)
 text = "Track objectives, collect completed mission rewards, and view your long-term achievements."
 autowrap_mode = 3
 
-[node name="MissionsButton" type="Button" parent="Content/MissionsCard/VBox"]
+[node name="MissionsButton" type="Button" parent="ScrollContainer/Content/MissionsCard/VBox"]
 custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 text = "VIEW OBJECTIVES"
 
-[node name="PatrolCard" type="PanelContainer" parent="Content"]
-custom_minimum_size = Vector2(0, 174)
+[node name="PatrolCard" type="PanelContainer" parent="ScrollContainer/Content"]
+custom_minimum_size = Vector2(0, 168)
 layout_mode = 2
 
-[node name="VBox" type="VBoxContainer" parent="Content/PatrolCard"]
+[node name="VBox" type="VBoxContainer" parent="ScrollContainer/Content/PatrolCard"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Heading" type="Label" parent="Content/PatrolCard/VBox"]
+[node name="Heading" type="Label" parent="ScrollContainer/Content/PatrolCard/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.75, 0.35, 1)
 theme_override_font_sizes/font_size = 20
 text = "🗡  PATROL REWARDS"
 
-[node name="PatrolStatus" type="Label" parent="Content/PatrolCard"]
+[node name="PatrolStatus" type="Label" parent="ScrollContainer/Content/PatrolCard/VBox"]
 layout_mode = 2
+size_flags_vertical = 3
 theme_override_colors/font_color = Color(0.86, 0.84, 0.9, 1)
 text = "Checking patrol reward..."
 autowrap_mode = 3
 
-[node name="PatrolButton" type="Button" parent="Content/PatrolCard"]
+[node name="PatrolButton" type="Button" parent="ScrollContainer/Content/PatrolCard/VBox"]
 custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 text = "CLAIM GOLD"
 
-[node name="Footer" type="Label" parent="Content"]
+[node name="Footer" type="Label" parent="ScrollContainer/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.58, 0.56, 0.68, 1)
 theme_override_font_sizes/font_size = 13
 text = "Event content is connected to existing game systems."
 horizontal_alignment = 1
+autowrap_mode = 3

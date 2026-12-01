@@ -24,15 +24,22 @@ func _ready() -> void:
 		btn_artifact.tooltip_text = "Ancient Artifacts are not available in this build."
 	_setup_card_clicks()
 	_setup_toast_label()
+	_apply_responsive_layout()
+	if not resized.is_connected(_apply_responsive_layout):
+		resized.connect(_apply_responsive_layout)
 	_set_mode(true)
 
 func _setup_toast_label() -> void:
 	_toast_label = Label.new()
 	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_toast_label.custom_minimum_size = Vector2(460, 52)
-	_toast_label.anchors_preset = PRESET_CENTER
-	_toast_label.position = Vector2(130, 480)
+	_toast_label.custom_minimum_size = Vector2(320, 46)
+	_toast_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_toast_label.offset_left = -210.0
+	_toast_label.offset_right = 210.0
+	_toast_label.offset_top = -68.0
+	_toast_label.offset_bottom = -20.0
+	_toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_toast_label.add_theme_font_size_override("font_size", 15)
 	_toast_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.45, 1.0))
 	_toast_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
@@ -46,6 +53,28 @@ func _setup_toast_label() -> void:
 	_toast_label.visible = false
 	_toast_label.z_index = 50
 	add_child(_toast_label)
+
+func _apply_responsive_layout() -> void:
+	var avail_w := size.x if size.x > 0.0 else get_viewport_rect().size.x
+	if avail_w <= 0.0:
+		avail_w = 692.0
+	if grid_container:
+		var cols := 2 if avail_w < 440.0 else (3 if avail_w < 610.0 else (5 if avail_w >= 880.0 else 4))
+		grid_container.columns = cols
+		for child in grid_container.get_children():
+			if child is Control:
+				child.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				child.custom_minimum_size = Vector2(0, 196 if cols <= 3 else 206)
+	var pill := get_node_or_null("SubNav/PillToggle") as Control
+	if pill:
+		var pill_w := clampf(avail_w - 40.0, 260.0, 360.0)
+		pill.custom_minimum_size.x = pill_w
+		pill.offset_left = -pill_w * 0.5
+		pill.offset_right = pill_w * 0.5
+	if _toast_label:
+		var half_w := clampf((avail_w - 40.0) * 0.5, 130.0, 230.0)
+		_toast_label.offset_left = -half_w
+		_toast_label.offset_right = half_w
 
 func show_toast(text: String) -> void:
 	if not _toast_label: return
@@ -89,6 +118,8 @@ func _setup_card_clicks() -> void:
 		var title_label := card.get_node_or_null("VBox/Title") as Label
 		if title_label:
 			title_label.text = str(info.name) + (" · Lv.%d" % card_level if card_level > 0 else " · NOT ACQUIRED")
+			title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			title_label.add_theme_font_size_override("font_size", 15)
 		card.tooltip_text = str(info.desc)
 
 		card.gui_input.connect(func(ev: InputEvent):

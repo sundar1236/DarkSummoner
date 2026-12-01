@@ -354,7 +354,7 @@ theme_override_constants/v_separation = 10
 columns = 3
 
 [node name="Item1" type="PanelContainer" parent="ScrollContainer/VBox/DailyShopSection/Grid3x2"]
-custom_minimum_size = Vector2(220, 222)
+custom_minimum_size = Vector2(0, 200)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBoxTexture_card20")
@@ -410,7 +410,7 @@ theme_override_styles/disabled = SubResource("StyleBoxTexture_btn_disabled")
 text = "🪙 80 Gold"
 
 [node name="Item2" type="PanelContainer" parent="ScrollContainer/VBox/DailyShopSection/Grid3x2"]
-custom_minimum_size = Vector2(220, 222)
+custom_minimum_size = Vector2(0, 200)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBoxTexture_card20")
@@ -466,7 +466,7 @@ theme_override_styles/disabled = SubResource("StyleBoxTexture_btn_disabled")
 text = "🪙 100 Gold"
 
 [node name="Item3" type="PanelContainer" parent="ScrollContainer/VBox/DailyShopSection/Grid3x2"]
-custom_minimum_size = Vector2(220, 222)
+custom_minimum_size = Vector2(0, 200)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBoxTexture_cardgold")
@@ -532,7 +532,7 @@ theme_override_styles/disabled = SubResource("StyleBoxTexture_btn_disabled")
 text = "💎 50 Gems"
 
 [node name="Item4" type="PanelContainer" parent="ScrollContainer/VBox/DailyShopSection/Grid3x2"]
-custom_minimum_size = Vector2(220, 222)
+custom_minimum_size = Vector2(0, 200)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBoxTexture_card20")
@@ -588,7 +588,7 @@ theme_override_styles/disabled = SubResource("StyleBoxTexture_btn_disabled")
 text = "💎 120 Gems"
 
 [node name="Item5" type="PanelContainer" parent="ScrollContainer/VBox/DailyShopSection/Grid3x2"]
-custom_minimum_size = Vector2(220, 222)
+custom_minimum_size = Vector2(0, 200)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBoxTexture_cardgold")
@@ -654,7 +654,7 @@ theme_override_styles/disabled = SubResource("StyleBoxTexture_btn_disabled")
 text = "Claim Free"
 
 [node name="Item6" type="PanelContainer" parent="ScrollContainer/VBox/DailyShopSection/Grid3x2"]
-custom_minimum_size = Vector2(220, 222)
+custom_minimum_size = Vector2(0, 200)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBoxTexture_card25")

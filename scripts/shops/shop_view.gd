@@ -16,6 +16,8 @@ signal settings_requested()
 @export var btn_leave: Button
 @export var btn_altar: Button
 
+const SafeAreaHelperClass = preload("res://scripts/ui/safe_area_helper.gd")
+
 var current_category: String = "blacksmith"
 var btn_menu: Button = null
 
@@ -32,6 +34,23 @@ func _ready() -> void:
 	_setup_signals()
 	_update_category("blacksmith")
 	_refresh_gold_label()
+	_apply_responsive_layout()
+	if not resized.is_connected(_apply_responsive_layout):
+		resized.connect(_apply_responsive_layout)
+	if not get_tree().root.size_changed.is_connected(_apply_responsive_layout):
+		get_tree().root.size_changed.connect(_apply_responsive_layout)
+
+func _apply_responsive_layout() -> void:
+	var vp := size if size.x > 0.0 and size.y > 0.0 else get_viewport_rect().size
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		return
+	var safe: Dictionary = SafeAreaHelperClass.get_safe_margins(vp)
+	var vbox := get_node_or_null("VBox") as Control
+	if vbox:
+		vbox.offset_left = float(safe.get("left", 14.0)) + 6.0
+		vbox.offset_right = -(float(safe.get("right", 14.0)) + 6.0)
+		vbox.offset_top = float(safe.get("top", 24.0)) + 6.0
+		vbox.offset_bottom = -(float(safe.get("bottom", 20.0)) + 8.0)
 
 
 func _ensure_menu_button() -> void:

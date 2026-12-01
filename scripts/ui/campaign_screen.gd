@@ -106,8 +106,13 @@ func _ready() -> void:
 	_refresh_campaign_progress()
 	_setup_sidebar_buttons()
 	_setup_toast_label()
-	if island_container:
-		_diorama_base_y = island_container.position.y
+	_apply_responsive_layout()
+	if not resized.is_connected(_apply_responsive_layout):
+		resized.connect(_apply_responsive_layout)
+	visibility_changed.connect(func():
+		if visible:
+			_apply_responsive_layout()
+	)
 
 func _nest_difficulty_buttons_in_scroll() -> void:
 	var scroll_bg := get_node_or_null("IslandStage/ChapterHeader/DifficultyScrollBg") as PanelContainer
@@ -305,10 +310,14 @@ func _setup_toast_label() -> void:
 	_toast_label = Label.new()
 	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_toast_label.custom_minimum_size = Vector2(400, 48)
-	_toast_label.anchors_preset = PRESET_CENTER
-	_toast_label.position = Vector2(160, 480)
-	_toast_label.add_theme_font_size_override("font_size", 16)
+	_toast_label.custom_minimum_size = Vector2(320, 44)
+	_toast_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_toast_label.offset_left = -200.0
+	_toast_label.offset_right = 200.0
+	_toast_label.offset_top = -188.0
+	_toast_label.offset_bottom = -142.0
+	_toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_toast_label.add_theme_font_size_override("font_size", 15)
 	_toast_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.45, 1.0))
 	_toast_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
 	
@@ -321,6 +330,125 @@ func _setup_toast_label() -> void:
 	_toast_label.visible = false
 	_toast_label.z_index = 50
 	add_child(_toast_label)
+
+func _apply_responsive_layout() -> void:
+	var avail := size
+	if avail.x <= 0.0 or avail.y <= 0.0:
+		avail = get_viewport_rect().size
+	if avail.x <= 0.0 or avail.y <= 0.0:
+		avail = Vector2(692.0, 978.0)
+	var avail_w := avail.x
+	var avail_h := avail.y
+	var compact_h := avail_h < 760.0
+	var compact_w := avail_w < 600.0
+
+	var gap := clampf(avail_h * 0.012, 6.0, 14.0)
+	var banner_h := clampf(avail_h * 0.11, 74.0, 108.0)
+	var bottom_h := clampf(avail_h * 0.145, 108.0, 140.0)
+
+	var top_banner := get_node_or_null("TopBannerSection") as Control
+	if top_banner:
+		var side_pad := clampf(avail_w * 0.015, 8.0, 24.0)
+		var max_banner_w := minf(avail_w - side_pad * 2.0, 780.0)
+		var margin_x := (avail_w - max_banner_w) * 0.5
+		top_banner.custom_minimum_size.y = banner_h
+		top_banner.offset_left = margin_x
+		top_banner.offset_right = -margin_x
+		top_banner.offset_top = 4.0
+		top_banner.offset_bottom = 4.0 + banner_h
+	if banner_title:
+		banner_title.add_theme_font_size_override("font_size", 18 if (compact_h or compact_w) else 21)
+	if banner_subtitle:
+		banner_subtitle.add_theme_font_size_override("font_size", 12 if (compact_h or compact_w) else 14)
+
+	var bottom_controls := get_node_or_null("BottomControls") as Control
+	if bottom_controls:
+		bottom_controls.offset_left = 12.0
+		bottom_controls.offset_right = -12.0
+		bottom_controls.offset_bottom = -6.0
+		bottom_controls.offset_top = -6.0 - bottom_h
+		bottom_controls.add_theme_constant_override("separation", 6 if compact_h else 10)
+
+	var btn_hunt := get_node_or_null("BottomControls/QuickAccessRow/HuntBtn") as Button
+	if btn_hunt:
+		btn_hunt.custom_minimum_size = Vector2(clampf(avail_w * 0.34, 170.0, 240.0), 40.0 if compact_h else 46.0)
+		btn_hunt.add_theme_font_size_override("font_size", 15 if compact_h else 17)
+
+	var btn_camp := get_node_or_null("BottomControls/MainActionRow/CampBtn") as Button
+	if btn_camp:
+		btn_camp.custom_minimum_size = Vector2(clampf(avail_w * 0.26, 120.0, 190.0), 52.0 if compact_h else 62.0)
+		btn_camp.add_theme_font_size_override("font_size", 18 if compact_h else 20)
+	if start_button:
+		start_button.custom_minimum_size = Vector2(clampf(avail_w * 0.45, 200.0, 320.0), 54.0 if compact_h else 64.0)
+		start_button.add_theme_font_size_override("font_size", 21 if (compact_h or compact_w) else 24)
+
+	var stage_top := 4.0 + banner_h + gap
+	var stage_bottom_margin := bottom_h + gap + 6.0
+	var stage_h := maxf(240.0, avail_h - stage_top - stage_bottom_margin)
+	var header_h := clampf(stage_h * 0.25, 132.0, 174.0)
+
+	var island_stage := get_node_or_null("IslandStage") as Control
+	if island_stage:
+		island_stage.offset_top = stage_top
+		island_stage.offset_bottom = -stage_bottom_margin
+
+	var chapter_header := get_node_or_null("IslandStage/ChapterHeader") as Control
+	var actual_header_h := header_h
+	if chapter_header:
+		chapter_header.offset_top = 0.0
+		chapter_header.offset_bottom = header_h
+
+	var shield := get_node_or_null("IslandStage/ChapterHeader/FloorSelectorRow/ChapterShield") as Control
+	if shield:
+		shield.custom_minimum_size = Vector2(clampf(avail_w - 136.0, 230.0, 500.0), 48.0 if compact_h else 56.0)
+	if chapter_label:
+		chapter_label.add_theme_font_size_override("font_size", 16 if (compact_w or compact_h) else 19)
+
+	var diff_bg := get_node_or_null("IslandStage/ChapterHeader/DifficultyScrollBg") as Control
+	var diff_w := clampf(avail_w - 40.0, 290.0, 460.0)
+	if diff_bg:
+		diff_bg.custom_minimum_size = Vector2(diff_w, 42.0 if compact_h else 46.0)
+	var diff_hbox := get_node_or_null("IslandStage/ChapterHeader/DifficultyScrollBg/DifficultyHBox") as Control
+	if not diff_hbox:
+		diff_hbox = get_node_or_null("IslandStage/ChapterHeader/DifficultyHBox") as Control
+	if diff_hbox:
+		diff_hbox.custom_minimum_size = Vector2(diff_w - 20.0, 38.0 if compact_h else 42.0)
+	for diff_btn in [btn_diff_normal, btn_diff_hard, btn_diff_torment]:
+		if diff_btn:
+			diff_btn.custom_minimum_size = Vector2(0, 34.0 if compact_h else 38.0)
+			diff_btn.add_theme_font_size_override("font_size", 14 if compact_w else 16)
+
+	if chapter_header:
+		actual_header_h = maxf(header_h, chapter_header.get_combined_minimum_size().y)
+		chapter_header.offset_bottom = actual_header_h
+
+	var right_sidebar := get_node_or_null("RightSidebar") as Control
+	var sidebar_btn_sz := 58.0 if (compact_h or compact_w) else 70.0
+	if right_sidebar:
+		right_sidebar.offset_top = stage_top + actual_header_h + 8.0
+		right_sidebar.offset_bottom = -stage_bottom_margin
+		right_sidebar.offset_right = -10.0
+		right_sidebar.offset_left = -(10.0 + maxf(sidebar_btn_sz, 88.0))
+	for sbtn in [btn_tasks, btn_topup]:
+		if sbtn:
+			sbtn.custom_minimum_size = Vector2(sidebar_btn_sz, sidebar_btn_sz)
+	var settings_btn := get_node_or_null("RightSidebar/SettingsBtn") as Button
+	if settings_btn:
+		settings_btn.custom_minimum_size = Vector2(maxf(sidebar_btn_sz, 82.0), 42.0 if compact_h else 46.0)
+
+	if island_container:
+		_diorama_base_y = actual_header_h + 6.0
+		island_container.offset_top = _diorama_base_y
+		island_container.offset_bottom = -4.0
+		island_container.offset_left = 12.0
+		island_container.offset_right = -(sidebar_btn_sz + 24.0) if avail_w < 680.0 else -12.0
+
+	if _toast_label:
+		var toast_half := clampf((avail_w - 40.0) * 0.5, 130.0, 230.0)
+		_toast_label.offset_left = -toast_half
+		_toast_label.offset_right = toast_half
+		_toast_label.offset_bottom = -(bottom_h + 12.0)
+		_toast_label.offset_top = -(bottom_h + 58.0)
 
 func show_toast(text: String) -> void:
 	if not _toast_label: return

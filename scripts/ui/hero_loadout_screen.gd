@@ -190,6 +190,9 @@ func _ready() -> void:
 		hunter_stars = int(SaveManager.character_stars.get("shadow_hunter", 1))
 	_refresh_hunter_star_up_button()
 	refresh_loadout()
+	_apply_responsive_layout()
+	if not resized.is_connected(_apply_responsive_layout):
+		resized.connect(_apply_responsive_layout)
 	_switch_subtab(active_subtab)
 
 func _setup_runes_dock_wiring() -> void:
@@ -269,17 +272,20 @@ func refresh_loadout() -> void:
 			vbox.move_child(art_rect, 0)
 
 		if art_rect:
+			art_rect.custom_minimum_size = Vector2(46, 46)
 			art_rect.texture = _get_gear_card_texture(item) if (item and item.data) else TextureLoader.get_texture("res://assets/art/ui_gear/slot_empty_rune.png")
 		if icon_lbl:
 			icon_lbl.visible = false
 		if level_lbl:
+			level_lbl.clip_text = false
+			level_lbl.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 			if item and item.data:
 				level_lbl.text = "%s\n+%d" % [item.data.name, item.upgrade_level]
-				level_lbl.add_theme_font_size_override("font_size", 11)
+				level_lbl.add_theme_font_size_override("font_size", 10)
 				level_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.48, 1.0) if slot_name != "ring" else Color(0.55, 0.86, 1.0, 1.0))
 			else:
 				level_lbl.text = "Empty"
-				level_lbl.add_theme_font_size_override("font_size", 12)
+				level_lbl.add_theme_font_size_override("font_size", 11)
 				level_lbl.add_theme_color_override("font_color", Color(0.55, 0.6, 0.7, 0.85))
 				
 	_update_character_ui()
@@ -610,10 +616,14 @@ func _setup_toast_label() -> void:
 	_toast_label = Label.new()
 	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_toast_label.custom_minimum_size = Vector2(420, 48)
-	_toast_label.anchors_preset = PRESET_CENTER
-	_toast_label.position = Vector2(150, 460)
-	_toast_label.add_theme_font_size_override("font_size", 16)
+	_toast_label.custom_minimum_size = Vector2(320, 44)
+	_toast_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_toast_label.offset_left = -200.0
+	_toast_label.offset_right = 200.0
+	_toast_label.offset_top = -64.0
+	_toast_label.offset_bottom = -18.0
+	_toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_toast_label.add_theme_font_size_override("font_size", 15)
 	_toast_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.45, 1.0))
 	_toast_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
 	
@@ -626,6 +636,112 @@ func _setup_toast_label() -> void:
 	_toast_label.visible = false
 	_toast_label.z_index = 50
 	add_child(_toast_label)
+
+func _apply_responsive_layout() -> void:
+	var avail := size
+	if avail.x <= 0.0 or avail.y <= 0.0:
+		avail = get_viewport_rect().size
+	if avail.x <= 0.0 or avail.y <= 0.0:
+		avail = Vector2(692.0, 978.0)
+	var avail_w := avail.x
+	var avail_h := maxf(420.0, avail.y - 52.0)
+
+	# Sub-tabs header responsiveness
+	var subtab_hbox := get_node_or_null("SubTabHeader/HBox") as HBoxContainer
+	if subtab_hbox:
+		var compact_tabs := avail_w < 540.0
+		subtab_hbox.add_theme_constant_override("separation", 8 if compact_tabs else 20)
+		for btn in [btn_sub_characters, btn_sub_gear, btn_sub_runes]:
+			if btn:
+				btn.custom_minimum_size.x = 92.0 if compact_tabs else 116.0
+				btn.add_theme_font_size_override("font_size", 16 if compact_tabs else 19)
+
+	# Characters view responsiveness
+	var char_top := get_node_or_null("ContentContainer/ViewCharacters/TopHalf") as Control
+	var char_bottom := get_node_or_null("ContentContainer/ViewCharacters/BottomRoster") as Control
+	var char_top_h := clampf(avail_h * 0.47, 250.0, 440.0)
+	if char_top:
+		char_top.custom_minimum_size.y = char_top_h
+		char_top.offset_top = 4.0
+		char_top.offset_bottom = 4.0 + char_top_h
+	var skill_card := get_node_or_null("ContentContainer/ViewCharacters/TopHalf/SkillCardContainer") as Control
+	if skill_card:
+		skill_card.custom_minimum_size = Vector2(clampf(avail_w * 0.37, 190.0, 290.0), clampf(char_top_h - 32.0, 210.0, 340.0))
+	if char_bottom:
+		char_bottom.offset_top = char_top_h + 10.0
+	var roster_grid := get_node_or_null("ContentContainer/ViewCharacters/BottomRoster/Grid") as HBoxContainer
+	if roster_grid:
+		var card_h := clampf(avail_h - char_top_h - 20.0, 160.0, 280.0)
+		roster_grid.add_theme_constant_override("separation", 6 if avail_w < 580.0 else 10)
+		for card in roster_grid.get_children():
+			if card is Control:
+				card.custom_minimum_size = Vector2(0, card_h)
+
+	# Gear view responsiveness
+	var gear_top := get_node_or_null("ContentContainer/ViewGear/TopHalf") as Control
+	var gear_mid := get_node_or_null("ContentContainer/ViewGear/MiddleBar") as Control
+	var gear_bot := get_node_or_null("ContentContainer/ViewGear/BottomInventory") as Control
+	var gear_top_h := clampf(avail_h * 0.41, 256.0, 368.0)
+	if gear_top:
+		gear_top.custom_minimum_size.y = gear_top_h
+		gear_top.offset_top = 4.0
+		gear_top.offset_bottom = 4.0 + gear_top_h
+	var slot_sz := clampf(gear_top_h * 0.255, 74.0, 106.0)
+	for side_path in ["ContentContainer/ViewGear/TopHalf/LeftSlots", "ContentContainer/ViewGear/TopHalf/RightSlots"]:
+		var side_col := get_node_or_null(side_path) as VBoxContainer
+		if side_col:
+			if side_path.ends_with("LeftSlots"):
+				side_col.offset_left = 10.0
+				side_col.offset_right = 10.0 + slot_sz
+			else:
+				side_col.offset_left = -(10.0 + slot_sz)
+				side_col.offset_right = -10.0
+			for slot_node in side_col.get_children():
+				if slot_node is Control:
+					slot_node.custom_minimum_size = Vector2(slot_sz, slot_sz)
+	var stat_pill := get_node_or_null("ContentContainer/ViewGear/TopHalf/StatPill") as Control
+	if stat_pill:
+		var pill_w := clampf(avail_w - (slot_sz * 2.0 + 36.0), 250.0, 420.0)
+		stat_pill.custom_minimum_size = Vector2(pill_w, 42.0)
+		stat_pill.offset_left = -pill_w * 0.5
+		stat_pill.offset_right = pill_w * 0.5
+	if gear_mid:
+		gear_mid.offset_top = gear_top_h + 8.0
+		gear_mid.offset_bottom = gear_top_h + 54.0
+	if gear_bot:
+		gear_bot.offset_top = gear_top_h + 60.0
+	var gear_grid := get_node_or_null("ContentContainer/ViewGear/BottomInventory/Grid") as GridContainer
+	if gear_grid:
+		gear_grid.columns = 3 if avail_w < 460.0 else (4 if avail_w < 580.0 else (6 if avail_w >= 820.0 else 5))
+
+	# Runes view responsiveness
+	var runes_top := get_node_or_null("ContentContainer/ViewRunes/TopHalf") as Control
+	if runes_top:
+		var runes_h := clampf(avail_h * 0.78, 280.0, 620.0)
+		runes_top.custom_minimum_size.y = runes_h
+		runes_top.offset_top = 8.0
+		runes_top.offset_bottom = 8.0 + runes_h
+
+	# Modals & Toast responsiveness
+	var modal_w := minf(500.0, avail_w - 28.0)
+	var info_h := minf(430.0, avail_h)
+	if _info_modal:
+		_info_modal.custom_minimum_size = Vector2(modal_w, info_h)
+		_info_modal.offset_left = -modal_w * 0.5
+		_info_modal.offset_right = modal_w * 0.5
+		_info_modal.offset_top = -info_h * 0.5
+		_info_modal.offset_bottom = info_h * 0.5
+	var detail_h := minf(460.0, avail_h)
+	if _gear_detail_modal:
+		_gear_detail_modal.custom_minimum_size = Vector2(modal_w, detail_h)
+		_gear_detail_modal.offset_left = -modal_w * 0.5
+		_gear_detail_modal.offset_right = modal_w * 0.5
+		_gear_detail_modal.offset_top = -detail_h * 0.5
+		_gear_detail_modal.offset_bottom = detail_h * 0.5
+	if _toast_label:
+		var half_w := clampf((avail_w - 40.0) * 0.5, 130.0, 210.0)
+		_toast_label.offset_left = -half_w
+		_toast_label.offset_right = half_w
 
 func _setup_info_modal() -> void:
 	_info_modal = PanelContainer.new()
