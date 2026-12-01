@@ -857,8 +857,8 @@ func _on_death() -> void:
 	is_dead = true
 	# Immediately retire the enemy from combat before its visual dissolve finishes.
 	velocity = Vector2.ZERO
-	collision_layer = 0
-	collision_mask = 0
+	set_deferred("collision_layer", 0)
+	set_deferred("collision_mask", 0)
 	for child in get_children():
 		if child is CollisionShape2D or child is CollisionPolygon2D:
 			child.set_deferred("disabled", true)

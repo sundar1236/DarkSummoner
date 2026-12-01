@@ -327,7 +327,7 @@ func _setup_visuals() -> void:
 	combo_streak_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.2, 1.0))
 	combo_streak_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 1.0))
 	combo_streak_label.size = Vector2(80, 16)
-	combo_streak_label.position = Vector2(-40, -58)
+	combo_streak_label.position = Vector2(-40, -90)
 	combo_streak_label.visible = false
 	combo_streak_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(combo_streak_label)
