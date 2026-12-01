@@ -50,7 +50,7 @@ func _ready() -> void:
 		remaining_seconds = SaveManager.get_seconds_until_daily_reset()
 		_daily_date_key = SaveManager.daily_shop_date_key
 		if btn_chapter_pack:
-			btn_chapter_pack.text = "STORE UNAVAILABLE"
+			btn_chapter_pack.text = "CAMPAIGN REWARD ONLY"
 			btn_chapter_pack.disabled = true
 		_refresh_daily_offer_buttons()
 		_refresh_daily_missions()
@@ -163,8 +163,8 @@ func _on_buy_chapter_pack() -> void:
 	# Do not grant paid currency until a platform billing provider confirms a purchase.
 	if btn_chapter_pack:
 		btn_chapter_pack.disabled = true
-		btn_chapter_pack.text = "STORE UNAVAILABLE"
-	show_toast("Real-money purchases are not enabled in this build.")
+		btn_chapter_pack.text = "CAMPAIGN REWARD ONLY"
+	show_toast("Earn Conqueror Pack rewards through Campaign milestones.")
 
 func _buy_daily_item(btn: Button, item_id: String, cost: int, is_gems: bool, success_msg: String) -> void:
 	if not SaveManager:

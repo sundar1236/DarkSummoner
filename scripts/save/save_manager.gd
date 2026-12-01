@@ -719,7 +719,7 @@ const GEAR_SET_DEFINITIONS: Dictionary = {
 		"description": "Void-forged hunter equipment",
 		"pieces": 4,
 		"bonuses": {
-			2: {"bonus_atk": 8.0, "bonus_crit": 0.03},
+			2: {"bonus_atk": 4.0, "bonus_crit": 0.03},
 			4: {"bonus_hp": 40.0, "bonus_crit": 0.05}
 		}
 	},

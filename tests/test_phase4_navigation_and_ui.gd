@@ -969,13 +969,36 @@ func test_scroll_passthrough_hitboxes_and_hero_stage() -> void:
 	var runes_top := loadout.get_node_or_null("ContentContainer/ViewRunes/TopHalf") as Control
 	assert_test(runes_top != null and runes_top.size.y >= 640.0, "ViewRunes expands vertically to eliminate dead space")
 
-	# 4. CharacterSelectView syncs active character immediately when not in initial onboarding
+	# 4. CharacterSelectView mounts live animated HeroPedestal and syncs unlocked selection
 	var csv := (load("res://scenes/characters/character_select_view.tscn") as PackedScene).instantiate() as CharacterSelectView
 	add_child(csv)
 	csv.set_initial_selection_mode(false)
 	csv._select_character("kael_varyn")
 	assert_test(SaveManager.active_character_id == "kael_varyn", "CharacterSelectView syncs unlocked selection immediately on tap")
+	var csv_pedestal := csv.get_node_or_null("VBoxMain/ShowcasePanel/StageControl/HeroPedestal") as HeroPedestalView
+	assert_test(csv_pedestal != null and csv_pedestal.visible and csv_pedestal._model_preview_loaded, "CharacterSelectView renders live animated 8-dir HeroPedestal showcase")
+	assert_test(csv.portrait_rect != null and not csv.portrait_rect.visible, "CharacterSelectView hides static portrait image when live 8-dir hero is loaded")
+	if csv_pedestal:
+		var dir_before := csv_pedestal._dir_cycle_index
+		csv_pedestal.rotate_preview_step(1)
+		assert_test(csv_pedestal._dir_cycle_index != dir_before, "HeroPedestal rotates 8-dir angle on tap")
 	csv.queue_free()
+
+	# 5. Play Store label hygiene across entry, menu, shop, and energy replenish screens
+	var banned_terms := ["Online: Realm Abyss-1", "Godot 4.3 Mobile", "v1.2.0", "STORE OFFLINE", "Billing integration pending", "STORE UNAVAILABLE", "ORACLE VISION"]
+	var check_nodes := [
+		(load("res://scenes/menus/intro_screen.tscn") as PackedScene).instantiate(),
+		(load("res://scenes/menus/main_menu.tscn") as PackedScene).instantiate(),
+		(load("res://scenes/shops/shop_screen.tscn") as PackedScene).instantiate(),
+		(load("res://scenes/ui/energy_replenish_modal.tscn") as PackedScene).instantiate()
+	]
+	for scr in check_nodes:
+		add_child(scr)
+	await get_tree().process_frame
+	for scr in check_nodes:
+		var found_banned := _find_banned_label_text(scr, banned_terms)
+		assert_test(found_banned.is_empty(), "%s contains no dev/offline placeholder copy (%s)" % [scr.name, found_banned])
+		scr.queue_free()
 
 	shell.queue_free()
 	SaveManager.active_character_id = saved_active
@@ -998,3 +1021,21 @@ func _all_non_buttons_pass_mouse(root: Node) -> bool:
 		if not _all_non_buttons_pass_mouse(child):
 			return false
 	return true
+
+func _find_banned_label_text(root: Node, banned: Array) -> String:
+	if root == null:
+		return ""
+	var txt := ""
+	if root is Label:
+		txt = (root as Label).text
+	elif root is Button:
+		txt = (root as Button).text
+	if not txt.is_empty():
+		for term in banned:
+			if txt.contains(str(term)):
+				return "%s='%s'" % [root.name, txt]
+	for child in root.get_children():
+		var nested := _find_banned_label_text(child, banned)
+		if not nested.is_empty():
+			return nested
+	return ""

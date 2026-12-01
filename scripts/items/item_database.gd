@@ -23,7 +23,7 @@ static func init_database() -> void:
 	dagger.shape = [Vector2i(0, 0)]
 	dagger.color = Color(0.7, 0.25, 0.95)
 	dagger.icon_symbol = "dagger"
-	dagger.bonus_atk = 6.0
+	dagger.bonus_atk = 3.0
 	dagger.bonus_crit = 0.08
 	dagger.bonus_atk_speed = 0.15
 	dagger.merge_into_id = "shadow_blade"
@@ -76,7 +76,7 @@ static func init_database() -> void:
 	fire_rune.shape = [Vector2i(0, 0)]
 	fire_rune.color = Color(1.0, 0.4, 0.1)
 	fire_rune.icon_symbol = "rune_fire"
-	fire_rune.bonus_atk = 4.0
+	fire_rune.bonus_atk = 2.0
 	fire_rune.passive_type = "burn_on_hit"
 	fire_rune.merge_into_id = "inferno_rune"
 	fire_rune.price = 30
@@ -238,7 +238,7 @@ static func init_database() -> void:
 	amulet.tags = ["gear", "amulet"]
 	amulet.equipment_slot = "amulet"
 	amulet.icon_symbol = "amulet"
-	amulet.bonus_atk = 5.0
+	amulet.bonus_atk = 2.0
 	amulet.bonus_crit = 0.02
 	amulet.price = 50
 	_register(amulet)

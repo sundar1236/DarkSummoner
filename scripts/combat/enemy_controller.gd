@@ -131,6 +131,7 @@ var hp: float = 45.0
 var is_dead: bool = false
 var move_speed: float = 140.0
 var contact_damage: float = 12.0
+var ranged_damage: float = 14.0
 var attack_cooldown: float = 1.4
 var attack_timer: float = 0.0
 var is_telegraphing: bool = false
@@ -344,7 +345,7 @@ func _init_stats(floor_scale: int = 1) -> void:
 	var reward_mult: float = float(difficulty_mods.get("rewards", 1.0))
 	match enemy_type:
 		"swarmer":
-			max_hp = 35.0 * hp_mult
+			max_hp = 65.0 * hp_mult
 			move_speed = 150.0
 			contact_damage = 10.0
 			gold_reward = 3
@@ -357,7 +358,7 @@ func _init_stats(floor_scale: int = 1) -> void:
 				sprite.scale = Vector2(0.42, 0.42)
 				sprite.position = Vector2(0, -6)
 		"cultist":
-			max_hp = 45.0 * hp_mult
+			max_hp = 90.0 * hp_mult
 			move_speed = 100.0
 			contact_damage = 8.0
 			gold_reward = 5
@@ -369,7 +370,7 @@ func _init_stats(floor_scale: int = 1) -> void:
 				sprite.texture = TextureLoader.get_texture("res://assets/sprites/enemies/enemy_cultist.png")
 				sprite.position = Vector2(0, -6)
 		"charger":
-			max_hp = 70.0 * hp_mult
+			max_hp = 145.0 * hp_mult
 			move_speed = 105.0
 			contact_damage = 20.0
 			attack_cooldown = 3.2
@@ -384,7 +385,7 @@ func _init_stats(floor_scale: int = 1) -> void:
 				sprite.scale = Vector2(1.12, 1.12)
 				sprite.position = Vector2(0, -8)
 		"elite":
-			max_hp = 140.0 * hp_mult
+			max_hp = 320.0 * hp_mult
 			move_speed = 85.0
 			contact_damage = 22.0
 			gold_reward = 15
@@ -401,7 +402,7 @@ func _init_stats(floor_scale: int = 1) -> void:
 				health_bar.position = Vector2(-28, -42)
 			_setup_elite_aura()
 		"mini_boss":
-			max_hp = 300.0 * hp_mult
+			max_hp = 580.0 * hp_mult
 			move_speed = 72.0
 			contact_damage = 26.0
 			attack_cooldown = 4.0
@@ -421,6 +422,7 @@ func _init_stats(floor_scale: int = 1) -> void:
 			_setup_elite_aura()
 			
 	contact_damage *= damage_mult * floor_damage_mult
+	ranged_damage = 14.0 * damage_mult * floor_damage_mult
 	gold_reward = maxi(1, roundi(float(gold_reward) * reward_mult))
 	hp = max_hp
 	if health_bar:
@@ -731,7 +733,7 @@ func _fire_cultist_projectile(dir: Vector2) -> void:
 	var proj := ProjectileController.new()
 	get_parent().add_child(proj)
 	proj.global_position = global_position
-	proj.setup(12.0, false, dir, 320.0, "enemy", false)
+	proj.setup(ranged_damage, false, dir, 320.0, "enemy", false)
 	if AudioManager:
 		AudioManager.play_sfx("proj_launch")
 
@@ -891,10 +893,11 @@ func _on_death() -> void:
 			coin.setup(int(ceil(float(gold_reward) / float(coin_count))), global_position)
 			
 		# Spawn collectible celestial XP soul crystals
-		var xp_val: float = 25.0
-		if enemy_type == "cultist": xp_val = 35.0
-		elif enemy_type == "charger": xp_val = 50.0
-		elif enemy_type == "elite": xp_val = 75.0
+		var xp_val: float = 10.0
+		if enemy_type == "cultist": xp_val = 14.0
+		elif enemy_type == "charger": xp_val = 20.0
+		elif enemy_type == "elite": xp_val = 38.0
+		elif enemy_type == "mini_boss": xp_val = 55.0
 		var xp_crystal = XpPickupClass.new()
 		parent_node.call_deferred("add_child", xp_crystal)
 		xp_crystal.setup(xp_val, global_position)

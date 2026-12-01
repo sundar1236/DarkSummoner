@@ -211,7 +211,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.98, 0.94, 0.9, 1)
 theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_valuebadge")
-text = "STORE OFFLINE"
+text = "CAMPAIGN BUNDLE"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -227,7 +227,7 @@ vertical_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.7, 0.8, 1)
 theme_override_font_sizes/font_size = 14
-text = "Billing integration pending"
+text = "Optional Store Offer"
 vertical_alignment = 1
 
 [node name="RewardsRow" type="HBoxContainer" parent="ScrollContainer/VBox/ChapterPackCard/Content"]
@@ -316,7 +316,7 @@ theme_override_colors/font_disabled_color = Color(0.62, 0.65, 0.72, 1)
 theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxTexture_btn_disabled")
 theme_override_styles/disabled = SubResource("StyleBoxTexture_btn_disabled")
-text = "STORE UNAVAILABLE"
+text = "CAMPAIGN REWARD ONLY"
 disabled = true
 
 [node name="DailyShopSection" type="VBoxContainer" parent="ScrollContainer/VBox"]

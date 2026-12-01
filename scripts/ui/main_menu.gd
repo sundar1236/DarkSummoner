@@ -158,7 +158,7 @@ func _refresh_state() -> void:
 		btn_play.text = "NEW DESCENT" if has_run else "ENTER THE TOWER"
 		
 	if lbl_version:
-		lbl_version.text = "Abyssal Altar v1.2.0 • Godot 4.3 Mobile"
+		lbl_version.text = "Dark Summoner: Abyssal Altar • v1.0.0"
 		
 	_update_active_hero_display()
 

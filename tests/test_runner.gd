@@ -280,7 +280,7 @@ func test_gear_set_bonuses() -> void:
 	assert_true(int(abyssal.get("count", 0)) == 2, "Two matching Abyssal pieces are counted")
 	assert_true(int(abyssal.get("active_threshold", 0)) == 2, "Two-piece Abyssal threshold activates")
 	var two_piece: Dictionary = SaveManager.get_gear_set_bonus_stats()
-	assert_true(is_equal_approx(float(two_piece.bonus_atk), 8.0), "Two-piece set grants attack bonus")
+	assert_true(is_equal_approx(float(two_piece.bonus_atk), 4.0), "Two-piece set grants attack bonus")
 	assert_true(is_equal_approx(float(two_piece.bonus_crit), 0.03), "Two-piece set grants critical bonus")
 	assert_true(SaveManager.equip_gear_item(shield.uid), "Abyssal armor equips")
 	assert_true(SaveManager.equip_gear_item(pendant.uid), "Abyssal amulet equips")

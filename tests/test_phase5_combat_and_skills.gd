@@ -30,6 +30,7 @@ func _ready() -> void:
 	test_pause_confirmation_and_defeat_revive()
 	await test_revive_respawn_and_skill_accumulation()
 	test_hero_and_floor_balance_parity()
+	test_early_balance_and_xp_pacing()
 	
 	print("\n==================================================")
 	print("  PHASE 5 TEST RESULTS: %d PASSED, %d FAILED" % [tests_passed, tests_failed])
@@ -250,7 +251,7 @@ func test_difficulty_scaling_and_mini_boss() -> void:
 	assert_true(difficulty_data.get("boss_damage", 1.0) == 1.5, "Torment mode also scales boss damage")
 	var scaled_boss := BossController.new()
 	scaled_boss.setup(1)
-	assert_true(is_equal_approx(scaled_boss.max_hp, 760.0), "Torment mode doubles floor boss health")
+	assert_true(is_equal_approx(scaled_boss.max_hp, 1700.0), "Torment mode doubles floor boss health")
 	assert_true(is_equal_approx(scaled_boss.damage_multiplier, 1.5), "Torment mode scales floor boss attack damage")
 	scaled_boss.free()
 
@@ -361,7 +362,7 @@ func test_combat_wave_progression() -> void:
 func test_xp_progression_and_level_up() -> void:
 	print("--- 3. In-Run XP Progression & Level-Up ---")
 	GameManager.run_xp = 0.0
-	GameManager.run_xp_to_next = 60.0
+	GameManager.run_xp_to_next = 150.0
 	GameManager.run_player_level = 1
 	
 	var xp_signal_fired := [false]
@@ -379,18 +380,18 @@ func test_xp_progression_and_level_up() -> void:
 	GameManager.run_xp_changed.connect(on_xp)
 	GameManager.run_level_up.connect(on_lvl)
 	
-	# Add partial XP (30 / 60)
-	GameManager.add_run_xp(30.0)
+	# Add partial XP (60 / 150)
+	GameManager.add_run_xp(60.0)
 	assert_true(xp_signal_fired[0], "run_xp_changed signal fires on XP gain")
-	assert_true(GameManager.run_xp == 30.0, "Current run XP is 30.0")
+	assert_true(GameManager.run_xp == 60.0, "Current run XP is 60.0")
 	assert_true(not level_up_fired[0], "Level up does not fire before threshold")
 	
-	# Add remaining XP to trigger Level Up (30 + 40 = 70 >= 60)
-	GameManager.add_run_xp(40.0)
+	# Add remaining XP to trigger Level Up (60 + 100 = 160 >= 150)
+	GameManager.add_run_xp(100.0)
 	assert_true(level_up_fired[0], "run_level_up fires when XP threshold is reached")
 	assert_true(GameManager.run_player_level == 2, "Player level advanced to Lv.2")
 	assert_true(GameManager.run_xp == 10.0, "Surplus XP carried over to next level (10.0)")
-	assert_true(GameManager.run_xp_to_next > 60.0, "Next level XP requirement scaled up")
+	assert_true(GameManager.run_xp_to_next > 150.0, "Next level XP requirement scaled up")
 	
 	GameManager.run_xp_changed.disconnect(on_xp)
 	GameManager.run_level_up.disconnect(on_lvl)
@@ -398,10 +399,10 @@ func test_xp_progression_and_level_up() -> void:
 	# Verify XpPickup drop mechanics
 	var xp_pickup := XpPickup.new()
 	add_child(xp_pickup)
-	xp_pickup.setup(25.0, Vector2(100, 100))
-	assert_true(xp_pickup.value == 25.0, "XpPickup initialized with 25.0 XP value")
+	xp_pickup.setup(10.0, Vector2(100, 100))
+	assert_true(xp_pickup.value == 10.0, "XpPickup initialized with 10.0 XP value")
 	xp_pickup._collect()
-	assert_true(GameManager.run_xp == 35.0, "Collecting XpPickup adds XP to GameManager")
+	assert_true(GameManager.run_xp == 20.0, "Collecting XpPickup adds XP to GameManager")
 
 # 4. Test Valkyrie Skill Draft Modal & Offer Generation
 func test_valkyrie_draft_modal_and_offers() -> void:
@@ -759,18 +760,61 @@ func test_hero_and_floor_balance_parity() -> void:
 	f1_swarmer.setup("swarmer", 1)
 	var f5_swarmer := EnemyController.new()
 	f5_swarmer.setup("swarmer", 5)
-	assert_true(is_equal_approx(f1_swarmer.max_hp, 35.0), "Floor 1 Swarmer preserves 35 HP baseline")
+	assert_true(is_equal_approx(f1_swarmer.max_hp, 65.0), "Floor 1 Swarmer preserves 65 HP baseline")
 	assert_true(f5_swarmer.max_hp >= f1_swarmer.max_hp * 2.0, "Floor 5 enemies double Floor 1 health for late-tower progression")
 
 	var f1_boss := BossController.new()
 	f1_boss.setup(1)
 	var f5_boss := BossController.new()
 	f5_boss.setup(5)
-	assert_true(is_equal_approx(f1_boss.max_hp, 380.0), "Floor 1 Boss preserves 380 HP baseline")
-	assert_true(f5_boss.max_hp >= 1000.0, "Floor 5 Boss exceeds 1000 HP to match upgraded player power")
+	assert_true(is_equal_approx(f1_boss.max_hp, 850.0), "Floor 1 Boss preserves 850 HP baseline")
+	assert_true(f5_boss.max_hp >= 1800.0, "Floor 5 Boss exceeds 1800 HP to match upgraded player power")
 
 	f1_swarmer.free()
 	f5_swarmer.free()
 	f1_boss.free()
 	f5_boss.free()
+	SaveManager.difficulty = saved_diff
+
+
+func test_early_balance_and_xp_pacing() -> void:
+	print("--- 11. Anti-One-Shot Combat & XP Pacing ---")
+	var saved_diff: String = SaveManager.difficulty
+	SaveManager.difficulty = "normal"
+	CharacterDatabase.init_database()
+	ItemDatabase.init_database()
+
+	var f1_swarmer := EnemyController.new()
+	f1_swarmer.setup("swarmer", 1)
+	var f1_cultist := EnemyController.new()
+	f1_cultist.setup("cultist", 1)
+	var f5_cultist := EnemyController.new()
+	f5_cultist.setup("cultist", 5)
+
+	assert_true(f5_cultist.ranged_damage > f1_cultist.ranged_damage, "Cultist ranged projectile damage scales up on deeper floors")
+	SaveManager.difficulty = "torment"
+	var torment_cultist := EnemyController.new()
+	torment_cultist.setup("cultist", 1)
+	assert_true(torment_cultist.ranged_damage > f1_cultist.ranged_damage, "Cultist ranged projectile damage scales with difficulty")
+
+	SaveManager.difficulty = "normal"
+	for ch in CharacterDatabase.get_all_characters():
+		GameManager.start_new_run(ch.id, 1)
+		assert_true(is_equal_approx(GameManager.run_xp_to_next, 150.0), "%s starts Floor 1 with 150 XP level-2 threshold" % ch.id)
+		var stats: Dictionary = GameManager.get_player_effective_stats()
+		var base_hit := float(stats.get("atk", 20.0))
+		assert_true(base_hit < f1_swarmer.max_hp * 0.65, "%s normal basic hit (%.1f) does not one-shot Floor 1 Swarmer (%.1f HP)" % [ch.id, base_hit, f1_swarmer.max_hp])
+
+	# Simulate Stage 1 full 6-enemy wave XP drops (3 swarmer @10 + 2 cultist @14 + 1 charger @20 = 78 XP)
+	GameManager.start_new_run("kael_varyn", 1)
+	GameManager.add_run_xp(78.0)
+	assert_true(GameManager.run_player_level == 1, "Single Stage 1 wave does not immediately flood level-ups")
+	GameManager.add_run_xp(78.0)
+	assert_true(GameManager.run_player_level == 2, "Clearing two early stages earns Lv.2 cleanly")
+
+	GameManager.abandon_run()
+	f1_swarmer.free()
+	f1_cultist.free()
+	f5_cultist.free()
+	torment_cultist.free()
 	SaveManager.difficulty = saved_diff

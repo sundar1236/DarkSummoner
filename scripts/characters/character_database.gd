@@ -24,7 +24,7 @@ static func init_database() -> void:
 	kael.unlock_floor_required = 1
 	kael.base_hp = 130.0
 	kael.base_speed = 245.0
-	kael.base_atk = 20.0
+	kael.base_atk = 14.0
 	kael.base_crit_chance = 0.14
 	kael.base_attack_rate = 2.2
 	kael.attack_type = "soul_missiles"
@@ -48,7 +48,7 @@ static func init_database() -> void:
 	hunter.unlock_floor_required = 1
 	hunter.base_hp = 120.0
 	hunter.base_speed = 250.0
-	hunter.base_atk = 18.0
+	hunter.base_atk = 13.0
 	hunter.base_crit_chance = 0.15
 	hunter.base_attack_rate = 2.4
 	hunter.attack_type = "slashes"
@@ -72,7 +72,7 @@ static func init_database() -> void:
 	reaper.unlock_floor_required = 2
 	reaper.base_hp = 115.0
 	reaper.base_speed = 240.0
-	reaper.base_atk = 26.0
+	reaper.base_atk = 18.0
 	reaper.base_crit_chance = 0.12
 	reaper.base_attack_rate = 1.95
 	reaper.attack_type = "lightning_bolts"
@@ -96,7 +96,7 @@ static func init_database() -> void:
 	binder.unlock_floor_required = 3
 	binder.base_hp = 140.0
 	binder.base_speed = 225.0
-	binder.base_atk = 19.0
+	binder.base_atk = 14.0
 	binder.base_crit_chance = 0.10
 	binder.base_attack_rate = 1.85
 	binder.attack_type = "soul_missiles"
