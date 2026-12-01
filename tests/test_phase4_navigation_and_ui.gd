@@ -22,6 +22,7 @@ func _ready() -> void:
 	await test_responsive_menu_navigation_and_name_setup()
 	await test_adaptive_fullscreen_layout_matrix()
 	await test_repeated_run_lifecycle_stability()
+	await test_mobile_lifecycle_and_back_handling()
 	
 	print("\n==================================================")
 	print("  PHASE 4 TEST RESULTS: %d PASSED, %d FAILED" % [passed, failed])
@@ -843,4 +844,45 @@ func test_repeated_run_lifecycle_stability() -> void:
 	SaveManager.has_completed_initial_character_selection = saved_onboard_char
 	SaveManager.has_set_player_name = saved_onboard_name
 	SaveManager.energy = saved_energy
+	await get_tree().process_frame
+
+# ---------------------------------------------------------------------
+# 13. Android / Mobile Lifecycle, Back Button & Audio Focus (Task 27)
+# ---------------------------------------------------------------------
+func test_mobile_lifecycle_and_back_handling() -> void:
+	print("--- 13. Android Back Navigation, Background Pause & Audio Focus ---")
+	var saved_onboard_char := SaveManager.has_completed_initial_character_selection
+	var saved_onboard_name := SaveManager.has_set_player_name
+	var saved_muted := AudioManager.is_muted if AudioManager else false
+	SaveManager.has_completed_initial_character_selection = true
+	SaveManager.has_set_player_name = true
+
+	var main_scene := load("res://scenes/main/main.tscn") as PackedScene
+	var app := main_scene.instantiate() as MainController
+	add_child(app)
+	await get_tree().process_frame
+
+	assert_test(not get_tree().is_quit_on_go_back(), "MainController disables automatic Android quit-on-back so back routes in-app")
+
+	app._on_start_run_requested("kael_varyn", 1)
+	await get_tree().process_frame
+	if AudioManager:
+		AudioManager.set_muted(false)
+	app.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	assert_test(get_tree().paused and app.settings_modal.visible, "Backgrounding active combat auto-pauses with SettingsModal")
+	assert_test(AudioServer.is_bus_mute(0), "Backgrounding suspends master audio output cleanly")
+	assert_test(AudioManager != null and not AudioManager.is_muted, "Backgrounding does not alter user's persistent mute preference")
+
+	app.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	assert_test(not AudioServer.is_bus_mute(0), "Resuming foreground restores active audio volume")
+
+	app._abandon_active_run_and_return("shell")
+	app._clear_arena()
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	if AudioManager:
+		AudioManager.set_muted(saved_muted)
+	app.queue_free()
+	SaveManager.has_completed_initial_character_selection = saved_onboard_char
+	SaveManager.has_set_player_name = saved_onboard_name
 	await get_tree().process_frame
