@@ -66,6 +66,7 @@ func _process(delta: float) -> void:
 		timer_label.text = "%02d:%02d" % [mins, secs]
 
 func _ready() -> void:
+	add_to_group("combat_hud")
 	_apply_safe_area()
 	if not get_tree().root.size_changed.is_connected(_apply_safe_area):
 		get_tree().root.size_changed.connect(_apply_safe_area)
@@ -211,7 +212,7 @@ func _on_xp_changed(curr_xp: float, max_xp: float) -> void:
 		xp_label.text = "XP %d / %d (Lv.%d)" % [int(curr_xp), int(max_xp), GameManager.run_player_level]
 
 func _on_level_up(new_lvl: int) -> void:
-	show_announcement("✦ LEVEL UP! (Lv.%d) Choose a Blessing ✦" % new_lvl, 2.2, Color(1.0, 0.88, 0.3))
+	show_announcement("✦ LEVEL UP! (Lv.%d) Bind a Soul Echo ✦" % new_lvl, 2.2, Color(1.0, 0.88, 0.3))
 	if not skill_draft_modal:
 		return
 	if skill_draft_modal.visible or _pending_drafts > 0:

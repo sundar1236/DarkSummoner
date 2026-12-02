@@ -3,6 +3,8 @@ extends CharacterBody2D
 
 const CoinPickupClass = preload("res://scripts/combat/coin_pickup.gd")
 const XpPickupClass = preload("res://scripts/combat/xp_pickup.gd")
+const GearPickupClass = preload("res://scripts/combat/gear_pickup.gd")
+const FloorOneLootDirectorClass = preload("res://scripts/combat/floor_one_loot_director.gd")
 const CombatSpriteFeedbackClass = preload("res://scripts/combat/combat_sprite_feedback.gd")
 const EnemyBossSpriteAnimationClass = preload("res://scripts/combat/enemy_boss_sprite_animation.gd")
 const DirectionalSprite8Class = preload("res://scripts/combat/directional_sprite_8.gd")
@@ -450,6 +452,12 @@ func _setup_elite_aura() -> void:
 	crown.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(crown)
 
+func _get_room_aware_velocity(desired: Vector2) -> Vector2:
+	for layout in get_tree().get_nodes_in_group("arena_room_layout"):
+		if is_instance_valid(layout) and layout.has_method("get_steered_velocity"):
+			return layout.get_steered_velocity(global_position, desired, 22.0)
+	return desired
+
 func _physics_process(delta: float) -> void:
 	anim_time += delta
 	_model_attack_timer = maxf(0.0, _model_attack_timer - delta)
@@ -485,7 +493,7 @@ func _physics_process(delta: float) -> void:
 		
 	match enemy_type:
 		"swarmer":
-			velocity = dir * move_speed
+			velocity = _get_room_aware_velocity(dir * move_speed)
 			move_and_slide()
 			# Scuttling crawling bob
 			sprite.rotation = sin(anim_time * 16.0) * 0.12
@@ -503,13 +511,13 @@ func _physics_process(delta: float) -> void:
 					cultist_strafe_sign *= -1.0
 					cultist_strafe_timer = cultist_strafe_interval
 				if dist > 230.0:
-					velocity = dir * move_speed
+					velocity = _get_room_aware_velocity(dir * move_speed)
 				elif dist < 135.0:
-					velocity = -dir * move_speed
+					velocity = _get_room_aware_velocity(-dir * move_speed)
 				else:
 					var strafe_dir := dir.orthogonal() * cultist_strafe_sign
 					var radial_correction := dir * clampf((dist - 185.0) / 55.0, -0.35, 0.35)
-					velocity = (strafe_dir + radial_correction).normalized() * move_speed * 0.72
+					velocity = _get_room_aware_velocity((strafe_dir + radial_correction).normalized() * move_speed * 0.72)
 				move_and_slide()
 			
 			# Levitating hovering bob
@@ -524,7 +532,7 @@ func _physics_process(delta: float) -> void:
 			sprite.rotation = 0.0
 			sprite.position = Vector2(0, -5.0 + abs(sin(anim_time * 9.0)) * 2.0) + lunge_offset
 			if is_charging:
-				velocity = charge_direction * charge_speed
+				velocity = _get_room_aware_velocity(charge_direction * charge_speed)
 				move_and_slide()
 				charge_timer -= delta
 				if not charge_hit_player and is_instance_valid(player_ref) and global_position.distance_to(player_ref.global_position) < 48.0:
@@ -541,7 +549,7 @@ func _physics_process(delta: float) -> void:
 					attack_timer = 0.0
 			elif not is_telegraphing:
 				if dist > 190.0:
-					velocity = dir * move_speed
+					velocity = _get_room_aware_velocity(dir * move_speed)
 				else:
 					velocity = Vector2.ZERO
 				move_and_slide()
@@ -553,7 +561,7 @@ func _physics_process(delta: float) -> void:
 
 		"elite":
 			if not is_telegraphing:
-				velocity = dir * move_speed
+				velocity = _get_room_aware_velocity(dir * move_speed)
 				move_and_slide()
 			else:
 				velocity = Vector2.ZERO
@@ -568,7 +576,7 @@ func _physics_process(delta: float) -> void:
 			sprite.rotation = sin(anim_time * 5.0) * 0.045
 			sprite.position = Vector2(0, -14.0 + abs(sin(anim_time * 4.0)) * 2.5) + lunge_offset
 			if not is_telegraphing:
-				velocity = dir * move_speed if dist > 145.0 else Vector2.ZERO
+				velocity = _get_room_aware_velocity(dir * move_speed) if dist > 145.0 else Vector2.ZERO
 				move_and_slide()
 				if attack_timer >= attack_cooldown:
 					attack_timer = 0.0
@@ -785,6 +793,7 @@ func _apply_enemy_health_bar_style(hp_ratio: float) -> void:
 func take_damage(amount: float, is_crit: bool) -> void:
 	if is_dead or amount <= 0.0:
 		return
+	GameManager.record_damage_dealt(amount, is_crit)
 	hp = maxf(0.0, hp - amount)
 	if health_bar:
 		health_bar.value = hp
@@ -901,6 +910,12 @@ func _on_death() -> void:
 		var xp_crystal = XpPickupClass.new()
 		parent_node.call_deferred("add_child", xp_crystal)
 		xp_crystal.setup(xp_val, global_position)
+		if _current_floor == 1:
+			var gear_drop_id := FloorOneLootDirectorClass.roll_enemy_drop(enemy_type)
+			if not gear_drop_id.is_empty():
+				var gear_drop := GearPickupClass.new()
+				parent_node.call_deferred("add_child", gear_drop)
+				gear_drop.setup(gear_drop_id, global_position + Vector2(randf_range(-18.0, 18.0), randf_range(-18.0, 18.0)))
 	
 	# Death dissolve animates only the visual wrapper; collision and rewards stay unchanged.
 	_play_authored_animation("death", true)

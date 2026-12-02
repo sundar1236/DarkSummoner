@@ -1,7 +1,7 @@
 class_name RewardView
 extends Control
 
-# Valkyrie & Altar Blessing screen (Archero 2 style)
+# Abyssal Altar reward screen for post-encounter Soul Echo choices.
 # Presents legendary / epic blessing cards with winged rarity banners,
 # bold ability icons, stat arrow ratings (ATK PWR ↑↑↑), refresh rolls, and run spoils.
 
@@ -24,6 +24,7 @@ var refreshes_left: int = 1
 var btn_menu: Button = null
 var btn_victory_return: Button = null
 var claim_feedback_label: Label = null
+var combat_report_label: Label = null
 
 const SafeAreaHelperClass = preload("res://scripts/ui/safe_area_helper.gd")
 
@@ -36,11 +37,28 @@ func _ready() -> void:
 	_ensure_victory_return_button()
 	_style_action_buttons()
 	claim_feedback_label = get_node_or_null("VBox/ClaimFeedback") as Label
+	_ensure_combat_report_label()
 	_apply_responsive_layout()
 	if not resized.is_connected(_apply_responsive_layout):
 		resized.connect(_apply_responsive_layout)
 	if not get_tree().root.size_changed.is_connected(_apply_responsive_layout):
 		get_tree().root.size_changed.connect(_apply_responsive_layout)
+
+func _ensure_combat_report_label() -> void:
+	if combat_report_label:
+		return
+	var vbox := get_node_or_null("VBox") as VBoxContainer
+	if not vbox:
+		return
+	combat_report_label = Label.new()
+	combat_report_label.name = "CombatReport"
+	combat_report_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	combat_report_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	combat_report_label.add_theme_font_size_override("font_size", 12)
+	combat_report_label.add_theme_color_override("font_color", Color(0.72, 0.80, 0.90, 0.95))
+	vbox.add_child(combat_report_label)
+	if btn_continue and btn_continue.get_parent() == vbox:
+		vbox.move_child(combat_report_label, btn_continue.get_index())
 
 func _style_action_buttons() -> void:
 	if btn_refresh:
@@ -168,16 +186,25 @@ func setup(is_boss: bool) -> void:
 	if lbl_title:
 		if is_tower_conquered:
 			lbl_title.text = "✦ TOWER CONQUERED — LORD MALAKAR VANQUISHED! ✦"
+		elif is_boss and GameManager.floor_number == 1:
+			lbl_title.text = "✦ THE HOLLOW SENTINEL FALLS — FIRST SEAL RESTORED ✦"
 		elif is_boss:
 			lbl_title.text = "✦ FLOOR %02d GUARDIAN VANQUISHED! CLAIM CELESTIAL GEAR ✦" % (GameManager.floor_number if GameManager else 1)
 		else:
-			lbl_title.text = "✦ VALKYRIE OF THE ABYSS ✦\nChoose a blessing to empower your descent"
+			lbl_title.text = "✦ ABYSSAL ALTAR RESONANCE ✦\nBind a Soul Echo to shape your descent"
 	if lbl_gold_earned:
 		lbl_gold_earned.text = "+%d Gold" % gold_gain
 	if lbl_shades_earned:
 		lbl_shades_earned.text = "+%d Shades" % shades_gain
 		
 	_generate_item_choices(is_boss)
+	if combat_report_label:
+		var report := GameManager.get_run_combat_report()
+		combat_report_label.text = "RUN DAMAGE DEALT  %d     •     DAMAGE TAKEN  %d     •     CRITICALS  %d" % [
+			roundi(float(report.get("damage_dealt", 0.0))),
+			roundi(float(report.get("damage_received", 0.0))),
+			int(report.get("critical_hits", 0))
+		]
 	if claim_feedback_label:
 		claim_feedback_label.text = "Tap a blessing card to select your reward."
 	if btn_continue:

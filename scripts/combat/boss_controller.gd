@@ -3,6 +3,8 @@ extends CharacterBody2D
 
 const CoinPickupClass = preload("res://scripts/combat/coin_pickup.gd")
 const XpPickupClass = preload("res://scripts/combat/xp_pickup.gd")
+const GearPickupClass = preload("res://scripts/combat/gear_pickup.gd")
+const FloorOneLootDirectorClass = preload("res://scripts/combat/floor_one_loot_director.gd")
 const CombatSpriteFeedbackClass = preload("res://scripts/combat/combat_sprite_feedback.gd")
 const EnemyBossSpriteAnimationClass = preload("res://scripts/combat/enemy_boss_sprite_animation.gd")
 const DirectionalSprite8Class = preload("res://scripts/combat/directional_sprite_8.gd")
@@ -228,6 +230,12 @@ func _update_authored_locomotion(delta: float) -> void:
 		authored_locked_clip = ""
 	authored_animator.play(locomotion_clip)
 
+func _get_room_aware_velocity(desired: Vector2) -> Vector2:
+	for layout in get_tree().get_nodes_in_group("arena_room_layout"):
+		if is_instance_valid(layout) and layout.has_method("get_steered_velocity"):
+			return layout.get_steered_velocity(global_position, desired, 42.0)
+	return desired
+
 func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
@@ -260,7 +268,7 @@ func _physics_process(delta: float) -> void:
 		sprite.flip_h = (dir_to_p.x < 0.0)
 		
 	if not is_performing_attack:
-		velocity = dir_to_p * (move_speed * (1.3 if is_enraged else 1.0))
+		velocity = _get_room_aware_velocity(dir_to_p * (move_speed * (1.3 if is_enraged else 1.0)))
 		move_and_slide()
 		
 		attack_timer += delta
@@ -322,14 +330,99 @@ func _play_attack_recovery(direction: Vector2, intensity: float = 1.6) -> void:
 func _execute_next_attack() -> void:
 	is_performing_attack = true
 	velocity = Vector2.ZERO
-	
-	match attack_index % 4:
-		0: _attack_void_eruption()
-		1: _attack_abyssal_charge()
-		2: _attack_nova_ring()
-		3: _attack_abyssal_cross()
-		
+	if GameManager.floor_number == 1:
+		match attack_index % 3:
+			0: _attack_sentinel_seal_slam()
+			1: _attack_sentinel_shard_fan()
+			2: _attack_sentinel_guardian_rush()
+	else:
+		match attack_index % 4:
+			0: _attack_void_eruption()
+			1: _attack_abyssal_charge()
+			2: _attack_nova_ring()
+			3: _attack_abyssal_cross()
 	attack_index += 1
+
+func _attack_sentinel_seal_slam() -> void:
+	if not is_instance_valid(player_ref) or not is_inside_tree() or not get_parent():
+		is_performing_attack = false
+		return
+	var target := player_ref.global_position
+	var warning := VoidEruptionTelegraph.new()
+	warning.radius = 96.0
+	warning.global_position = target
+	warning.z_index = -1
+	get_parent().add_child(warning)
+	CombatSpriteFeedbackClass.play_telegraph(visual_root, Vector2.DOWN, 0.85, Vector2(1.12, 0.9))
+	var tween := create_tween()
+	tween.tween_property(warning, "progress", 1.0, 0.85)
+	get_tree().create_timer(0.9).timeout.connect(func():
+		if is_dead or not is_inside_tree():
+			if is_instance_valid(warning): warning.queue_free()
+			is_performing_attack = false
+			return
+		if is_instance_valid(player_ref) and player_ref.global_position.distance_to(target) <= 88.0:
+			player_ref.take_player_damage(24.0 * damage_multiplier)
+		if is_instance_valid(warning): warning.queue_free()
+		_play_attack_recovery(Vector2.DOWN, 1.45)
+		is_performing_attack = false
+	)
+
+func _attack_sentinel_shard_fan() -> void:
+	if not is_instance_valid(player_ref) or not is_inside_tree() or not get_parent():
+		is_performing_attack = false
+		return
+	var aim := (player_ref.global_position - global_position).normalized()
+	var warning := ChargeLineTelegraph.new()
+	warning.charge_dir = aim
+	warning.z_index = -1
+	add_child(warning)
+	CombatSpriteFeedbackClass.play_telegraph(visual_root, aim, 0.6, Vector2(1.08, 0.94))
+	get_tree().create_timer(0.65).timeout.connect(func():
+		if is_instance_valid(warning): warning.queue_free()
+		if is_dead or not is_inside_tree() or not get_parent():
+			is_performing_attack = false
+			return
+		for index in range(7):
+			if not ProjectileController.can_spawn_projectile(): break
+			var angle := lerpf(-0.48, 0.48, float(index) / 6.0)
+			var shard := ProjectileController.new()
+			get_parent().add_child(shard)
+			shard.global_position = global_position
+			shard.setup(11.0 * damage_multiplier, false, aim.rotated(angle), 350.0, "enemy", false)
+		_play_attack_recovery(aim, 1.35)
+		is_performing_attack = false
+	)
+
+func _attack_sentinel_guardian_rush() -> void:
+	if not is_instance_valid(player_ref) or not is_inside_tree():
+		is_performing_attack = false
+		return
+	var rush_dir := (player_ref.global_position - global_position).normalized()
+	var warning := ChargeLineTelegraph.new()
+	warning.charge_dir = rush_dir
+	warning.z_index = -1
+	add_child(warning)
+	CombatSpriteFeedbackClass.play_telegraph(visual_root, rush_dir, 0.75, Vector2(1.16, 0.88))
+	get_tree().create_timer(0.78).timeout.connect(func():
+		if is_instance_valid(warning): warning.queue_free()
+		if is_dead or not is_inside_tree():
+			is_performing_attack = false
+			return
+		var elapsed := 0.0
+		var hit_player := false
+		while elapsed < 0.42 and is_inside_tree() and not is_dead:
+			velocity = _get_room_aware_velocity(rush_dir * 430.0)
+			move_and_slide()
+			if not hit_player and is_instance_valid(player_ref) and global_position.distance_to(player_ref.global_position) < 58.0:
+				player_ref.take_player_damage(20.0 * damage_multiplier)
+				hit_player = true
+			await get_tree().physics_frame
+			elapsed += get_physics_process_delta_time()
+		velocity = Vector2.ZERO
+		_play_attack_recovery(rush_dir, 1.75)
+		is_performing_attack = false
+	)
 
 # Attack 1: Telegraphed Ground Danger Zone with animated filling countdown disk
 func _attack_void_eruption() -> void:
@@ -528,6 +621,7 @@ static func get_attack_pattern_name(index: int) -> String:
 func take_damage(amount: float, is_crit: bool) -> void:
 	if is_dead or amount <= 0.0 or not is_inside_tree():
 		return
+	GameManager.record_damage_dealt(amount, is_crit)
 	hp = maxf(0.0, hp - amount)
 	boss_hp_changed.emit(hp, max_hp)
 	
@@ -599,6 +693,11 @@ func _on_boss_death() -> void:
 			var xp_crystal = XpPickupClass.new()
 			parent_node.call_deferred("add_child", xp_crystal)
 			xp_crystal.setup(50.0, global_position + Vector2(randf_range(-40, 40), randf_range(-30, 30)))
+		if GameManager.floor_number == 1:
+			var guardian_gear_id := FloorOneLootDirectorClass.roll_guardian_drop()
+			var gear_drop := GearPickupClass.new()
+			parent_node.call_deferred("add_child", gear_drop)
+			gear_drop.setup(guardian_gear_id, global_position + Vector2(0, 42))
 		
 	boss_defeated.emit()
 	GameManager.complete_current_level()

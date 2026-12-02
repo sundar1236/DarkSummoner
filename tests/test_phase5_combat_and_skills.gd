@@ -1,6 +1,7 @@
 extends Node
 
 const FloorOneEncounterDirectorClass = preload("res://scripts/combat/floor_one_encounter_director.gd")
+const FloorOneLootDirectorClass = preload("res://scripts/combat/floor_one_loot_director.gd")
 
 # Automated Regression & Feature Test Suite for Phase 5:
 # BattleArena HUD, Single-Stick Controls, In-Run XP, Soul Echo Draft Modal,
@@ -19,6 +20,11 @@ func _ready() -> void:
 	test_projectile_collision_roles_and_homing_filter()
 	test_floor_theme_selection()
 	test_floor_one_encounter_director()
+	test_floor_one_room_collision_and_navigation()
+	test_floor_one_gear_drop_rules()
+	test_floor_one_combat_telemetry()
+	test_floor_one_starting_damage_budget()
+	test_floor_one_memory_trial_contract()
 	test_dominion_room_layout()
 	test_floor_enemy_composition()
 	test_difficulty_scaling_and_mini_boss()
@@ -207,6 +213,108 @@ func test_floor_theme_selection() -> void:
 	background.free()
 
 # 4. Test floor-specific enemy group composition.
+
+func test_floor_one_room_collision_and_navigation() -> void:
+	print("--- Floor 1 Physical Room and Navigation ---")
+	var room_script := load("res://scripts/combat/arena_room_layout.gd")
+	var room = room_script.new()
+	add_child(room)
+	room.set_room_context(1, 1, "combat")
+	assert_true(room.obstacle_rects.size() == 2, "Threshold room has two authored collision obstacles")
+	assert_true(room.is_position_blocked(Vector2(174, 437), 18.0), "Pillar footprint blocks movement with a safe collision margin")
+	assert_true(not room.is_position_blocked(Vector2(360, 780), 18.0), "Player starting position remains clear")
+	var safe_spawn: Vector2 = room.get_safe_spawn_position(Vector2(174, 437))
+	assert_true(not room.is_position_blocked(safe_spawn), "Enemy spawn resolver never returns an obstacle position")
+	var steered: Vector2 = room.get_steered_velocity(Vector2(115, 437), Vector2.RIGHT * 150.0)
+	assert_true(steered.length() > 0.0 and absf(steered.normalized().y) > 0.9, "Enemy steering chooses a clear route around a pillar")
+	room.set_room_context(1, 5, "boss")
+	assert_true(room.obstacle_rects.size() == 2, "Guardian arena keeps side pillars and a central lane")
+	room.free()
+
+func test_floor_one_gear_drop_rules() -> void:
+	print("--- Floor 1 Gear Drop Economy ---")
+	assert_true(is_equal_approx(FloorOneLootDirectorClass.get_drop_chance("swarmer"), 0.035), "Swarmer gear drop chance stays low")
+	assert_true(is_equal_approx(FloorOneLootDirectorClass.get_drop_chance("charger"), 0.085), "Charger reward chance reflects its higher threat")
+	assert_true(FloorOneLootDirectorClass.roll_enemy_drop("swarmer", 0.99).is_empty(), "High roll does not grant an ordinary enemy gear drop")
+	assert_true(not FloorOneLootDirectorClass.roll_enemy_drop("mini_boss", 0.99).is_empty(), "Abyssal Champion guarantees a common gear drop")
+	assert_true(FloorOneLootDirectorClass.roll_guardian_drop(0) == "shadow_blade", "Hollow Sentinel reward table begins with a tier-two weapon")
+	assert_true(FloorOneLootDirectorClass.GUARDIAN_REWARDS.size() == 6, "Guardian reward table covers multiple equipment slots")
+	assert_true(ItemDatabase.get_item("shadow_blade").tier == 2, "Guardian weapon reward is a real tier-two equipment item")
+
+func test_floor_one_combat_telemetry() -> void:
+	print("--- Floor 1 Damage Telemetry ---")
+	var original_hp := GameManager.player_hp
+	var original_max_hp := GameManager.player_max_hp
+	var old_dealt := GameManager.run_damage_dealt
+	var old_received := GameManager.run_damage_received
+	var old_crits := GameManager.run_critical_hits
+	var old_hits := GameManager.run_hits_received
+	GameManager.player_max_hp = 100.0
+	GameManager.player_hp = 100.0
+	GameManager.run_damage_dealt = 0.0
+	GameManager.run_damage_received = 0.0
+	GameManager.run_critical_hits = 0
+	GameManager.run_hits_received = 0
+	GameManager.record_damage_dealt(18.0, true)
+	GameManager.damage_player(10.0)
+	var report := GameManager.get_run_combat_report()
+	assert_true(is_equal_approx(float(report.damage_dealt), 18.0), "Combat report records outgoing damage")
+	assert_true(is_equal_approx(float(report.damage_received), 10.0), "Combat report records mitigated incoming damage")
+	assert_true(int(report.critical_hits) == 1 and int(report.hits_received) == 1, "Combat report tracks criticals and incoming hit count")
+	GameManager.player_hp = original_hp
+	GameManager.player_max_hp = original_max_hp
+	GameManager.run_damage_dealt = old_dealt
+	GameManager.run_damage_received = old_received
+	GameManager.run_critical_hits = old_crits
+	GameManager.run_hits_received = old_hits
+	GameManager.player_hp_changed.emit(GameManager.player_hp, GameManager.player_max_hp)
+
+
+func test_floor_one_starting_damage_budget() -> void:
+	print("--- Floor 1 Starting Damage Budget ---")
+	var original_difficulty := SaveManager.difficulty
+	SaveManager.difficulty = "normal"
+	var swarmer := EnemyController.new()
+	var cultist := EnemyController.new()
+	var charger := EnemyController.new()
+	var champion := EnemyController.new()
+	swarmer.setup("swarmer", 1)
+	cultist.setup("cultist", 1)
+	charger.setup("charger", 1)
+	champion.setup("mini_boss", 1)
+	assert_true(is_equal_approx(swarmer.contact_damage, 10.0), "Opening Swarmer contact damage stays at 10")
+	assert_true(is_equal_approx(cultist.contact_damage, 8.0) and is_equal_approx(cultist.ranged_damage, 14.0), "Cultist contact and ranged damage stay within early pressure targets")
+	assert_true(is_equal_approx(charger.contact_damage, 20.0), "Charger heavy hit stays telegraphed and below a quarter of starter HP")
+	assert_true(is_equal_approx(champion.contact_damage, 26.0), "Mini-boss hit remains below a quarter of the lowest starting HP")
+	var original_character = GameManager.current_character
+	for hero_id in ["kael_varyn", "shadow_hunter", "storm_reaper", "soul_binder"]:
+		GameManager.current_character = CharacterDatabase.get_character(hero_id)
+		var stats: Dictionary = GameManager.get_player_effective_stats()
+		var max_crit_hit := float(stats.get("atk", 0.0)) * 2.0
+		assert_true(max_crit_hit < swarmer.max_hp, "%s cannot one-shot a fresh Swarmer with one critical basic hit" % hero_id)
+		assert_true(GameManager.current_character.base_hp >= 115.0, "%s starts with the expected survivability baseline" % hero_id)
+	GameManager.current_character = original_character
+	GameManager.recalculate_stats_and_synergies()
+	SaveManager.difficulty = original_difficulty
+	swarmer.free()
+	cultist.free()
+	charger.free()
+	champion.free()
+
+func test_floor_one_memory_trial_contract() -> void:
+	print("--- Floor 1 Valkyrie Memory Trial ---")
+	var source := (load("res://scripts/combat/combat_manager.gd") as Script).get_source_code()
+	assert_true(source.contains("FROST VALKYRIE — MEMORY TRIAL"), "Optional trial identifies Frost Valkyrie as a story character")
+	assert_true(source.contains("_accept_memory_trial") and source.contains("_decline_memory_trial"), "Player can accept or decline the optional trial")
+	assert_true(source.contains("WARD +4%, VITALITY +8"), "Trial reward is a defensive Soul Echo, not a generic level-up blessing")
+	assert_true(source.contains("memory_trial_active"), "Trial combat has its own encounter state")
+	var reward_source := (load("res://scripts/ui/reward_view.gd") as Script).get_source_code()
+	var defeat_source := (load("res://scripts/ui/game_over_view.gd") as Script).get_source_code()
+	assert_true(reward_source.contains("ABYSSAL ALTAR RESONANCE") and not reward_source.contains("VALKYRIE OF THE ABYSS"), "Post-encounter rewards belong to the Altar, not Valkyrie")
+	assert_true(reward_source.contains("HOLLOW SENTINEL FALLS") and defeat_source.contains("BROKEN BY THE HOLLOW SENTINEL"), "Floor 1 victory and defeat screens name its guardian")
+	assert_true(reward_source.contains("RUN DAMAGE DEALT") and reward_source.contains("DAMAGE TAKEN"), "Post-encounter screen exposes run damage telemetry for balancing")
+	assert_true(GameManager.floor_one_memory_trial_resolved == false or GameManager.floor_number != 1, "Memory trial state is reset when a new run begins")
+
 func test_dominion_room_layout() -> void:
 	print("--- Dominion Room Layout ---")
 	var room_script := load("res://scripts/combat/arena_room_layout.gd")

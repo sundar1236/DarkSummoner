@@ -7,6 +7,13 @@ extends Node2D
 
 const ROOM_SIZE := Vector2(720.0, 1280.0)
 const ROOM_RECT := Rect2(42.0, 86.0, 636.0, 1080.0)
+const FLOOR_ONE_OBSTACLE_PROFILES: Dictionary = {
+	1: [Rect2(145, 395, 58, 84), Rect2(517, 790, 58, 84)],
+	2: [Rect2(164, 330, 66, 126), Rect2(490, 330, 66, 126), Rect2(164, 914, 66, 126), Rect2(490, 914, 66, 126)],
+	3: [Rect2(124, 420, 66, 66), Rect2(530, 420, 66, 66), Rect2(124, 820, 66, 66), Rect2(530, 820, 66, 66)],
+	4: [Rect2(172, 260, 82, 56), Rect2(466, 510, 82, 56), Rect2(172, 760, 82, 56), Rect2(466, 1010, 82, 56)],
+	5: [Rect2(102, 555, 46, 92), Rect2(572, 555, 46, 92)]
+}
 
 var floor_number: int = 1
 var level_number: int = 1
@@ -14,8 +21,11 @@ var encounter_type: String = "normal"
 var accent := Color(0.62, 0.28, 0.92, 0.38)
 var edge := Color(0.12, 0.08, 0.18, 0.72)
 var floor_line := Color(0.78, 0.68, 0.92, 0.10)
+var obstacle_rects: Array[Rect2] = []
+var obstacle_root: Node2D
 
 func _ready() -> void:
+	add_to_group("arena_room_layout")
 	set_room_context(GameManager.floor_number, GameManager.level_number, GameManager.current_encounter_type)
 
 func set_room_context(p_floor: int, p_level: int, p_encounter: String = "normal") -> void:
@@ -43,12 +53,81 @@ func set_room_context(p_floor: int, p_level: int, p_encounter: String = "normal"
 			accent = Color(1.0, 0.25, 0.34, 0.44)
 			edge = Color(0.20, 0.035, 0.065, 0.86)
 			floor_line = Color(1.0, 0.55, 0.60, 0.14)
+	_rebuild_floor_one_obstacles()
 	queue_redraw()
+
+func _rebuild_floor_one_obstacles() -> void:
+	if is_instance_valid(obstacle_root):
+		obstacle_root.queue_free()
+	obstacle_root = Node2D.new()
+	obstacle_root.name = "CollisionObstacles"
+	add_child(obstacle_root)
+	obstacle_rects.clear()
+	if floor_number != 1:
+		return
+	var profile: Array = FLOOR_ONE_OBSTACLE_PROFILES.get(clampi(level_number, 1, 5), [])
+	for obstacle in profile:
+		var rect: Rect2 = obstacle
+		obstacle_rects.append(rect)
+		var body := StaticBody2D.new()
+		body.name = "AbyssalPillar"
+		body.collision_layer = 16
+		body.collision_mask = 0
+		var collision := CollisionShape2D.new()
+		var shape := RectangleShape2D.new()
+		shape.size = rect.size
+		collision.shape = shape
+		collision.position = rect.position + rect.size * 0.5
+		body.add_child(collision)
+		obstacle_root.add_child(body)
+
+func is_position_blocked(point: Vector2, radius: float = 18.0) -> bool:
+	if not ROOM_RECT.grow(-radius).has_point(point):
+		return true
+	for obstacle in obstacle_rects:
+		if obstacle.grow(radius).has_point(point):
+			return true
+	return false
+
+func get_safe_spawn_position(requested: Vector2, radius: float = 24.0) -> Vector2:
+	if not is_position_blocked(requested, radius):
+		return requested
+	for ring in [36.0, 72.0, 108.0, 144.0]:
+		for step in range(16):
+			var candidate := requested + Vector2.RIGHT.rotated(TAU * float(step) / 16.0) * ring
+			if not is_position_blocked(candidate, radius):
+				return candidate
+	return Vector2(360.0, 640.0)
+
+func get_steered_velocity(origin: Vector2, desired_velocity: Vector2, radius: float = 20.0) -> Vector2:
+	if desired_velocity.length_squared() < 1.0:
+		return Vector2.ZERO
+	var desired_dir := desired_velocity.normalized()
+	var candidates: Array[float] = [0.0, -0.52, 0.52, -0.95, 0.95, -1.35, 1.35, -1.57, 1.57, -1.8, 1.8, PI]
+	var best_dir := Vector2.ZERO
+	var best_score := -INF
+	for angle in candidates:
+		var candidate_dir := desired_dir.rotated(angle)
+		var clear_path := true
+		for distance in [28.0, 54.0, 82.0]:
+			if is_position_blocked(origin + candidate_dir * distance, radius):
+				clear_path = false
+				break
+		if not clear_path:
+			continue
+		var score := candidate_dir.dot(desired_dir) - absf(angle) * 0.015
+		if score > best_score:
+			best_score = score
+			best_dir = candidate_dir
+	if best_dir == Vector2.ZERO:
+		return Vector2.ZERO
+	return best_dir * desired_velocity.length()
 
 func _draw() -> void:
 	_draw_room_boundary()
 	_draw_floor_grid()
 	_draw_corner_landmarks()
+	_draw_collision_obstacles()
 	match posmod(floor_number - 1, 5):
 		0: _draw_abyssal_ruins()
 		1: _draw_ember_catacombs()
@@ -70,6 +149,14 @@ func _draw_room_boundary() -> void:
 		var sy := 1.0 if corner.y < ROOM_SIZE.y * 0.5 else -1.0
 		draw_line(corner + Vector2(0, 28 * sy), corner, accent, 5.0, true)
 		draw_line(corner, corner + Vector2(28 * sx, 0), accent, 5.0, true)
+
+func _draw_collision_obstacles() -> void:
+	for rect in obstacle_rects:
+		draw_rect(rect.grow(7.0), Color(0.0, 0.0, 0.0, 0.28), true)
+		draw_rect(rect, edge, true)
+		draw_rect(rect, accent, false, 3.0, true)
+		draw_line(rect.position + Vector2(8, 8), rect.end - Vector2(8, 8), floor_line, 2.0, true)
+		draw_line(Vector2(rect.end.x - 8, rect.position.y + 8), Vector2(rect.position.x + 8, rect.end.y - 8), floor_line, 2.0, true)
 
 func _draw_floor_grid() -> void:
 	for x in range(88, 650, 70):

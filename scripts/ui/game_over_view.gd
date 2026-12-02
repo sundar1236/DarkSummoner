@@ -86,7 +86,9 @@ func _apply_responsive_layout() -> void:
 
 func setup(floor_num: int, level_num: int) -> void:
 	if lbl_title:
-		if level_num == 5:
+		if level_num == 5 and floor_num == 1:
+			lbl_title.text = "BROKEN BY THE HOLLOW SENTINEL"
+		elif level_num == 5:
 			lbl_title.text = "SLAIN BY LORD MALAKAR"
 		else:
 			lbl_title.text = "FALLEN IN THE ABYSS"

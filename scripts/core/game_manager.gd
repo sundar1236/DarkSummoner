@@ -29,6 +29,7 @@ var current_character: CharacterData
 var floor_number: int = 1
 var level_number: int = 1 # 1 to 5; level 5 is always Floor Boss!
 var current_encounter_type: String = "combat"
+var floor_one_memory_trial_resolved: bool = false
 
 var run_gold: int = 0
 var run_shades: int = 0
@@ -42,6 +43,10 @@ const BACKPACK_CAPACITY: int = 10
 # In-Run Combat Progression & Learned Skills (Phase 5)
 var run_xp: float = 0.0
 var run_xp_to_next: float = 150.0
+var run_damage_dealt: float = 0.0
+var run_damage_received: float = 0.0
+var run_critical_hits: int = 0
+var run_hits_received: int = 0
 var run_player_level: int = 1
 var run_learned_skills: Dictionary = {} # skill_id -> int level (1..3)
 var run_skill_modifiers: Dictionary = {} # Current rank modifiers from drafted blessings
@@ -128,6 +133,7 @@ func start_new_run(char_id: String, start_floor: int = 1) -> void:
 	floor_number = max(1, start_floor)
 	level_number = 1
 	current_encounter_type = "combat"
+	floor_one_memory_trial_resolved = false
 	
 	# Update grid dimensions based on permanent upgrade
 	var dims: Vector2i = SaveManager.get_altar_grid_dimensions()
@@ -141,6 +147,10 @@ func start_new_run(char_id: String, start_floor: int = 1) -> void:
 	# Reset in-run XP & skills
 	run_xp = 0.0
 	run_xp_to_next = 150.0
+	run_damage_dealt = 0.0
+	run_damage_received = 0.0
+	run_critical_hits = 0
+	run_hits_received = 0
 	run_player_level = 1
 	run_learned_skills.clear()
 	run_skill_modifiers.clear()
@@ -419,11 +429,31 @@ func damage_player(amount: float) -> void:
 	if player_hp <= 0 or amount <= 0.0:
 		return
 	var defense: float = clampf(float(get_player_effective_stats().get("damage_reduction", 0.0)), 0.0, 0.75)
-	var applied_damage := amount * (1.0 - defense)
+	var applied_damage := minf(player_hp, amount * (1.0 - defense))
+	run_damage_received += applied_damage
+	run_hits_received += 1
 	player_hp = maxf(0.0, player_hp - applied_damage)
 	player_hp_changed.emit(player_hp, player_max_hp)
 	if player_hp <= 0:
 		on_player_death()
+
+func record_damage_dealt(amount: float, is_crit: bool = false) -> void:
+	if amount <= 0.0:
+		return
+	run_damage_dealt += amount
+	if is_crit:
+		run_critical_hits += 1
+
+func get_run_combat_report() -> Dictionary:
+	return {
+		"damage_dealt": run_damage_dealt,
+		"damage_received": run_damage_received,
+		"critical_hits": run_critical_hits,
+		"hits_received": run_hits_received,
+		"floor": floor_number,
+		"level": level_number,
+		"hero": SaveManager.active_character_id if SaveManager else ""
+	}
 
 func use_potion() -> bool:
 	if potions <= 0 or player_hp >= player_max_hp or player_hp <= 0:
@@ -540,6 +570,8 @@ func retry_current_floor() -> void:
 	# Losing to a boss must not send the player back to Floor 1!
 	level_number = 1
 	current_encounter_type = "combat"
+	if floor_number == 1:
+		floor_one_memory_trial_resolved = false
 	
 	# Restore player HP and replenish basic potions
 	player_hp = player_max_hp

@@ -86,3 +86,14 @@ Floor 1 is not complete until all of the following are real and tested in-game:
 ## Current implementation status
 
 This change adds the curated Floor 1 encounter roster and its unique first-seal guardian title. It does **not** claim that the entire Floor 1 is finished. Physical chamber geometry, enemy obstacle navigation, gear drops, Valkyrie trial, boss-specific mechanics/art, story scenes, damage telemetry and device validation remain required before Floor 1 can be called complete.
+
+
+## Floor 1 implementation additions
+
+The current Floor 1 pass now includes physical obstacle profiles for all five chambers, spawn validation and obstacle-aware enemy steering. The Oathless Gallery offers an optional Frost Valkyrie Memory Trial: two small waves with reduced enemy HP and damage, followed by a defensive Echo reward (+4 percentage points damage reduction and +8 maximum HP). Declining the trial continues the campaign without penalty.
+
+Persistent gear now drops from Floor 1 enemies at role-based rates, elite encounters guarantee a meaningful chance, and The Hollow Sentinel guarantees a tier-two equipment drop. Gear is magnetised to the player and stored in the persistent gear inventory; it is not auto-equipped.
+
+The Hollow Sentinel uses a distinct three-attack pattern (seal slam, shard fan and guardian rush) rather than Lord Malakar's late-tower pattern. Damage telemetry records outgoing damage, incoming damage, critical hits and incoming hit count.
+
+**Still requires Godot runtime verification:** project import, static body collision, obstacle navigation under real enemy movement, modal layout on mobile aspect ratios, gear pickup/save persistence, the optional trial's full combat flow, and all four hero balance runs. This source pass does not mark Floor 1 release-ready.
