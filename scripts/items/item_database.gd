@@ -311,6 +311,63 @@ static func init_database() -> void:
 	band.price = 100
 	_register(band)
 
+
+	# Low-power beginner equipment: useful from run one, without a set bonus.
+	var wanderer_hood := ItemData.new()
+	wanderer_hood.id = "wanderer_hood"
+	wanderer_hood.name = "Wanderer's Hood"
+	wanderer_hood.description = "A weathered hood offering a little protection from the Abyss."
+	wanderer_hood.tags = ["gear", "helmet", "starter"]
+	wanderer_hood.equipment_slot = "helmet"
+	wanderer_hood.icon_symbol = "helmet"
+	wanderer_hood.bonus_hp = 8.0
+	wanderer_hood.price = 0
+	_register(wanderer_hood)
+
+	var pilgrim_vest := ItemData.new()
+	pilgrim_vest.id = "pilgrim_vest"
+	pilgrim_vest.name = "Pilgrim's Vest"
+	pilgrim_vest.description = "Layered leather that softens the first blows without letting the hunter ignore danger."
+	pilgrim_vest.tags = ["gear", "armor", "starter"]
+	pilgrim_vest.equipment_slot = "armor"
+	pilgrim_vest.icon_symbol = "armor"
+	pilgrim_vest.bonus_hp = 14.0
+	pilgrim_vest.price = 0
+	_register(pilgrim_vest)
+
+	var ashwalker_boots := ItemData.new()
+	ashwalker_boots.id = "ashwalker_boots"
+	ashwalker_boots.name = "Ashwalker Boots"
+	ashwalker_boots.description = "Worn boots that grant a slight increase in movement speed."
+	ashwalker_boots.tags = ["gear", "boots", "starter"]
+	ashwalker_boots.equipment_slot = "boots"
+	ashwalker_boots.icon_symbol = "boots"
+	ashwalker_boots.bonus_speed = 4.0
+	ashwalker_boots.price = 0
+	_register(ashwalker_boots)
+
+	var soul_thread_charm := ItemData.new()
+	soul_thread_charm.id = "soul_thread_charm"
+	soul_thread_charm.name = "Soul-Thread Charm"
+	soul_thread_charm.description = "A fragile charm carrying a faint trace of the Soulbound mark."
+	soul_thread_charm.tags = ["gear", "amulet", "starter"]
+	soul_thread_charm.equipment_slot = "amulet"
+	soul_thread_charm.icon_symbol = "amulet"
+	soul_thread_charm.bonus_atk = 1.0
+	soul_thread_charm.price = 0
+	_register(soul_thread_charm)
+
+	var dull_signet := ItemData.new()
+	dull_signet.id = "dull_signet"
+	dull_signet.name = "Dull Signet"
+	dull_signet.description = "An unremarkable ring carrying a barely perceptible ward."
+	dull_signet.tags = ["gear", "ring", "starter"]
+	dull_signet.equipment_slot = "ring"
+	dull_signet.icon_symbol = "ring"
+	dull_signet.bonus_hp = 6.0
+	dull_signet.price = 0
+	_register(dull_signet)
+
 static func _register(data: ItemData) -> void:
 	_items[data.id] = data
 

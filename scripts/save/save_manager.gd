@@ -604,22 +604,40 @@ const EQUIPMENT_SLOTS: Array[String] = ["weapon", "helmet", "armor", "boots", "a
 
 
 func _ensure_starter_gear(persist: bool = true) -> void:
-	if _gear_profile_initialized:
+	# One-time migration: complete the six-slot beginner kit without replacing
+	# any item a returning player already owns or has equipped.
+	if bool(settings_data.get("starter_gear_v2_granted", false)):
 		return
 	var starter_items := {
-		"weapon": "shadow_dagger"
+		"weapon": "shadow_dagger",
+		"helmet": "wanderer_hood",
+		"armor": "pilgrim_vest",
+		"boots": "ashwalker_boots",
+		"amulet": "soul_thread_charm",
+		"ring": "dull_signet"
 	}
-	gear_inventory.clear()
 	for slot_name in EQUIPMENT_SLOTS:
-		equipped_gear[slot_name] = ""
-	for slot in starter_items:
-		var data := ItemDatabase.get_item(starter_items[slot])
+		if not equipped_gear.has(slot_name):
+			equipped_gear[slot_name] = ""
+		if _gear_profile_initialized:
+			var already_owned_slot_item := false
+			for item_dict in gear_inventory:
+				var owned_data := ItemDatabase.get_item(str(item_dict.get("item_id", "")))
+				if owned_data and owned_data.equipment_slot == slot_name:
+					already_owned_slot_item = true
+					break
+			if already_owned_slot_item:
+				continue
+		var data := ItemDatabase.get_item(str(starter_items.get(slot_name, "")))
 		if not data:
+			push_warning("Missing starter gear definition for slot: " + slot_name)
 			continue
 		var item := ItemInstance.new(data)
 		gear_inventory.append(item.to_dict())
-		equipped_gear[slot] = item.uid
+		if str(equipped_gear.get(slot_name, "")).is_empty():
+			equipped_gear[slot_name] = item.uid
 	_gear_profile_initialized = true
+	settings_data["starter_gear_v2_granted"] = true
 	if persist:
 		save_profile()
 	profile_changed.emit()
