@@ -60,9 +60,9 @@ func _ready() -> void:
 		)
 		if screen_campaign.has_signal("daily_tasks_requested"):
 			screen_campaign.daily_tasks_requested.connect(func():
-				if nav_dock: nav_dock.select_tab(0)
-				if screen_shop and screen_shop.has_method("focus_daily_missions"):
-					screen_shop.call_deferred("focus_daily_missions")
+				if nav_dock: nav_dock.select_tab(4)
+				if screen_sanctuary and screen_sanctuary.has_method("focus_daily_missions"):
+					screen_sanctuary.call_deferred("focus_daily_missions")
 			)
 		if screen_campaign.has_signal("insufficient_energy"):
 			screen_campaign.insufficient_energy.connect(open_energy_modal)
@@ -119,12 +119,17 @@ func _ready() -> void:
 			)
 		if screen_sanctuary.has_signal("missions_requested"):
 			screen_sanctuary.missions_requested.connect(func():
-				if nav_dock: nav_dock.select_tab(0)
-				if screen_shop and screen_shop.has_method("focus_daily_missions"):
-					screen_shop.call_deferred("focus_daily_missions")
+				if nav_dock: nav_dock.select_tab(4)
+				if screen_sanctuary.has_method("focus_daily_missions"):
+					screen_sanctuary.call_deferred("focus_daily_missions")
 			)
 		if screen_sanctuary.has_signal("upgrades_changed"):
 			screen_sanctuary.upgrades_changed.connect(func():
+				if top_bar: top_bar.refresh_display()
+				if nav_dock: nav_dock.refresh_badges()
+			)
+		if screen_sanctuary.has_signal("rewards_claimed"):
+			screen_sanctuary.rewards_claimed.connect(func():
 				if top_bar: top_bar.refresh_display()
 				if nav_dock: nav_dock.refresh_badges()
 			)

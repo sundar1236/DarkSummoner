@@ -44,6 +44,7 @@ signal tab_changed(tab_index: int)
 @onready var badge_shop: Control = $NavPanel/TabHBox/TabShop.get_node_or_null("Badge")
 @onready var badge_gear: Control = $NavPanel/TabHBox/TabGear.get_node_or_null("Badge")
 @onready var badge_collectible: Control = $NavPanel/TabHBox/TabCollectible.get_node_or_null("Badge")
+@onready var badge_events: Control = $NavPanel/TabHBox/TabEvents.get_node_or_null("Badge")
 
 const NAV_TAB_ICONS: Array[Dictionary] = [
 	{"idle": "res://assets/art/ui_nav/nav_shop_idle.png", "active": "res://assets/art/ui_nav/nav_shop_active.png"},
@@ -134,13 +135,20 @@ func refresh_badges() -> void:
 	if not SaveManager: return
 	SaveManager.refresh_daily_shop_state()
 	if badge_shop:
+		badge_shop.visible = not SaveManager.daily_free_energy_claimed
+	if badge_events:
 		var claimable_mission := false
 		for mission in SaveManager.get_daily_missions():
 			if bool(mission.get("completed", false)) and not bool(mission.get("claimed", false)):
 				claimable_mission = true
 				break
-		var free_energy_available := not SaveManager.daily_free_energy_claimed
-		badge_shop.visible = free_energy_available or claimable_mission
+		var claimable_achievement := false
+		for achievement in SaveManager.get_achievements():
+			if bool(achievement.get("completed", false)) and not bool(achievement.get("claimed", false)):
+				claimable_achievement = true
+				break
+		var patrol_ready := bool(SaveManager.get_patrol_reward_status().get("ready", false))
+		badge_events.visible = claimable_mission or claimable_achievement or patrol_ready
 	if badge_gear:
 		# Star-up is currently implemented for Shadow Hunter only. Show a badge
 		# only when that exact upgrade can be completed without a currency error.

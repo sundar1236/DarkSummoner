@@ -1,13 +1,52 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=16 format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/events_screen.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/events_screen.gd" id="1_evt"]
+[ext_resource type="Texture2D" path="res://assets/art/ui_campaign/banner_expedition_full.png" id="2_exp"]
+[ext_resource type="Texture2D" path="res://assets/art/ui_campaign/icon_castle_banner.png" id="3_cas"]
+[ext_resource type="Texture2D" path="res://assets/art/ui_shop/header_daily_hunts.png" id="4_hdh"]
+[ext_resource type="Texture2D" path="res://assets/art/ui_shop/icon_scroll_hunts.png" id="5_ish"]
+[ext_resource type="Texture2D" path="res://assets/art/ui_shop/icon_gold_cache.png" id="6_igc"]
+[ext_resource type="Texture2D" path="res://assets/art/ui_gear/slot_frame_gold.png" id="7_sfg"]
+[ext_resource type="Texture2D" path="res://assets/art/ui_shop/icon_epic_sword.png" id="8_ies"]
+[ext_resource type="Texture2D" path="res://assets/art/story/story_scene_2_altar.png" id="9_alt"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/icon_shade.png" id="10_shd"]
+[ext_resource type="Texture2D" path="res://assets/art/ui_shop/pill_gold_blank.png" id="11_pg"]
+[ext_resource type="Texture2D" path="res://assets/art/ui_shop/pill_disabled_blank.png" id="12_pd"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/card_gothic_frame.png" id="13_cgf"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header_pill"]
+bg_color = Color(0.08, 0.065, 0.13, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.76, 0.6, 0.25, 0.85)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 10.0
+content_margin_top = 5.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_gothic"]
+texture = ExtResource("13_cgf")
+texture_margin_left = 18.0
+texture_margin_top = 18.0
+texture_margin_right = 18.0
+texture_margin_bottom = 18.0
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
 
 [node name="EventsScreen" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-script = ExtResource("1")
+script = ExtResource("1_evt")
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
@@ -15,17 +54,17 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.035, 0.025, 0.07, 1)
+color = Color(0.04, 0.032, 0.075, 1)
 
 [node name="ScrollContainer" type="ScrollContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 16.0
-offset_top = 12.0
-offset_right = -16.0
-offset_bottom = -12.0
+offset_left = 14.0
+offset_top = 10.0
+offset_right = -14.0
+offset_bottom = -10.0
 grow_horizontal = 2
 grow_vertical = 2
 horizontal_scroll_mode = 0
@@ -33,126 +72,336 @@ horizontal_scroll_mode = 0
 [node name="Content" type="VBoxContainer" parent="ScrollContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
+mouse_filter = 2
 theme_override_constants/separation = 14
 
 [node name="EventsTitle" type="Label" parent="ScrollContainer/Content"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.82, 0.35, 1)
-theme_override_font_sizes/font_size = 26
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.38, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
+theme_override_font_sizes/font_size = 24
 text = "ABYSSAL EVENTS"
 horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="ScrollContainer/Content"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.72, 0.7, 0.83, 1)
-theme_override_font_sizes/font_size = 15
-text = "Expeditions, daily objectives, and rewards"
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.76, 0.74, 0.86, 1)
+theme_override_font_sizes/font_size = 14
+text = "Daily hunts, patrol bounties, expeditions, and Sanctuary blessings"
 horizontal_alignment = 1
 
 [node name="TowerCard" type="PanelContainer" parent="ScrollContainer/Content"]
-custom_minimum_size = Vector2(0, 168)
 layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_gothic")
 
 [node name="VBox" type="VBoxContainer" parent="ScrollContainer/Content/TowerCard"]
 layout_mode = 2
-theme_override_constants/separation = 8
+mouse_filter = 2
+theme_override_constants/separation = 10
 
-[node name="Heading" type="Label" parent="ScrollContainer/Content/TowerCard/VBox"]
+[node name="BannerClip" type="PanelContainer" parent="ScrollContainer/Content/TowerCard/VBox"]
+clip_children = 2
+custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.88, 0.75, 1, 1)
-theme_override_font_sizes/font_size = 20
-text = "🏰  TOWER EXPEDITION"
+mouse_filter = 2
+
+[node name="Art" type="TextureRect" parent="ScrollContainer/Content/TowerCard/VBox/BannerClip"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("2_exp")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="ScrollContainer/Content/TowerCard/VBox/BannerClip"]
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.04, 0.03, 0.08, 0.52)
+
+[node name="Overlay" type="HBoxContainer" parent="ScrollContainer/Content/TowerCard/VBox/BannerClip"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Crest" type="TextureRect" parent="ScrollContainer/Content/TowerCard/VBox/BannerClip/Overlay"]
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_cas")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TitleBox" type="VBoxContainer" parent="ScrollContainer/Content/TowerCard/VBox/BannerClip/Overlay"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Heading" type="Label" parent="ScrollContainer/Content/TowerCard/VBox/BannerClip/Overlay/TitleBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.84, 0.48, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_font_sizes/font_size = 19
+text = "TOWER EXPEDITION"
+
+[node name="ProgressChip" type="Label" parent="ScrollContainer/Content/TowerCard/VBox/BannerClip/Overlay/TitleBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.84, 0.88, 0.98, 1)
+theme_override_font_sizes/font_size = 13
+text = "Floor 1 Unlocked · Normal"
 
 [node name="Details" type="Label" parent="ScrollContainer/Content/TowerCard/VBox"]
 layout_mode = 2
-size_flags_vertical = 3
-theme_override_colors/font_color = Color(0.86, 0.84, 0.9, 1)
-text = "Advance through the Abyssal floors, face elite encounters, and defeat each floor boss. Your campaign progress is saved."
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.84, 0.84, 0.92, 1)
+theme_override_font_sizes/font_size = 13
+text = "Ascend Abyssal floors, slay elite wardens, and claim permanent hunter relics."
 autowrap_mode = 3
 
 [node name="TowerButton" type="Button" parent="ScrollContainer/Content/TowerCard/VBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "ENTER CAMPAIGN"
+
+[node name="DailyMissionsCard" type="PanelContainer" parent="ScrollContainer/Content"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="VBox" type="VBoxContainer" parent="ScrollContainer/Content/DailyMissionsCard"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="HeaderBanner" type="PanelContainer" parent="ScrollContainer/Content/DailyMissionsCard/VBox"]
+clip_children = 2
 custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
-text = "OPEN CAMPAIGN"
+mouse_filter = 2
 
-[node name="MissionsCard" type="PanelContainer" parent="ScrollContainer/Content"]
-custom_minimum_size = Vector2(0, 150)
+[node name="BgTex" type="TextureRect" parent="ScrollContainer/Content/DailyMissionsCard/VBox/HeaderBanner"]
 layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("4_hdh")
+expand_mode = 1
+stretch_mode = 6
 
-[node name="VBox" type="VBoxContainer" parent="ScrollContainer/Content/MissionsCard"]
+[node name="HeaderRow" type="HBoxContainer" parent="ScrollContainer/Content/DailyMissionsCard/VBox/HeaderBanner"]
 layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="Heading" type="Label" parent="ScrollContainer/Content/MissionsCard/VBox"]
+[node name="ScrollIcon" type="TextureRect" parent="ScrollContainer/Content/DailyMissionsCard/VBox/HeaderBanner/HeaderRow"]
+custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 0.92, 0.72, 1)
-theme_override_font_sizes/font_size = 20
-text = "📜  DAILY MISSIONS & ACHIEVEMENTS"
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("5_ish")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Details" type="Label" parent="ScrollContainer/Content/MissionsCard/VBox"]
+[node name="Heading" type="Label" parent="ScrollContainer/Content/DailyMissionsCard/VBox/HeaderBanner/HeaderRow"]
 layout_mode = 2
-size_flags_vertical = 3
-theme_override_colors/font_color = Color(0.86, 0.84, 0.9, 1)
-text = "Track objectives, collect completed mission rewards, and view your long-term achievements."
-autowrap_mode = 3
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.44, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_font_sizes/font_size = 19
+text = "DAILY HUNTS"
 
-[node name="MissionsButton" type="Button" parent="ScrollContainer/Content/MissionsCard/VBox"]
-custom_minimum_size = Vector2(0, 46)
+[node name="ResetLabel" type="Label" parent="ScrollContainer/Content/DailyMissionsCard/VBox/HeaderBanner/HeaderRow"]
 layout_mode = 2
-text = "VIEW OBJECTIVES"
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.84, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_header_pill")
+text = "Resets 00:00:00"
+
+[node name="MissionList" type="VBoxContainer" parent="ScrollContainer/Content/DailyMissionsCard/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
 
 [node name="PatrolCard" type="PanelContainer" parent="ScrollContainer/Content"]
-custom_minimum_size = Vector2(0, 168)
 layout_mode = 2
+mouse_filter = 2
 
 [node name="VBox" type="VBoxContainer" parent="ScrollContainer/Content/PatrolCard"]
 layout_mode = 2
-theme_override_constants/separation = 8
+mouse_filter = 2
+theme_override_constants/separation = 10
 
-[node name="Heading" type="Label" parent="ScrollContainer/Content/PatrolCard/VBox"]
+[node name="TopRow" type="HBoxContainer" parent="ScrollContainer/Content/PatrolCard/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.75, 0.35, 1)
-theme_override_font_sizes/font_size = 20
-text = "🗡  PATROL REWARDS"
+mouse_filter = 2
+theme_override_constants/separation = 12
 
-[node name="PatrolStatus" type="Label" parent="ScrollContainer/Content/PatrolCard/VBox"]
+[node name="IconFrame" type="TextureRect" parent="ScrollContainer/Content/PatrolCard/VBox/TopRow"]
+custom_minimum_size = Vector2(58, 58)
 layout_mode = 2
-size_flags_vertical = 3
-theme_override_colors/font_color = Color(0.86, 0.84, 0.9, 1)
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("7_sfg")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Icon" type="TextureRect" parent="ScrollContainer/Content/PatrolCard/VBox/TopRow/IconFrame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("6_igc")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="InfoCol" type="VBoxContainer" parent="ScrollContainer/Content/PatrolCard/VBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Heading" type="Label" parent="ScrollContainer/Content/PatrolCard/VBox/TopRow/InfoCol"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.36, 1)
+theme_override_font_sizes/font_size = 18
+text = "PATROL BOUNTY"
+
+[node name="PatrolStatus" type="Label" parent="ScrollContainer/Content/PatrolCard/VBox/TopRow/InfoCol"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.86, 0.86, 0.94, 1)
+theme_override_font_sizes/font_size = 13
 text = "Checking patrol reward..."
 autowrap_mode = 3
 
 [node name="PatrolButton" type="Button" parent="ScrollContainer/Content/PatrolCard/VBox"]
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 text = "CLAIM GOLD"
 
+[node name="AchievementsCard" type="PanelContainer" parent="ScrollContainer/Content"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="VBox" type="VBoxContainer" parent="ScrollContainer/Content/AchievementsCard"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="HeaderRow" type="HBoxContainer" parent="ScrollContainer/Content/AchievementsCard/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="TrophyIcon" type="TextureRect" parent="ScrollContainer/Content/AchievementsCard/VBox/HeaderRow"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("8_ies")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Heading" type="Label" parent="ScrollContainer/Content/AchievementsCard/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.74, 0.88, 1, 1)
+theme_override_font_sizes/font_size = 19
+text = "HUNTER ACHIEVEMENTS"
+
+[node name="SummaryBadge" type="Label" parent="ScrollContainer/Content/AchievementsCard/VBox/HeaderRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.84, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_header_pill")
+text = "0 / 3 Claimed"
+
+[node name="AchievementsList" type="VBoxContainer" parent="ScrollContainer/Content/AchievementsCard/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
 [node name="SanctuaryCard" type="PanelContainer" parent="ScrollContainer/Content"]
 layout_mode = 2
+mouse_filter = 2
 
 [node name="VBox" type="VBoxContainer" parent="ScrollContainer/Content/SanctuaryCard"]
 layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="HeaderRow" type="HBoxContainer" parent="ScrollContainer/Content/SanctuaryCard/VBox"]
+[node name="AltarBanner" type="PanelContainer" parent="ScrollContainer/Content/SanctuaryCard/VBox"]
+clip_children = 2
+custom_minimum_size = Vector2(0, 74)
 layout_mode = 2
+mouse_filter = 2
 
-[node name="Heading" type="Label" parent="ScrollContainer/Content/SanctuaryCard/VBox/HeaderRow"]
+[node name="AltarArt" type="TextureRect" parent="ScrollContainer/Content/SanctuaryCard/VBox/AltarBanner"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("9_alt")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="ScrollContainer/Content/SanctuaryCard/VBox/AltarBanner"]
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.05, 0.03, 0.1, 0.62)
+
+[node name="HeaderRow" type="HBoxContainer" parent="ScrollContainer/Content/SanctuaryCard/VBox/AltarBanner"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="ShadeIcon" type="TextureRect" parent="ScrollContainer/Content/SanctuaryCard/VBox/AltarBanner/HeaderRow"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("10_shd")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Heading" type="Label" parent="ScrollContainer/Content/SanctuaryCard/VBox/AltarBanner/HeaderRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.86, 0.65, 1, 1)
-theme_override_font_sizes/font_size = 20
-text = "🏛️  SANCTUARY SOUL ALTAR"
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9, 0.72, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_font_sizes/font_size = 19
+text = "SANCTUARY SOUL ALTAR"
 
-[node name="ShadesLabel" type="Label" parent="ScrollContainer/Content/SanctuaryCard/VBox/HeaderRow"]
+[node name="ShadesLabel" type="Label" parent="ScrollContainer/Content/SanctuaryCard/VBox/AltarBanner/HeaderRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.86, 0.42, 1)
-theme_override_font_sizes/font_size = 16
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.45, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_header_pill")
 text = "◆ 0 Shades"
 vertical_alignment = 1
 
 [node name="Details" type="Label" parent="ScrollContainer/Content/SanctuaryCard/VBox"]
 layout_mode = 2
+mouse_filter = 2
 theme_override_colors/font_color = Color(0.82, 0.84, 0.92, 1)
 theme_override_font_sizes/font_size = 13
 text = "Channel Shades into permanent hunter blessings that persist across all runs."
@@ -160,10 +409,12 @@ autowrap_mode = 3
 
 [node name="UpgradesList" type="VBoxContainer" parent="ScrollContainer/Content/SanctuaryCard/VBox"]
 layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 8
 
 [node name="Footer" type="Label" parent="ScrollContainer/Content"]
 layout_mode = 2
+mouse_filter = 2
 theme_override_colors/font_color = Color(0.58, 0.56, 0.68, 1)
 theme_override_font_sizes/font_size = 13
 text = "Ascend deeper tower floors and complete daily hunts to gather Shades and Gold."

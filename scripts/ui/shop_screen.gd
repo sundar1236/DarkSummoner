@@ -17,8 +17,7 @@ signal subtab_changed(tab_name: String)
 @onready var btn_item4: Button = $ScrollContainer/VBox/DailyShopSection/Grid3x2/Item4/VBox/Btn
 @onready var btn_item5: Button = $ScrollContainer/VBox/DailyShopSection/Grid3x2/Item5/VBox/Btn
 @onready var btn_item6: Button = $ScrollContainer/VBox/DailyShopSection/Grid3x2/Item6/VBox/Btn
-@onready var daily_mission_list: VBoxContainer = $ScrollContainer/VBox/DailyMissionsCard/Content/MissionList
-@onready var achievements_list: VBoxContainer = $ScrollContainer/VBox/AchievementsCard/Content/AchievementsList
+@onready var supply_stash_list: HBoxContainer = get_node_or_null("ScrollContainer/VBox/SupplyStashCard/Content/StashList")
 
 # Bottom Subtabs
 @onready var btn_tab_daily: Button = $BottomSubTabs/HBox/Tab1
@@ -43,12 +42,10 @@ func _ready() -> void:
 	visibility_changed.connect(func():
 		if is_visible_in_tree():
 			_refresh_daily_offer_buttons()
-			_refresh_daily_missions()
-			_refresh_achievements()
+			_refresh_supply_stash()
 	)
 	if SaveManager:
-		SaveManager.daily_missions_changed.connect(_refresh_daily_missions)
-		SaveManager.achievements_changed.connect(_refresh_achievements)
+		SaveManager.profile_changed.connect(_refresh_supply_stash)
 		SaveManager.refresh_daily_shop_state()
 		remaining_seconds = SaveManager.get_seconds_until_daily_reset()
 		_daily_date_key = SaveManager.daily_shop_date_key
@@ -56,16 +53,19 @@ func _ready() -> void:
 			btn_chapter_pack.text = "CAMPAIGN REWARD ONLY"
 			btn_chapter_pack.disabled = true
 		_refresh_daily_offer_buttons()
-		_refresh_daily_missions()
-		_refresh_achievements()
+		_refresh_supply_stash()
 	_update_timer_text()
 
 func _reorder_shop_sections() -> void:
 	var vbox := get_node_or_null("ScrollContainer/VBox") as VBoxContainer
 	var daily_sec := get_node_or_null("ScrollContainer/VBox/DailyShopSection") as Control
+	var stash_card := get_node_or_null("ScrollContainer/VBox/SupplyStashCard") as Control
 	var pack_card := get_node_or_null("ScrollContainer/VBox/ChapterPackCard") as Control
-	if vbox and daily_sec and pack_card:
+	if vbox and daily_sec:
 		vbox.move_child(daily_sec, 0)
+	if vbox and stash_card:
+		vbox.move_child(stash_card, mini(1, vbox.get_child_count() - 1))
+	if vbox and pack_card:
 		vbox.move_child(pack_card, vbox.get_child_count() - 1)
 
 func _setup_daily_card_descriptions() -> void:
@@ -92,15 +92,6 @@ func _setup_daily_card_descriptions() -> void:
 		var left_lbl := vbox.get_node_or_null("Left")
 		if left_lbl:
 			vbox.move_child(hint, left_lbl.get_index())
-
-func focus_daily_missions() -> void:
-	var scroll_container := get_node_or_null("ScrollContainer") as ScrollContainer
-	if not scroll_container or not daily_mission_list:
-		return
-	await get_tree().process_frame
-	var mission_card := daily_mission_list.get_parent().get_parent() as Control
-	if mission_card:
-		scroll_container.scroll_vertical = maxi(0, int(mission_card.position.y))
 
 func _setup_toast_label() -> void:
 	_toast_label = Label.new()
@@ -229,6 +220,7 @@ func _buy_daily_item(btn: Button, item_id: String, cost: int, is_gems: bool, suc
 	btn.text = "SOLD OUT"
 	btn.disabled = true
 	_update_offer_left_label(btn, 0)
+	_refresh_supply_stash()
 	show_toast(success_msg)
 	item_purchased.emit(item_id)
 
@@ -301,125 +293,61 @@ func _refresh_daily_offer_buttons() -> void:
 			_update_offer_left_label(btn_item5, 1)
 
 
-func _refresh_daily_missions() -> void:
-	if not is_visible_in_tree() or not SaveManager or not daily_mission_list:
+func _refresh_supply_stash() -> void:
+	if not supply_stash_list or not SaveManager:
 		return
-	_populate_progress_rows(daily_mission_list, SaveManager.get_daily_missions(), false)
-
-func _refresh_achievements() -> void:
-	if not is_visible_in_tree() or not SaveManager or not achievements_list:
-		return
-	_populate_progress_rows(achievements_list, SaveManager.get_achievements(), true)
-
-func _populate_progress_rows(container: VBoxContainer, entries: Array[Dictionary], is_achievement: bool) -> void:
-	for child in container.get_children():
-		container.remove_child(child)
+	for child in supply_stash_list.get_children():
+		supply_stash_list.remove_child(child)
 		child.queue_free()
 
-	var pill_gold_tex := TextureLoader.get_texture("res://assets/art/ui_shop/pill_gold_blank.png")
-	var pill_dis_tex := TextureLoader.get_texture("res://assets/art/ui_shop/pill_disabled_blank.png")
-	var bar_bg := StyleBoxFlat.new()
-	bar_bg.bg_color = Color(0.11, 0.12, 0.16, 0.95)
-	bar_bg.border_color = Color(0.45, 0.36, 0.2, 0.75)
-	bar_bg.set_border_width_all(1)
-	bar_bg.set_corner_radius_all(5)
-	var bar_fill := StyleBoxFlat.new()
-	bar_fill.bg_color = Color(0.88, 0.64, 0.2, 0.96)
-	bar_fill.set_corner_radius_all(5)
+	var stash_specs: Array[Dictionary] = [
+		{"id": "fire_rune", "title": "Fire Rune", "icon": "res://assets/art/ui_shop/icon_fire_rune.png"},
+		{"id": "wolf_core", "title": "Wolf Core", "icon": "res://assets/art/ui_shop/icon_wolf_core.png"},
+		{"id": "healing_elixir", "title": "Elixir", "icon": "res://assets/art/ui_shop/icon_healing_elixir.png"}
+	]
+	for spec in stash_specs:
+		var item_id: String = str(spec["id"])
+		var qty: int = SaveManager.get_shop_item_quantity(item_id)
+		var card := PanelContainer.new()
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var card_sb := StyleBoxFlat.new()
+		card_sb.bg_color = Color(0.06, 0.075, 0.12, 0.94)
+		card_sb.border_color = Color(0.84, 0.66, 0.25, 0.85) if qty > 0 else Color(0.28, 0.3, 0.4, 0.55)
+		card_sb.set_border_width_all(1)
+		card_sb.set_corner_radius_all(8)
+		card_sb.set_content_margin_all(8.0)
+		card.add_theme_stylebox_override("panel", card_sb)
 
-	for entry in entries:
-		var row := HBoxContainer.new()
-		row.custom_minimum_size = Vector2(0, 64)
-		row.add_theme_constant_override("separation", 10)
-		var details := VBoxContainer.new()
-		details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		details.add_theme_constant_override("separation", 3)
+		var vb := VBoxContainer.new()
+		vb.alignment = BoxContainer.ALIGNMENT_CENTER
+		vb.add_theme_constant_override("separation", 4)
+		card.add_child(vb)
 
-		var title_label := Label.new()
-		title_label.text = str(entry.get("title", "Hunter Feat"))
-		title_label.tooltip_text = str(entry.get("description", ""))
-		title_label.add_theme_font_size_override("font_size", 15)
-		title_label.add_theme_color_override("font_color", Color(0.94, 0.92, 0.84, 1.0))
-		details.add_child(title_label)
+		var icon := TextureRect.new()
+		icon.custom_minimum_size = Vector2(36, 36)
+		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.texture = TextureLoader.get_texture(str(spec["icon"]))
+		icon.modulate = Color(1, 1, 1, 1) if qty > 0 else Color(0.6, 0.64, 0.72, 0.7)
+		vb.add_child(icon)
 
-		var progress_bar := ProgressBar.new()
-		progress_bar.custom_minimum_size = Vector2(0, 10)
-		progress_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		progress_bar.show_percentage = false
-		progress_bar.add_theme_stylebox_override("background", bar_bg)
-		progress_bar.add_theme_stylebox_override("fill", bar_fill)
-		progress_bar.max_value = maxi(1, int(entry.get("target", 1)))
-		progress_bar.value = int(entry.get("progress", 0))
-		details.add_child(progress_bar)
+		var name_lbl := Label.new()
+		name_lbl.text = str(spec["title"])
+		name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name_lbl.add_theme_font_size_override("font_size", 12)
+		name_lbl.add_theme_color_override("font_color", Color(0.92, 0.9, 0.84, 1.0))
+		vb.add_child(name_lbl)
 
-		var reward_label := Label.new()
-		reward_label.text = "%d/%d   ·   +%d Gold   ·   +%d Shades" % [
-			int(entry.get("progress", 0)),
-			int(entry.get("target", 1)),
-			int(entry.get("reward_gold", 0)),
-			int(entry.get("reward_shades", 0))
-		]
-		reward_label.add_theme_font_size_override("font_size", 12)
-		reward_label.add_theme_color_override("font_color", Color(0.72, 0.74, 0.82, 1.0))
-		details.add_child(reward_label)
-		row.add_child(details)
+		var qty_lbl := Label.new()
+		qty_lbl.text = ("x%d Ready" % qty) if qty > 0 else "0 Owned"
+		qty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		qty_lbl.add_theme_font_size_override("font_size", 12)
+		qty_lbl.add_theme_color_override("font_color", Color(1.0, 0.86, 0.38, 1.0) if qty > 0 else Color(0.55, 0.6, 0.68, 0.9))
+		vb.add_child(qty_lbl)
 
-		var claim_button := Button.new()
-		claim_button.custom_minimum_size = Vector2(138, 42)
-		claim_button.add_theme_font_size_override("font_size", 13)
-		var btn_tex: Texture2D = pill_dis_tex
-		if bool(entry.get("claimed", false)):
-			claim_button.text = "CLAIMED"
-			claim_button.disabled = true
-			claim_button.add_theme_color_override("font_disabled_color", Color(0.6, 0.64, 0.7, 1.0))
-		elif bool(entry.get("completed", false)):
-			claim_button.text = "CLAIM"
-			claim_button.disabled = false
-			btn_tex = pill_gold_tex
-			claim_button.add_theme_color_override("font_color", Color(1.0, 0.94, 0.78, 1.0))
-		else:
-			claim_button.text = "IN PROGRESS"
-			claim_button.disabled = true
-			claim_button.add_theme_color_override("font_disabled_color", Color(0.65, 0.68, 0.74, 1.0))
-		if btn_tex:
-			var c_sb := StyleBoxTexture.new()
-			c_sb.texture = btn_tex
-			c_sb.texture_margin_left = 18.0
-			c_sb.texture_margin_right = 18.0
-			c_sb.texture_margin_top = 10.0
-			c_sb.texture_margin_bottom = 10.0
-			claim_button.add_theme_stylebox_override("normal", c_sb)
-			claim_button.add_theme_stylebox_override("hover", c_sb)
-			claim_button.add_theme_stylebox_override("pressed", c_sb)
-			claim_button.add_theme_stylebox_override("disabled", c_sb)
-		var entry_id: String = str(entry.get("id", ""))
-		claim_button.pressed.connect(_on_progress_reward_claimed.bind(entry_id, is_achievement))
-		row.add_child(claim_button)
-		container.add_child(row)
-	SafeAreaHelper.enable_touch_scroll_passthrough(container)
-
-func _on_progress_reward_claimed(entry_id: String, is_achievement: bool) -> void:
-	if not SaveManager:
-		show_toast("Reward service is unavailable.")
-		return
-
-	# SaveManager is the authority: never show a success state unless its
-	# guarded claim transaction confirms that the reward was granted.
-	var claimed := false
-	if is_achievement:
-		claimed = SaveManager.claim_achievement_reward(entry_id)
-	else:
-		claimed = SaveManager.claim_daily_mission_reward(entry_id)
-
-	if claimed:
-		show_toast("Achievement reward claimed!" if is_achievement else "Daily mission reward claimed!")
-	else:
-		if AudioManager:
-			AudioManager.play_sfx("ui_error")
-		show_toast("Reward is no longer available. Refresh and try again.")
-
-	_refresh_daily_missions()
-	_refresh_achievements()
+		supply_stash_list.add_child(card)
+	SafeAreaHelper.enable_touch_scroll_passthrough(supply_stash_list)
 
 func _process(delta: float) -> void:
 	_elapsed += delta
@@ -431,7 +359,7 @@ func _process(delta: float) -> void:
 			if _daily_date_key != SaveManager.daily_shop_date_key:
 				_daily_date_key = SaveManager.daily_shop_date_key
 				_refresh_daily_offer_buttons()
-				_refresh_daily_missions()
+				_refresh_supply_stash()
 		else:
 			remaining_seconds = maxi(0, remaining_seconds - 1)
 		_update_timer_text()

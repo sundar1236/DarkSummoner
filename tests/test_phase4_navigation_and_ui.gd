@@ -149,12 +149,12 @@ func test_main_shell_orchestration() -> void:
 	shell.nav_dock.select_tab(2)
 	await get_tree().process_frame
 
-	# Daily tasks shortcut opens the real mission panel in the Shop screen.
+	# Daily tasks shortcut opens the Daily Hunts panel inside EventsScreen (tab 4).
 	shell.screen_campaign.btn_tasks.pressed.emit()
 	await get_tree().process_frame
 	await get_tree().process_frame
-	assert_test(shell.current_tab == 0 and shell.screen_shop.visible, "Campaign daily-tasks shortcut opens the Shop screen")
-	assert_test((shell.screen_shop.get_node("ScrollContainer") as ScrollContainer).scroll_vertical > 0, "Daily-tasks shortcut scrolls to the mission panel")
+	assert_test(shell.current_tab == 4 and shell.screen_sanctuary.visible, "Campaign daily-tasks shortcut opens the Events screen")
+	assert_test((shell.screen_sanctuary.get_node("ScrollContainer") as ScrollContainer).scroll_vertical > 0, "Daily-tasks shortcut scrolls to the Daily Hunts panel on EventsScreen")
 	
 	# Switch to tab 1 (HeroLoadout)
 	shell.nav_dock.select_tab(1)
@@ -332,8 +332,15 @@ func test_shop_screen_atomic_purchases() -> void:
 	var shop := scene.instantiate() as ShopScreen
 	add_child(shop)
 	await get_tree().process_frame
-	assert_test(shop.daily_mission_list.get_child_count() == 3, "Daily Hunts panel displays three missions")
-	assert_test(shop.achievements_list.get_child_count() == 3, "Hunter Achievements panel displays three milestones")
+	assert_test(shop.get_node_or_null("ScrollContainer/VBox/DailyMissionsCard") == null, "ShopScreen no longer lists Daily Hunts")
+	assert_test(shop.get_node_or_null("ScrollContainer/VBox/AchievementsCard") == null, "ShopScreen no longer lists Hunter Achievements")
+	assert_test(shop.get_node_or_null("ScrollContainer/VBox/SupplyStashCard") != null, "ShopScreen displays Next-Run Supply Stash summary")
+	var events := (load("res://scenes/events/events_screen.tscn") as PackedScene).instantiate() as EventsScreen
+	add_child(events)
+	await get_tree().process_frame
+	assert_test(events.daily_mission_list.get_child_count() == 3, "EventsScreen Daily Hunts panel displays three missions")
+	assert_test(events.achievements_list.get_child_count() == 3, "EventsScreen Hunter Achievements panel displays three milestones")
+	events.queue_free()
 
 	# Real-money offers must not mint resources without a billing provider.
 	SaveManager.chapter_pack_purchased = false
