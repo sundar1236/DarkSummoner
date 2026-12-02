@@ -178,6 +178,7 @@ func _connect_subsystems() -> void:
 		main_menu.play_pressed.connect(func():
 			if main_shell:
 				_show_screen("shell")
+				main_shell._switch_to_tab(2)
 			else:
 				_show_screen("character_select")
 		)
@@ -420,7 +421,7 @@ func _show_modal(modal_name: String) -> void:
 
 func _on_continue_pressed() -> void:
 	if not GameManager.is_in_run:
-		_show_screen("character_select")
+		_show_screen("shell" if main_shell else "character_select")
 		return
 		
 	if is_instance_valid(current_arena):

@@ -84,8 +84,14 @@ func _ready() -> void:
 			if top_bar: top_bar.refresh_display()
 			if nav_dock: nav_dock.refresh_badges()
 		)
-	if modal_profile and modal_profile.has_signal("edit_name_requested"):
-		modal_profile.edit_name_requested.connect(open_profile_name_editor)
+	if modal_profile:
+		if modal_profile.has_signal("edit_name_requested"):
+			modal_profile.edit_name_requested.connect(open_profile_name_editor)
+		if modal_profile.has_signal("settings_requested"):
+			modal_profile.settings_requested.connect(func():
+				close_all_modals()
+				settings_requested.emit()
+			)
 	if modal_name_setup:
 		modal_name_setup.name_confirmed.connect(func(_name: String):
 			open_profile_modal()
@@ -117,6 +123,11 @@ func _ready() -> void:
 				if screen_shop and screen_shop.has_method("focus_daily_missions"):
 					screen_shop.call_deferred("focus_daily_missions")
 			)
+		if screen_sanctuary.has_signal("upgrades_changed"):
+			screen_sanctuary.upgrades_changed.connect(func():
+				if top_bar: top_bar.refresh_display()
+				if nav_dock: nav_dock.refresh_badges()
+			)
 	if screen_collectible:
 		SafeAreaHelperClass.enable_touch_scroll_passthrough(screen_collectible)
 		var btn_art := screen_collectible.get_node_or_null("SubNav/PillToggle/HBox/BtnArtifact") as Button
@@ -133,6 +144,8 @@ func close_all_modals() -> void:
 			var submodal = screen_loadout.get(submodal_name)
 			if is_instance_valid(submodal) and submodal is Control:
 				submodal.visible = false
+	if is_instance_valid(screen_collectible) and screen_collectible.has_method("close_detail_modal"):
+		screen_collectible.close_detail_modal()
 
 
 ## Handles back navigation inside the hub: closes open modals first, then returns to Campaign tab.
@@ -150,6 +163,9 @@ func handle_back_navigation() -> bool:
 			if is_instance_valid(submodal) and submodal is Control and submodal.visible:
 				submodal.visible = false
 				return true
+	if is_instance_valid(screen_collectible) and screen_collectible.has_method("has_open_detail_modal") and screen_collectible.has_open_detail_modal():
+		screen_collectible.close_detail_modal()
+		return true
 	if current_tab != 2:
 		_switch_to_tab(2)
 		return true

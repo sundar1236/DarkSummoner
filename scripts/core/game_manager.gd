@@ -484,6 +484,7 @@ func advance_to_next_level() -> void:
 	if level_number == 5:
 		# Beat floor boss -> Unlock next floor, restart at Level 1 of next floor!
 		var completed_floor := floor_number
+		SaveManager.record_floor_stars(completed_floor, SaveManager.difficulty)
 		SaveManager.unlock_next_floor(completed_floor)
 		SaveManager.add_shades(run_shades)
 		run_shades = 0

@@ -97,7 +97,7 @@ func _refresh_profile_badge() -> void:
 	if profile_pill_label and SaveManager:
 		var hunter_name: String = SaveManager.player_name if not SaveManager.player_name.is_empty() else "WANDERER"
 		var hunter_lvl: int = maxi(1, int(SaveManager.player_level))
-		profile_pill_label.text = "%s • Lv. %d • Offline Sanctuary" % [hunter_name, hunter_lvl]
+		profile_pill_label.text = "%s • Lv. %d • Abyssal Sanctuary" % [hunter_name, hunter_lvl]
 	if version_label:
 		version_label.text = "DARK SUMMONER • v1.0.0"
 

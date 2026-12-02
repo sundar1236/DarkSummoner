@@ -40,7 +40,7 @@ var active_character_id: String = "kael_varyn"
 var has_completed_initial_character_selection: bool = false
 var difficulty: String = "normal" # "normal", "hard", "torment"
 var patrol_last_claim: int = 0
-var chapter_stars: Dictionary = { 1: 3, 2: 1, 3: 0 }
+var chapter_stars: Dictionary = {}
 var daily_free_energy_claimed: bool = false
 var daily_free_energy_claim_date: String = ""
 var daily_shop_date_key: String = ""
@@ -221,6 +221,19 @@ func unlock_next_floor(completed_floor: int) -> void:
 	if target_floor > highest_floor_unlocked:
 		highest_floor_unlocked = target_floor
 		save_profile()
+
+func record_floor_stars(completed_floor: int, diff: String = "") -> void:
+	var effective_diff := diff if not diff.is_empty() else difficulty
+	var earned := 1
+	if effective_diff == "hard":
+		earned = 2
+	elif effective_diff == "torment":
+		earned = 3
+	var prev: int = int(chapter_stars.get(completed_floor, 0))
+	if earned > prev:
+		chapter_stars[completed_floor] = earned
+		save_profile()
+		profile_changed.emit()
 
 func get_altar_grid_dimensions() -> Vector2i:
 	var expand_lvl: int = permanent_upgrades.get("altar_expand", 0)
@@ -953,7 +966,7 @@ func reset_all_data() -> void:
 	has_completed_initial_character_selection = false
 	difficulty = "normal"
 	patrol_last_claim = 0
-	chapter_stars = { 1: 3, 2: 1, 3: 0 }
+	chapter_stars = {}
 	daily_free_energy_claimed = false
 	daily_free_energy_claim_date = ""
 	daily_shop_date_key = ""
