@@ -515,7 +515,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.7, 0.78, 1)
 theme_override_font_sizes/font_size = 13
-text = "Purchases left: 2"
+text = "Purchases left: 1"
 horizontal_alignment = 1
 
 [node name="Btn" type="Button" parent="ScrollContainer/VBox/DailyShopSection/Grid3x2/Item3/VBox"]
@@ -693,7 +693,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.7, 0.78, 1)
 theme_override_font_sizes/font_size = 13
-text = "Purchases left: 3"
+text = "Purchases left: 1"
 horizontal_alignment = 1
 
 [node name="Btn" type="Button" parent="ScrollContainer/VBox/DailyShopSection/Grid3x2/Item6/VBox"]
@@ -829,4 +829,4 @@ theme_override_font_sizes/font_size = 16
 flat = true
 disabled = true
 tooltip_text = "Not available in this build"
-text = "Top Up"
+text = "Top Up · Soon"

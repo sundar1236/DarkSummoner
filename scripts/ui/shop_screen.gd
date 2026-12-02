@@ -33,6 +33,8 @@ var _elapsed: float = 0.0
 var _toast_label: Label = null
 
 func _ready() -> void:
+	_reorder_shop_sections()
+	_setup_daily_card_descriptions()
 	_setup_buttons()
 	_setup_toast_label()
 	_apply_responsive_layout()
@@ -40,6 +42,7 @@ func _ready() -> void:
 		resized.connect(_apply_responsive_layout)
 	visibility_changed.connect(func():
 		if is_visible_in_tree():
+			_refresh_daily_offer_buttons()
 			_refresh_daily_missions()
 			_refresh_achievements()
 	)
@@ -56,6 +59,39 @@ func _ready() -> void:
 		_refresh_daily_missions()
 		_refresh_achievements()
 	_update_timer_text()
+
+func _reorder_shop_sections() -> void:
+	var vbox := get_node_or_null("ScrollContainer/VBox") as VBoxContainer
+	var daily_sec := get_node_or_null("ScrollContainer/VBox/DailyShopSection") as Control
+	var pack_card := get_node_or_null("ScrollContainer/VBox/ChapterPackCard") as Control
+	if vbox and daily_sec and pack_card:
+		vbox.move_child(daily_sec, 0)
+		vbox.move_child(pack_card, vbox.get_child_count() - 1)
+
+func _setup_daily_card_descriptions() -> void:
+	var specs := [
+		["Item1", "+1 Rune next run"],
+		["Item2", "+1 Core next run"],
+		["Item3", "+5 Reaper Shards"],
+		["Item4", "+300 Profile Gold"],
+		["Item5", "Instant +20 Energy"],
+		["Item6", "+2 Potions next run"]
+	]
+	for spec in specs:
+		var vbox := get_node_or_null("ScrollContainer/VBox/DailyShopSection/Grid3x2/%s/VBox" % spec[0]) as VBoxContainer
+		if not vbox or vbox.get_node_or_null("EffectHint"):
+			continue
+		var hint := Label.new()
+		hint.name = "EffectHint"
+		hint.text = spec[1]
+		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hint.add_theme_font_size_override("font_size", 12)
+		hint.add_theme_color_override("font_color", Color(0.68, 0.84, 0.96, 0.92))
+		vbox.add_child(hint)
+		var left_lbl := vbox.get_node_or_null("Left")
+		if left_lbl:
+			vbox.move_child(hint, left_lbl.get_index())
 
 func focus_daily_missions() -> void:
 	var scroll_container := get_node_or_null("ScrollContainer") as ScrollContainer
@@ -240,23 +276,29 @@ func _refresh_daily_offer_buttons() -> void:
 	]
 	for offer in offers:
 		var offer_button: Button = offer["button"]
+		if not offer_button:
+			continue
 		if not offer_button.has_meta("default_daily_text"):
 			offer_button.set_meta("default_daily_text", offer_button.text)
 		if SaveManager.is_daily_offer_purchased(str(offer["id"])):
 			offer_button.text = "SOLD OUT"
 			offer_button.disabled = true
+			_update_offer_left_label(offer_button, 0)
 		else:
 			offer_button.text = str(offer_button.get_meta("default_daily_text"))
 			offer_button.disabled = false
+			_update_offer_left_label(offer_button, 1)
 	if btn_item5:
 		if not btn_item5.has_meta("default_daily_text"):
 			btn_item5.set_meta("default_daily_text", btn_item5.text)
 		if SaveManager.daily_free_energy_claimed:
 			btn_item5.text = "CLAIMED"
 			btn_item5.disabled = true
+			_update_offer_left_label(btn_item5, 0)
 		else:
 			btn_item5.text = str(btn_item5.get_meta("default_daily_text"))
 			btn_item5.disabled = false
+			_update_offer_left_label(btn_item5, 1)
 
 
 func _refresh_daily_missions() -> void:
