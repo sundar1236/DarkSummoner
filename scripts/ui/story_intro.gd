@@ -20,12 +20,16 @@ signal story_completed()
 
 const SafeAreaHelperClass = preload("res://scripts/ui/safe_area_helper.gd")
 const ACT_DURATION: float = 10.0
+const ENTRY_ARM_DELAY_MS: int = 450
+const ADVANCE_DEBOUNCE_MS: int = 420
 
 var current_act_index: int = 0
 var act_timer: float = 0.0
 var is_active: bool = false
 var has_finished: bool = false
 
+var _arm_until_ms: int = 0
+var _last_advance_ms: int = 0
 var _transition_tween: Tween = null
 var _pan_tween: Tween = null
 var _fade_tween: Tween = null
@@ -126,12 +130,27 @@ func start_story() -> void:
 	has_finished = false
 	current_act_index = 0
 	act_timer = 0.0
+	var now_ms := Time.get_ticks_msec()
+	_arm_until_ms = now_ms + ENTRY_ARM_DELAY_MS
+	_last_advance_ms = 0
 
 	if AudioManager:
 		AudioManager.play_music("horror_menu")
 		AudioManager.play_ambience(true)
 
 	_display_act(0, true)
+
+
+func _request_user_advance(bypass_arm_delay: bool = false) -> void:
+	if not is_active or has_finished or not is_visible_in_tree():
+		return
+	var now_ms := Time.get_ticks_msec()
+	if not bypass_arm_delay and now_ms < _arm_until_ms:
+		return
+	if _last_advance_ms > 0 and (now_ms - _last_advance_ms) < ADVANCE_DEBOUNCE_MS:
+		return
+	_last_advance_ms = now_ms
+	_advance_act()
 
 
 func _process(delta: float) -> void:
@@ -150,7 +169,7 @@ func _process(delta: float) -> void:
 func _on_next_pressed() -> void:
 	if AudioManager:
 		AudioManager.play_sfx("ui_click")
-	_advance_act()
+	_request_user_advance(true)
 
 
 func _advance_act() -> void:
@@ -251,12 +270,22 @@ func _update_indicators(index: int) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
+	if not is_active or has_finished or not is_visible_in_tree():
+		return
 	if event is InputEventMouseButton and event.pressed:
-		_advance_act()
+		if event.device == InputEvent.DEVICE_ID_EMULATION:
+			accept_event()
+			return
+		if event.button_index != MOUSE_BUTTON_LEFT:
+			return
+		accept_event()
+		_request_user_advance(false)
 	elif event is InputEventScreenTouch and event.pressed:
-		_advance_act()
-	elif event is InputEventKey and event.pressed and (event.keycode == KEY_SPACE or event.keycode == KEY_ENTER):
-		_advance_act()
+		accept_event()
+		_request_user_advance(false)
+	elif event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_SPACE or event.keycode == KEY_ENTER):
+		accept_event()
+		_request_user_advance(false)
 
 
 func skip_story() -> void:

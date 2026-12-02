@@ -706,6 +706,22 @@ func test_story_intro_and_illustrated_assets() -> void:
 	assert_true(story.has_signal("story_completed"), "StoryIntro provides story_completed signal")
 	assert_true(story.btn_skip != null, "StoryIntro has functional skip button")
 	assert_true(story.acts.size() == 4, "StoryIntro contains all 4 narrative lore acts")
+	story.start_story()
+	story._arm_until_ms = 0
+	var touch_ev := InputEventScreenTouch.new()
+	touch_ev.pressed = true
+	story._gui_input(touch_ev)
+	var emu_mouse_ev := InputEventMouseButton.new()
+	emu_mouse_ev.pressed = true
+	emu_mouse_ev.button_index = MOUSE_BUTTON_LEFT
+	emu_mouse_ev.device = InputEvent.DEVICE_ID_EMULATION
+	story._gui_input(emu_mouse_ev)
+	assert_true(story.current_act_index == 1, "Single mobile tap advances Act 1 -> Act 2 without skipping Act 2")
+	story._on_next_pressed()
+	assert_true(story.current_act_index == 1, "Rapid debounce prevents accidental Act 2 skip")
+	story._last_advance_ms = 0
+	story._on_next_pressed()
+	assert_true(story.current_act_index == 2, "Subsequent deliberate tap advances Act 2 -> Act 3")
 	story.free()
 	
 	# Verify item icon loading

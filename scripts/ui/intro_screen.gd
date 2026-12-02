@@ -164,10 +164,16 @@ func _start_prompt_pulse() -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
+		if event.device == InputEvent.DEVICE_ID_EMULATION:
+			accept_event()
+			return
+		accept_event()
 		_on_proceed()
 	elif event is InputEventScreenTouch and event.pressed:
+		accept_event()
 		_on_proceed()
-	elif event is InputEventKey and event.pressed and (event.keycode == KEY_SPACE or event.keycode == KEY_ENTER):
+	elif event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_SPACE or event.keycode == KEY_ENTER):
+		accept_event()
 		_on_proceed()
 
 
