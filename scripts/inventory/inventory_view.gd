@@ -43,12 +43,16 @@ var preview_cell: Vector2i = Vector2i(-999, -999)
 
 var _toast_tween: Tween
 var btn_menu: Button = null
+var lbl_run_gold: Label = null
 var _is_pause_mode: bool = false
+var _is_confirming_recycle: bool = false
 
 const SafeAreaHelperClass = preload("res://scripts/ui/safe_area_helper.gd")
 
 func _ready() -> void:
+	_ensure_header_gold_label()
 	_ensure_menu_button()
+	_apply_dark_fantasy_styles()
 	_setup_signals()
 	_apply_responsive_layout()
 	if not resized.is_connected(_apply_responsive_layout):
@@ -56,6 +60,48 @@ func _ready() -> void:
 	if not get_tree().root.size_changed.is_connected(_apply_responsive_layout):
 		get_tree().root.size_changed.connect(_apply_responsive_layout)
 	refresh_inventory_ui()
+
+func _ensure_header_gold_label() -> void:
+	var header := get_node_or_null("MainLayout/Header") as HBoxContainer
+	if not header or header.get_node_or_null("LblRunGold"):
+		return
+	lbl_run_gold = Label.new()
+	lbl_run_gold.name = "LblRunGold"
+	lbl_run_gold.add_theme_font_size_override("font_size", 16)
+	lbl_run_gold.add_theme_color_override("font_color", Color(1.0, 0.86, 0.32, 1.0))
+	lbl_run_gold.text = "🪙 0G"
+	header.add_child(lbl_run_gold)
+
+func _apply_dark_fantasy_styles() -> void:
+	if item_details_panel:
+		var dp_sb := StyleBoxFlat.new()
+		dp_sb.bg_color = Color(0.065, 0.075, 0.125, 0.96)
+		dp_sb.border_color = Color(0.76, 0.62, 0.28, 0.9)
+		dp_sb.set_border_width_all(2)
+		dp_sb.set_corner_radius_all(12)
+		dp_sb.set_content_margin_all(12.0)
+		item_details_panel.add_theme_stylebox_override("panel", dp_sb)
+	for btn in [btn_rotate, btn_move, btn_backpack, btn_merge, btn_recycle]:
+		if btn:
+			btn.focus_mode = Control.FOCUS_NONE
+			var b_sb := StyleBoxFlat.new()
+			b_sb.bg_color = Color(0.12, 0.15, 0.24, 0.95)
+			b_sb.border_color = Color(0.45, 0.52, 0.68, 0.85)
+			b_sb.set_border_width_all(1)
+			b_sb.set_corner_radius_all(8)
+			btn.add_theme_stylebox_override("normal", b_sb)
+			btn.add_theme_stylebox_override("hover", b_sb)
+			btn.add_theme_stylebox_override("pressed", b_sb)
+	if btn_close:
+		btn_close.focus_mode = Control.FOCUS_NONE
+		var c_sb := StyleBoxFlat.new()
+		c_sb.bg_color = Color(0.18, 0.22, 0.36, 0.96)
+		c_sb.border_color = Color(0.92, 0.76, 0.32, 0.95)
+		c_sb.set_border_width_all(2)
+		c_sb.set_corner_radius_all(10)
+		btn_close.add_theme_stylebox_override("normal", c_sb)
+		btn_close.add_theme_stylebox_override("hover", c_sb)
+		btn_close.add_theme_stylebox_override("pressed", c_sb)
 
 func _apply_responsive_layout() -> void:
 	var vp := size if size.x > 0.0 and size.y > 0.0 else get_viewport_rect().size
@@ -74,7 +120,7 @@ func _apply_responsive_layout() -> void:
 		main_layout.offset_bottom = -(bot_inset + 12.0)
 	var avail_w := vp.x - left_inset - right_inset - 16.0
 	var avail_h := vp.y - top_inset - bot_inset - 20.0
-	var board_sz := clampf(minf(avail_w - 16.0, avail_h * 0.42), 280.0, 520.0)
+	var board_sz := clampf(minf(avail_w - 16.0, avail_h * 0.36), 250.0, 440.0)
 	var altar_container := get_node_or_null("MainLayout/AltarContainer") as Control
 	if altar_container:
 		altar_container.custom_minimum_size = Vector2(0, board_sz + 8.0)
@@ -145,7 +191,9 @@ func refresh_inventory_ui() -> void:
 	_update_details_panel()
 	
 	if lbl_grid_size and GameManager.grid_manager:
-		lbl_grid_size.text = "Altar Dimensions: %dx%d" % [GameManager.grid_manager.width, GameManager.grid_manager.height]
+		lbl_grid_size.text = "Altar: %dx%d" % [GameManager.grid_manager.width, GameManager.grid_manager.height]
+	if lbl_run_gold and GameManager:
+		lbl_run_gold.text = "🪙 %dG" % GameManager.run_gold
 	if lbl_backpack_cap:
 		lbl_backpack_cap.text = "Backpack: %d/%d" % [GameManager.backpack_items.size(), GameManager.BACKPACK_CAPACITY]
 
@@ -279,6 +327,7 @@ func _refresh_synergies_ui() -> void:
 func _select_item(item: ItemInstance, source: String) -> void:
 	if is_move_mode and item != selected_item:
 		cancel_move_mode()
+	_is_confirming_recycle = false
 	selected_item = item
 	selected_source = source
 	if AudioManager:
@@ -380,7 +429,15 @@ func _update_details_panel() -> void:
 		if selected_item and selected_item.data:
 			var tier: int = selected_item.data.tier
 			var gold_val: int = 25 if tier == 1 else (60 if tier == 2 else 150)
-			btn_recycle.text = "RECYCLE (+%dG)" % gold_val
+			if _is_confirming_recycle:
+				btn_recycle.text = "CONFIRM RECYCLE? (+%dG)" % gold_val
+				btn_recycle.modulate = Color(1.0, 0.45, 0.45)
+			else:
+				btn_recycle.text = "RECYCLE (+%dG)" % gold_val
+				btn_recycle.modulate = Color.WHITE
+		else:
+			_is_confirming_recycle = false
+			btn_recycle.modulate = Color.WHITE
 
 	# Check merge availability
 	var mergeable: bool = false
@@ -456,6 +513,16 @@ func _on_recycle_pressed() -> void:
 	if not selected_item:
 		return
 	var iname: String = selected_item.data.name if selected_item.data else "Item"
+	if not _is_confirming_recycle:
+		_is_confirming_recycle = true
+		var tier: int = selected_item.data.tier if selected_item.data else 1
+		var gold_val: int = 25 if tier == 1 else (60 if tier == 2 else 150)
+		show_toast("Tap CONFIRM RECYCLE again to salvage %s (+%d Gold)" % [iname, gold_val])
+		_update_details_panel()
+		if AudioManager:
+			AudioManager.play_sfx("ui_click")
+		return
+	_is_confirming_recycle = false
 	var gained := GameManager.recycle_item(selected_item)
 	show_toast("✦ Recycled %s (+%d Gold)!" % [iname, gained])
 	selected_item = null

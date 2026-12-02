@@ -66,30 +66,37 @@ func _ready() -> void:
 	_calculate_socket_positions()
 	_populate_default_runes()
 
+func _get_circle_scale() -> float:
+	var min_dim := minf(size.x, size.y)
+	if min_dim <= 0.0:
+		return 1.0
+	return clampf(min_dim / 360.0, 0.72, 1.45)
+
 func _calculate_socket_positions() -> void:
 	var center := size * 0.5
 	if center == Vector2.ZERO:
 		center = Vector2(170, 170)
+	var sc := _get_circle_scale()
 		
 	socket_positions.clear()
 	# 0..3: Left arc (approx angles: 140°, 165°, 195°, 220° in radians)
 	var left_angles := [2.44, 2.88, 3.40, 3.84]
 	for a in left_angles:
-		socket_positions.append(center + Vector2(cos(a), sin(a)) * SOCKET_RADIUS_OUTER)
+		socket_positions.append(center + Vector2(cos(a), sin(a)) * (SOCKET_RADIUS_OUTER * sc))
 		
 	# 4..7: Right arc (approx angles: 40°, 15°, 345°, 320° in radians)
 	var right_angles := [0.70, 0.26, 6.02, 5.58]
 	for a in right_angles:
-		socket_positions.append(center + Vector2(cos(a), sin(a)) * SOCKET_RADIUS_OUTER)
+		socket_positions.append(center + Vector2(cos(a), sin(a)) * (SOCKET_RADIUS_OUTER * sc))
 		
 	# 8..9: Inner spirit sockets (left and right of hero)
-	socket_positions.append(center + Vector2(-SOCKET_RADIUS_INNER, 0))
-	socket_positions.append(center + Vector2(SOCKET_RADIUS_INNER, 0))
+	socket_positions.append(center + Vector2(-SOCKET_RADIUS_INNER * sc, 0))
+	socket_positions.append(center + Vector2(SOCKET_RADIUS_INNER * sc, 0))
 	
 	# 10..12: Bottom diamond core sockets (approx 70°, 90°, 110°)
 	var bot_angles := [1.22, 1.57, 1.92]
 	for a in bot_angles:
-		socket_positions.append(center + Vector2(cos(a), sin(a)) * SOCKET_RADIUS_BOTTOM)
+		socket_positions.append(center + Vector2(cos(a), sin(a)) * (SOCKET_RADIUS_BOTTOM * sc))
 
 func _populate_default_runes() -> void:
 	socket_items.clear()
@@ -115,31 +122,32 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var center := size * 0.5
+	var sc := _get_circle_scale()
 	_calculate_socket_positions()
 	var t := _anim_time
 	var pulse := (1.0 + sin(t * 3.5)) * 0.5
 
 	# 1. Outer Arcane Summoning Ring (Cyan / Deep Blue Glow)
-	draw_circle(center, 155.0, Color(0.04, 0.08, 0.16, 0.75))
-	draw_arc(center, 150.0, 0.0, TAU, 64, Color(0.18, 0.45, 0.85, 0.6), 2.5)
-	draw_arc(center, 142.0, 0.0, TAU, 64, Color(0.25, 0.65, 1.0, 0.35 * pulse), 1.5)
+	draw_circle(center, 155.0 * sc, Color(0.04, 0.08, 0.16, 0.75))
+	draw_arc(center, 150.0 * sc, 0.0, TAU, 64, Color(0.18, 0.45, 0.85, 0.6), 2.5)
+	draw_arc(center, 142.0 * sc, 0.0, TAU, 64, Color(0.25, 0.65, 1.0, 0.35 * pulse), 1.5)
 	
 	# Rotating Runes Ring
 	var ring_rot := t * 0.4
 	for i in range(12):
 		var ang := ring_rot + float(i) * (TAU / 12.0)
-		var p := center + Vector2(cos(ang), sin(ang)) * 146.0
-		draw_circle(p, 2.5, Color(0.4, 0.85, 1.0, 0.75))
+		var p := center + Vector2(cos(ang), sin(ang)) * (146.0 * sc)
+		draw_circle(p, 2.5 * sc, Color(0.4, 0.85, 1.0, 0.75))
 
 	# 2. Inner Magic Circle
-	draw_arc(center, 80.0, 0.0, TAU, 48, Color(0.2, 0.6, 0.95, 0.7), 2.0)
+	draw_arc(center, 80.0 * sc, 0.0, TAU, 48, Color(0.2, 0.6, 0.95, 0.7), 2.0)
 	# Rotating Mystic Octagram Star inside
 	var star_rot := -t * 0.2
 	for i in range(8):
 		var a1 := star_rot + float(i) * (TAU / 8.0)
 		var a2 := star_rot + float((i + 3) % 8) * (TAU / 8.0)
-		var p1 := center + Vector2(cos(a1), sin(a1)) * 76.0
-		var p2 := center + Vector2(cos(a2), sin(a2)) * 76.0
+		var p1 := center + Vector2(cos(a1), sin(a1)) * (76.0 * sc)
+		var p2 := center + Vector2(cos(a2), sin(a2)) * (76.0 * sc)
 		draw_line(p1, p2, Color(0.25, 0.65, 1.0, 0.3), 1.2)
 
 	# 3. Active Synergy Conduits between adjacent sockets
@@ -162,30 +170,33 @@ func _draw() -> void:
 		var has_item := socket_items.has(i)
 		
 		if i < 8:
-			# 8 Hex / Octagon Star Sockets (Outer Arcs)
-			_draw_hex_socket(pos, is_selected, is_hover, has_item)
+			_draw_hex_socket(pos, is_selected, is_hover, has_item, sc)
 		elif i < 10:
-			# 2 Inner Spirit Sockets
-			_draw_spirit_socket(pos, is_selected, is_hover, has_item)
+			_draw_spirit_socket(pos, is_selected, is_hover, has_item, sc)
 		else:
-			# 3 Bottom Diamond Sockets
-			_draw_diamond_socket(pos, is_selected, is_hover, has_item, i == 12)
+			_draw_diamond_socket(pos, is_selected, is_hover, has_item, _is_socket_locked(i), sc)
 			
-		# Draw socket item if present
 		if has_item:
 			var it: ItemInstance = socket_items[i]
 			var is_dragged := (is_dragging_socket and i == drag_from_socket)
-			_draw_socket_item(pos, it, is_dragged)
+			_draw_socket_item(pos, it, is_dragged, sc)
 
-	# 5. Central Chibi Hero Silhouette / Emblem
-	draw_circle(center, 34.0, Color(0.08, 0.12, 0.22, 0.9))
-	draw_arc(center, 34.0, 0.0, TAU, 32, Color(0.85, 0.72, 0.25, 0.95), 2.0)
-	# Hero glyph
-	draw_string(ThemeDB.fallback_font, center + Vector2(-10, 8), "⚔", HORIZONTAL_ALIGNMENT_CENTER, -1, 24, Color(1, 0.85, 0.35, 1))
+	# 5. Central Arcane Emblem (vector crest, no missing emoji glyph)
+	var hub_r := 34.0 * sc
+	draw_circle(center, hub_r, Color(0.08, 0.12, 0.22, 0.92))
+	draw_arc(center, hub_r, 0.0, TAU, 32, Color(0.85, 0.72, 0.25, 0.95), 2.2)
+	var crest_pts := PackedVector2Array([
+		center + Vector2(0, -14.0 * sc),
+		center + Vector2(11.0 * sc, 0),
+		center + Vector2(0, 14.0 * sc),
+		center + Vector2(-11.0 * sc, 0)
+	])
+	draw_colored_polygon(crest_pts, Color(0.24, 0.72, 0.96, 0.35 + 0.25 * pulse))
+	draw_polyline(PackedVector2Array([crest_pts[0], crest_pts[1], crest_pts[2], crest_pts[3], crest_pts[0]]), Color(1.0, 0.86, 0.38, 0.95), 1.8)
 
-func _draw_hex_socket(pos: Vector2, is_sel: bool, is_hov: bool, has_it: bool) -> void:
+func _draw_hex_socket(pos: Vector2, is_sel: bool, is_hov: bool, has_it: bool, sc: float = 1.0) -> void:
 	var pts := PackedVector2Array()
-	var r := 30.0
+	var r := 30.0 * sc
 	for j in range(6):
 		var ang := float(j) * (TAU / 6.0)
 		pts.append(pos + Vector2(cos(ang), sin(ang)) * r)
@@ -203,49 +214,61 @@ func _draw_hex_socket(pos: Vector2, is_sel: bool, is_hov: bool, has_it: bool) ->
 		border_col = Color(1.0, 0.85, 0.3, 1.0)
 		
 	draw_colored_polygon(pts, fill_col)
-	draw_polyline(pts, border_col, 2.8 if (is_sel or is_hov) else 2.0)
+	draw_polyline(pts + PackedVector2Array([pts[0]]), border_col, 2.8 if (is_sel or is_hov) else 2.0)
 	
 	if not has_it:
-		# Large star rune icon inside empty socket
-		draw_string(ThemeDB.fallback_font, pos + Vector2(-8, 7), "✦", HORIZONTAL_ALIGNMENT_CENTER, -1, 20, Color(0.35, 0.65, 0.95, 0.45))
+		var sr := 7.0 * sc
+		draw_line(pos + Vector2(-sr, 0), pos + Vector2(sr, 0), Color(0.35, 0.65, 0.95, 0.45), 1.6)
+		draw_line(pos + Vector2(0, -sr), pos + Vector2(0, sr), Color(0.35, 0.65, 0.95, 0.45), 1.6)
 
-func _draw_spirit_socket(pos: Vector2, is_sel: bool, _is_hov: bool, has_it: bool) -> void:
+func _draw_spirit_socket(pos: Vector2, is_sel: bool, _is_hov: bool, has_it: bool, sc: float = 1.0) -> void:
 	var fill_col := Color(0.06, 0.1, 0.18, 0.9)
 	var border_col := Color(0.3, 0.85, 0.7, 0.7)
 	if is_sel: border_col = Color(0.25, 0.95, 0.45, 1.0)
-	draw_circle(pos, 26.0, fill_col)
-	draw_arc(pos, 26.0, 0.0, TAU, 28, border_col, 2.2)
+	draw_circle(pos, 26.0 * sc, fill_col)
+	draw_arc(pos, 26.0 * sc, 0.0, TAU, 28, border_col, 2.2)
 	if not has_it:
-		draw_string(ThemeDB.fallback_font, pos + Vector2(-8, 7), "◈", HORIZONTAL_ALIGNMENT_CENTER, -1, 20, Color(0.3, 0.85, 0.7, 0.45))
+		draw_arc(pos, 8.0 * sc, 0.0, TAU, 16, Color(0.3, 0.85, 0.7, 0.45), 1.5)
 
-func _draw_diamond_socket(pos: Vector2, _is_sel: bool, _is_hov: bool, has_it: bool, is_padlocked: bool) -> void:
+func _draw_diamond_socket(pos: Vector2, is_sel: bool, _is_hov: bool, has_it: bool, is_padlocked: bool, sc: float = 1.0) -> void:
 	var pts := PackedVector2Array([
-		pos + Vector2(0, -28),
-		pos + Vector2(26, 0),
-		pos + Vector2(0, 28),
-		pos + Vector2(-26, 0)
+		pos + Vector2(0, -28.0 * sc),
+		pos + Vector2(26.0 * sc, 0),
+		pos + Vector2(0, 28.0 * sc),
+		pos + Vector2(-26.0 * sc, 0)
 	])
 	var fill_col := Color(0.08, 0.1, 0.16, 0.95)
 	var border_col := Color(0.85, 0.68, 0.25, 0.75) if not is_padlocked else Color(0.4, 0.4, 0.45, 0.6)
+	if is_sel:
+		border_col = Color(0.25, 0.95, 0.45, 1.0)
 	draw_colored_polygon(pts, fill_col)
-	draw_polyline(pts, border_col, 2.2)
+	draw_polyline(pts + PackedVector2Array([pts[0]]), border_col, 2.2)
 	
 	if is_padlocked:
-		draw_string(ThemeDB.fallback_font, pos + Vector2(-8, 6), "🔒", HORIZONTAL_ALIGNMENT_CENTER, -1, 16, Color(0.7, 0.7, 0.7, 0.7))
+		# Vector padlock silhouette
+		draw_arc(pos + Vector2(0, -4.0 * sc), 5.0 * sc, PI, TAU, 12, Color(0.7, 0.72, 0.8, 0.75), 1.8)
+		draw_rect(Rect2(pos + Vector2(-6.5 * sc, -3.0 * sc), Vector2(13.0 * sc, 10.0 * sc)), Color(0.7, 0.72, 0.8, 0.75), true)
 	elif not has_it:
-		draw_string(ThemeDB.fallback_font, pos + Vector2(-8, 7), "◆", HORIZONTAL_ALIGNMENT_CENTER, -1, 18, Color(0.85, 0.68, 0.25, 0.45))
+		var dp := PackedVector2Array([
+			pos + Vector2(0, -8.0 * sc),
+			pos + Vector2(7.0 * sc, 0),
+			pos + Vector2(0, 8.0 * sc),
+			pos + Vector2(-7.0 * sc, 0)
+		])
+		draw_colored_polygon(dp, Color(0.85, 0.68, 0.25, 0.45))
 
-func _draw_socket_item(pos: Vector2, it: ItemInstance, is_dragged: bool) -> void:
+func _draw_socket_item(pos: Vector2, it: ItemInstance, is_dragged: bool, sc: float = 1.0) -> void:
 	var a := 0.4 if is_dragged else 1.0
 	var tex := it.data.get_icon_texture() if it.data else null
 	if tex:
-		var rect := Rect2(pos - Vector2(22, 22), Vector2(44, 44))
+		var half_sz := 22.0 * sc
+		var rect := Rect2(pos - Vector2(half_sz, half_sz), Vector2(half_sz * 2.0, half_sz * 2.0))
 		draw_texture_rect(tex, rect, false, Color(1, 1, 1, a))
 	else:
-		draw_circle(pos, 18.0, Color(it.data.color.r, it.data.color.g, it.data.color.b, a))
+		draw_circle(pos, 18.0 * sc, Color(it.data.color.r, it.data.color.g, it.data.color.b, a))
 		
 	# Tier number badge
-	draw_string(ThemeDB.fallback_font, pos + Vector2(-24, -14), "T%d" % it.data.tier, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1.0, 0.88, 0.35, a))
+	draw_string(ThemeDB.fallback_font, pos + Vector2(-22.0 * sc, -12.0 * sc), "T%d" % it.data.tier, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(12.0 * sc), Color(1.0, 0.88, 0.35, a))
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
@@ -256,16 +279,39 @@ func _gui_input(event: InputEvent) -> void:
 				_handle_release(event.position)
 	elif event is InputEventMouseMotion:
 		_handle_motion(event.position)
+	elif event is InputEventScreenTouch:
+		if event.pressed:
+			_handle_press(event.position)
+		else:
+			_handle_release(event.position)
+	elif event is InputEventScreenDrag:
+		_handle_motion(event.position)
+
+func _is_socket_locked(sock: int) -> bool:
+	if sock == 10 or sock == 11:
+		var expand_lvl := int(SaveManager.permanent_upgrades.get("altar_expand", 0)) if SaveManager else 0
+		return expand_lvl <= 0
+	return false
 
 func _get_socket_at_pos(pos: Vector2) -> int:
+	var hit_r := 32.0 * _get_circle_scale()
 	for i in range(socket_positions.size()):
-		if pos.distance_to(socket_positions[i]) <= 32.0:
+		if pos.distance_to(socket_positions[i]) <= hit_r:
 			return i
 	return -1
 
 func _handle_press(pos: Vector2) -> void:
 	var sock := _get_socket_at_pos(pos)
 	if sock != -1:
+		if _is_socket_locked(sock):
+			selected_socket = -1
+			is_dragging_socket = false
+			drag_from_socket = -1
+			if AudioManager:
+				AudioManager.play_sfx("ui_error")
+			socket_clicked.emit(sock)
+			queue_redraw()
+			return
 		if selected_socket != -1 and selected_socket != sock:
 			# Move/Swap transaction between selected_socket and sock!
 			_swap_sockets(selected_socket, sock)
@@ -287,7 +333,11 @@ func _handle_release(pos: Vector2) -> void:
 	if is_dragging_socket:
 		var dest_sock := _get_socket_at_pos(pos)
 		if dest_sock != -1 and dest_sock != drag_from_socket:
-			_swap_sockets(drag_from_socket, dest_sock)
+			if _is_socket_locked(dest_sock):
+				if AudioManager:
+					AudioManager.play_sfx("ui_error")
+			else:
+				_swap_sockets(drag_from_socket, dest_sock)
 	is_dragging_socket = false
 	drag_from_socket = -1
 	queue_redraw()

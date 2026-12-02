@@ -146,9 +146,11 @@ theme_override_font_sizes/font_size = 15
 text = "A curved obsidian dagger dripping with void essence."
 autowrap_mode = 3
 
-[node name="Actions" type="HBoxContainer" parent="MainLayout/DetailsPanel/VBoxAll"]
+[node name="Actions" type="HFlowContainer" parent="MainLayout/DetailsPanel/VBoxAll"]
 layout_mode = 2
-theme_override_constants/separation = 8
+alignment = 1
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
 
 [node name="BtnRotate" type="Button" parent="MainLayout/DetailsPanel/VBoxAll/Actions"]
 custom_minimum_size = Vector2(85, 48)
