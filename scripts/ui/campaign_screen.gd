@@ -100,6 +100,7 @@ func _ready() -> void:
 	)
 	
 	_nest_difficulty_buttons_in_scroll()
+	_style_floor_selector_buttons()
 	selected_floor = _get_highest_unlocked_floor()
 	_setup_difficulty_buttons()
 	_setup_event_banner()
@@ -113,6 +114,26 @@ func _ready() -> void:
 		if visible:
 			_apply_responsive_layout()
 	)
+
+func _style_floor_selector_buttons() -> void:
+	var norm_sb := StyleBoxFlat.new()
+	norm_sb.bg_color = Color(0.09, 0.11, 0.18, 0.94)
+	norm_sb.border_color = Color(0.76, 0.62, 0.28, 0.9)
+	norm_sb.set_border_width_all(2)
+	norm_sb.set_corner_radius_all(10)
+	var dis_sb := StyleBoxFlat.new()
+	dis_sb.bg_color = Color(0.06, 0.07, 0.11, 0.65)
+	dis_sb.border_color = Color(0.25, 0.28, 0.36, 0.45)
+	dis_sb.set_border_width_all(1)
+	dis_sb.set_corner_radius_all(10)
+	for btn in [previous_floor_button, next_floor_button]:
+		if btn:
+			btn.add_theme_stylebox_override("normal", norm_sb)
+			btn.add_theme_stylebox_override("hover", norm_sb)
+			btn.add_theme_stylebox_override("pressed", norm_sb)
+			btn.add_theme_stylebox_override("disabled", dis_sb)
+			btn.add_theme_color_override("font_color", Color(1.0, 0.88, 0.48, 1.0))
+			btn.add_theme_color_override("font_disabled_color", Color(0.42, 0.45, 0.55, 0.5))
 
 func _nest_difficulty_buttons_in_scroll() -> void:
 	var scroll_bg := get_node_or_null("IslandStage/ChapterHeader/DifficultyScrollBg") as PanelContainer
@@ -142,7 +163,7 @@ func _refresh_campaign_progress() -> void:
 	if chapter_label:
 		chapter_label.text = "FLOOR %02d  •  %s" % [selected_floor, floor_name.to_upper()]
 	if floor_progress_label:
-		floor_progress_label.text = "5 STAGES  •  BOSS AT THE FINAL GATE"
+		floor_progress_label.text = "5 STAGES  •  BOSS AT FINAL GATE  •  COST: 5 ⚡"
 	if banner_title:
 		banner_title.text = "TOWER EXPEDITION  •  FLOOR %02d" % selected_floor
 	if banner_subtitle:
@@ -270,11 +291,14 @@ func _setup_sidebar_buttons() -> void:
 			placeholder.disabled = true
 	if btn_tasks:
 		btn_tasks.tooltip_text = "Open daily missions and achievements"
+		_ensure_sidebar_caption(btn_tasks, "HUNTS")
 		btn_tasks.pressed.connect(func():
 			if AudioManager: AudioManager.play_sfx("ui_click")
 			daily_tasks_requested.emit()
 		)
 	if btn_topup:
+		btn_topup.tooltip_text = "Open Shop Treasury and Daily Deals"
+		_ensure_sidebar_caption(btn_topup, "SHOP")
 		btn_topup.pressed.connect(func():
 			if AudioManager: AudioManager.play_sfx("ui_click")
 			var shell = get_parent().get_parent() if get_parent() else null
@@ -438,10 +462,11 @@ func _apply_responsive_layout() -> void:
 
 	if island_container:
 		_diorama_base_y = actual_header_h + 6.0
+		var sidebar_reserve := maxf(sidebar_btn_sz, 88.0) + 18.0
 		island_container.offset_top = _diorama_base_y
 		island_container.offset_bottom = -4.0
-		island_container.offset_left = 12.0
-		island_container.offset_right = -(sidebar_btn_sz + 24.0) if avail_w < 680.0 else -12.0
+		island_container.offset_left = clampf(sidebar_reserve * 0.45, 16.0, 48.0) if avail_w >= 620.0 else 10.0
+		island_container.offset_right = -sidebar_reserve
 
 	if _toast_label:
 		var toast_half := clampf((avail_w - 40.0) * 0.5, 130.0, 230.0)
@@ -449,6 +474,23 @@ func _apply_responsive_layout() -> void:
 		_toast_label.offset_right = toast_half
 		_toast_label.offset_bottom = -(bottom_h + 12.0)
 		_toast_label.offset_top = -(bottom_h + 58.0)
+
+func _ensure_sidebar_caption(btn: Button, caption_text: String) -> void:
+	if not btn or btn.get_node_or_null("CaptionTag"):
+		return
+	var lbl := Label.new()
+	lbl.name = "CaptionTag"
+	lbl.text = caption_text
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	lbl.offset_top = -18.0
+	lbl.offset_bottom = 0.0
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lbl.add_theme_font_size_override("font_size", 11)
+	lbl.add_theme_color_override("font_color", Color(0.98, 0.88, 0.56, 1.0))
+	lbl.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.95))
+	lbl.add_theme_constant_override("shadow_outline_size", 2)
+	btn.add_child(lbl)
 
 func show_toast(text: String) -> void:
 	if not _toast_label: return
