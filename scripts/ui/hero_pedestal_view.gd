@@ -8,8 +8,15 @@ const HERO_8DIR_STRIPS: Dictionary = {
 	"shadow_hunter": "res://assets/art/characters/8dir/shadow_hunter_8dir.png",
 	"storm_reaper": "res://assets/art/characters/8dir/storm_reaper_8dir.png",
 	"soul_binder": "res://assets/art/characters/8dir/soul_binder_8dir.png",
+	"death_knight": "res://assets/art/characters/8dir/death_knight_8dir.png",
 	"1": "res://assets/art/characters/8dir/soul_binder_8dir.png",
 	"summaner": "res://assets/art/characters/8dir/soul_binder_8dir.png"
+}
+
+const HERO_MULTI_STATE_IDLE: Dictionary = {
+	"shadow_hunter": {
+		"idle": {"path": "res://assets/art/characters/shadow_hunter/idle/shadow_hunter_idle_5dir.png", "hframes": 4, "vframes": 5, "directional_5": true, "fps": 6.0, "loop": true}
+	}
 }
 
 # Renders the Hero on a glowing 2.5D elemental pedestal using the 8-directional
@@ -89,12 +96,21 @@ func _compute_sprite_center() -> Vector2:
 func _update_preview_rect() -> void:
 	if not is_instance_valid(_sprite_8dir):
 		return
+	if _model_preview_loaded:
+		_load_pedestal_sprite()
+
+func _load_pedestal_sprite() -> bool:
 	var target_h := _compute_target_height()
 	_sprite_8dir.position = _compute_sprite_center()
-	if _model_preview_loaded:
+	var loaded := false
+	if HERO_MULTI_STATE_IDLE.has(character_id):
+		loaded = _sprite_8dir.setup_multi_state(HERO_MULTI_STATE_IDLE[character_id], target_h, target_h * 0.36)
+	if not loaded:
 		var strip_path := str(HERO_8DIR_STRIPS.get(character_id, HERO_8DIR_STRIPS["shadow_hunter"]))
-		_sprite_8dir.setup(strip_path, target_h, target_h * 0.36)
+		loaded = _sprite_8dir.setup(strip_path, target_h, target_h * 0.36)
+	if loaded:
 		_sprite_8dir.set_direction_name(DirectionalSprite8Class.DIRECTION_NAMES[_dir_cycle_index])
+	return loaded
 
 func _sync_character_visual() -> void:
 	if not is_visible_in_tree() or not is_instance_valid(_sprite_8dir):
@@ -103,13 +119,8 @@ func _sync_character_visual() -> void:
 		return
 	_preview_character_id = character_id
 	_ensure_character_portrait()
-	var strip_path := str(HERO_8DIR_STRIPS.get(character_id, HERO_8DIR_STRIPS["shadow_hunter"]))
-	var target_h := _compute_target_height()
-	_sprite_8dir.position = _compute_sprite_center()
-	_model_preview_loaded = _sprite_8dir.setup(strip_path, target_h, target_h * 0.36)
+	_model_preview_loaded = _load_pedestal_sprite()
 	_sprite_8dir.visible = _model_preview_loaded
-	if _model_preview_loaded:
-		_sprite_8dir.set_direction_name(DirectionalSprite8Class.DIRECTION_NAMES[_dir_cycle_index])
 	queue_redraw()
 
 func _ensure_character_portrait() -> void:

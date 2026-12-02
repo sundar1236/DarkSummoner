@@ -159,7 +159,7 @@ func _gui_input(event: InputEvent) -> void:
 			_handle_touch_position(event.position)
 
 func _input(event: InputEvent) -> void:
-	# Catch touch releases that end outside control boundary or over HUD overlays to prevent stuck joysticks
+	# Catch touch/mouse releases anywhere on screen (including over HUD overlays) to prevent stuck joysticks.
 	if event is InputEventScreenTouch and not event.pressed and event.index == touch_index:
 		_reset_joystick()
 	elif event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT and touch_index == 0:

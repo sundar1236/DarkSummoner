@@ -11,6 +11,7 @@ const HERO_8DIR_STRIPS: Dictionary = {
 	"shadow_hunter": "res://assets/art/characters/8dir/shadow_hunter_8dir.png",
 	"storm_reaper": "res://assets/art/characters/8dir/storm_reaper_8dir.png",
 	"soul_binder": "res://assets/art/characters/8dir/soul_binder_8dir.png",
+	"death_knight": "res://assets/art/characters/8dir/death_knight_8dir.png",
 	"1": "res://assets/art/characters/8dir/soul_binder_8dir.png",
 	"summaner": "res://assets/art/characters/8dir/soul_binder_8dir.png"
 }
@@ -25,6 +26,16 @@ const HERO_MULTI_STATE_STRIPS: Dictionary = {
 		"skill": {"path": "res://assets/art/characters/kael_varyn/strips/skill_frames.png", "hframes": 8, "directional_8": false},
 		"defeat": {"path": "res://assets/art/characters/kael_varyn/strips/defeat_frames.png", "hframes": 6, "directional_8": false},
 		"victory": {"path": "res://assets/art/characters/kael_varyn/strips/victory_frames.png", "hframes": 8, "directional_8": false}
+	},
+	"shadow_hunter": {
+		"idle": {"path": "res://assets/art/characters/shadow_hunter/idle/shadow_hunter_idle_5dir.png", "hframes": 4, "vframes": 5, "directional_5": true, "fps": 6.0, "loop": true},
+		"run": {"path": "res://assets/art/characters/shadow_hunter/run/shadow_hunter_run_5dir.png", "hframes": 6, "vframes": 5, "directional_5": true, "fps": 12.0, "loop": true},
+		"attack": {"path": "res://assets/art/characters/shadow_hunter/attack/shadow_hunter_attack_01_5dir.png", "hframes": 4, "vframes": 5, "directional_5": true, "fps": 14.0, "loop": true},
+		"skill": {"path": "res://assets/art/characters/shadow_hunter/skill/shadow_hunter_skill_01_5dir.png", "hframes": 6, "vframes": 5, "directional_5": true, "fps": 12.0, "loop": false},
+		"dodge": {"path": "res://assets/art/characters/shadow_hunter/dodge/shadow_hunter_dodge_5dir.png", "hframes": 4, "vframes": 5, "directional_5": true, "fps": 16.0, "loop": false},
+		"hurt": {"path": "res://assets/art/characters/shadow_hunter/hurt/shadow_hunter_hurt_5dir.png", "hframes": 4, "vframes": 5, "directional_5": true, "fps": 14.0, "loop": false},
+		"defeat": {"path": "res://assets/art/characters/shadow_hunter/death/shadow_hunter_death_5dir.png", "hframes": 6, "vframes": 5, "directional_5": true, "fps": 10.0, "loop": false},
+		"victory": {"path": "res://assets/art/characters/shadow_hunter/victory/shadow_hunter_victory_5dir.png", "hframes": 4, "vframes": 5, "directional_5": true, "fps": 8.0, "loop": true}
 	}
 }
 
