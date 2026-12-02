@@ -1,8 +1,8 @@
 class_name SkillDraftModal
 extends Control
 
-# Valkyrie Blessing Draft Modal (Phase 5 & Ref Image 8)
-# Presents full-screen dimmed overlay with gold winged banner ("You've encountered Valkyrie"),
+# Abyssal Altar Resonance Draft (Phase 5 & Ref Image 8)
+# Presents full-screen dimmed overlay with gold winged banner ("You've encountered Abyssal Altar"),
 # 3 compact ornate Legendary/Epic/Rare skill cards side-by-side,
 # rank progression badges (New Skill / Upgrade Lv.1 -> Lv.2), stat preview arrows (ATK PWR ↑↑↑↑),
 # Learned Skills slide-out drawer, and dynamic Refresh mechanic with deterministic testing support.
@@ -90,7 +90,7 @@ func show_draft(seed_val: int = -1) -> void:
 
 func _update_refresh_label() -> void:
 	if refresh_count_lbl:
-		refresh_count_lbl.text = "Skill refreshes left: %d" % refreshes_left
+		refresh_count_lbl.text = "Skill reweaves left: %d" % refreshes_left
 	if refresh_btn:
 		refresh_btn.disabled = (refreshes_left <= 0 or is_choice_locked)
 		refresh_btn.modulate = Color(1.0, 1.0, 1.0) if refreshes_left > 0 else Color(0.6, 0.6, 0.6)
@@ -163,19 +163,19 @@ func _update_single_card(slot_idx: int, offer: Dictionary, panel: PanelContainer
 	if lbl_rarity:
 		lbl_rarity.add_theme_font_size_override("font_size", 14)
 		if is_leg:
-			lbl_rarity.text = "⚔ LEGENDARY BLESSING ⚔"
+			lbl_rarity.text = "⚔ LEGENDARY ECHO ⚔"
 			lbl_rarity.modulate = Color(1.0, 0.85, 0.25, 1.0)
 		elif is_epic:
-			lbl_rarity.text = "⭐ EPIC BLESSING ⭐"
+			lbl_rarity.text = "⭐ EPIC ECHO ⭐"
 			lbl_rarity.modulate = Color(0.85, 0.45, 1.0, 1.0)
 		else:
-			lbl_rarity.text = "✦ RARE BLESSING ✦"
+			lbl_rarity.text = "✦ RARE ECHO ✦"
 			lbl_rarity.modulate = Color(0.35, 0.85, 1.0, 1.0)
 			
 	if lbl_rank:
 		lbl_rank.add_theme_font_size_override("font_size", 13)
 		if offer.get("is_fallback", false):
-			lbl_rank.text = "★ DIVINE BOON ★"
+			lbl_rank.text = "★ ANCIENT ECHO ★"
 			lbl_rank.modulate = Color(1.0, 0.9, 0.3)
 		elif offer.get("is_new", true):
 			lbl_rank.text = "✦ NEW SKILL ✦"
@@ -192,7 +192,7 @@ func _update_single_card(slot_idx: int, offer: Dictionary, panel: PanelContainer
 	if lbl_title:
 		lbl_title.add_theme_font_size_override("font_size", 20)
 		lbl_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		lbl_title.text = offer.get("title", "Blessing")
+		lbl_title.text = offer.get("title", "Echo")
 	if lbl_arrow:
 		lbl_arrow.add_theme_font_size_override("font_size", 14)
 		lbl_arrow.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -249,7 +249,7 @@ func _populate_learned_drawer() -> void:
 	var summary := GameManager.get_learned_skills_summary()
 	if summary.is_empty():
 		var empty_lbl := Label.new()
-		empty_lbl.text = "No blessings acquired yet this run.\nLevel up in battle to draft skills!"
+		empty_lbl.text = "No Echoes bound yet this run.\nLevel up in battle to draft skills!"
 		empty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		empty_lbl.modulate = Color(0.7, 0.75, 0.85, 1)
 		learned_list.add_child(empty_lbl)

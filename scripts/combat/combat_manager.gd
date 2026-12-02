@@ -61,6 +61,9 @@ func _start_encounter() -> void:
 		var theme_name := arena_background.set_floor_theme(floor_num)
 		if hud_ref:
 			hud_ref.set_floor_theme_name(theme_name)
+	var room_layout := get_node_or_null("RoomLayout") as ArenaRoomLayout
+	if room_layout:
+		room_layout.set_room_context(floor_num, level_num, enc_type)
 	
 	if level_num == 5 or enc_type == "boss":
 		_spawn_boss_encounter(floor_num)

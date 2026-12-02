@@ -40,7 +40,7 @@ var acts: Array[Dictionary] = [
 		"act_num": "—  ACT I  —",
 		"title": "THE FALL OF AETHELGARD",
 		"subtitle": "When the heavens shattered, the kingdom fell.",
-		"text": "When the ancient seals began to break, the sky turned black and the stars vanished. Abyssal creatures poured from beneath the kingdom, devouring cities, armies, and everything that stood in their path.\nThe Tower awakened. And with it, an ancient power that had been buried for centuries.\n\nOne hunter survived the fall. One soul was chosen to enter the abyss.",
+		"text": "When the ancient seals began to break, the sky turned black and the stars vanished. Abyssal creatures poured from beneath the kingdom, devouring cities, armies, and everything that stood in their path.\nThe Tower awakened, and the Abyssal Altar answered from beneath the ruins. Its chains were not built to imprison a monster; they held shut a wound between the living world and the Abyss.\n\nOne hunter survived the fall. The Altar marked that hunter as Soulbound — not as a saviour, but as the only living vessel able to carry the echoes trapped inside the Tower.",
 		"cta": "NEXT CHAPTER ▸",
 		"image_path": "res://assets/art/story/story_act_1_fall.png"
 	},
@@ -48,7 +48,7 @@ var acts: Array[Dictionary] = [
 		"act_num": "—  ACT II  —",
 		"title": "THE LAST HUNTER",
 		"subtitle": "From the ashes, one soul remained.",
-		"text": "The kingdom was gone. Its armies, its kings, and its people had vanished into the abyss. Among the ruins, one hunter still breathed. With no home left to defend and no hope of rescue, the survivor gathered what remained — a blade, a few supplies, and the will to keep moving.\n\nFar beyond the ashes, the Abyssal Tower stood untouched. The hunter turned toward it.",
+		"text": "The kingdom was gone. Its armies, its kings, and its people had vanished into the Abyss. Among the ruins, one hunter still breathed. The mark left by the Altar pulsed whenever a creature of the Abyss drew near.\n\nThe hunter learned that the Tower was not a fortress to conquer. It was a prison built around five broken seals. Each chamber guarded a fragment of the truth — and each defeated creature left behind a faint Soul Echo that the hunter could bind.",
 		"cta": "NEXT CHAPTER ▸",
 		"image_path": "res://assets/art/story/story_act_2_hunter.png"
 	},
@@ -56,7 +56,7 @@ var acts: Array[Dictionary] = [
 		"act_num": "—  ACT III  —",
 		"title": "THE AWAKENING",
 		"subtitle": "The power within the seal answered his call.",
-		"text": "Deep beneath the ruins, the hunter discovered a sanctuary untouched by the destruction above. At its center stood an ancient altar, bound by chains and covered in forgotten runes.\n\nWhen the hunter reached for the seal, the chamber trembled. Golden light erupted from the stone, and shadows twisted around the altar. Something ancient had recognized the hunter. The seal was no longer dormant.",
+		"text": "Deep beneath the ruins, the hunter found the Abyssal Altar: a sanctuary, a forge, and a living record of the souls trapped in the Tower. The Altar did not speak with a human voice. It answered through the Grimoire, revealing fragments of forgotten memories.\n\nWhen the hunter gathers enough experience in battle, the Soulbound mark resonates. The Altar draws three Echoes from the Grimoire. The hunter must bind one — a new technique, a stronger mastery, or a rare combination. Every choice changes how the next encounter will be fought.",
 		"cta": "NEXT CHAPTER ▸",
 		"image_path": "res://assets/art/story/story_act_3_awakening.png"
 	},
@@ -64,7 +64,7 @@ var acts: Array[Dictionary] = [
 		"act_num": "—  ACT IV  —",
 		"title": "INTO THE ABYSS",
 		"subtitle": "Beyond this gate, survival is the only salvation.",
-		"text": "The ancient tower stood before the hunter, its gates open for the first time in centuries. The seal had chosen its bearer. The power within was no longer sleeping. Beyond the threshold lay endless chambers filled with monsters, forgotten treasures, and the remnants of a world swallowed by darkness.\n\nThere would be no turning back. The descent begins.",
+		"text": "The Tower opened into five sealed dominions: the Abyssal Ruins, Ember Catacombs, Frostbound Crypt, Blighted Sanctum, and Crimson Throne. Each dominion has its own guardian, its own laws of combat, and a fragment of the history that created the Abyss.\n\nThe hunter will not meet a kindly guide at every step. Some souls will test the Soulbound, some will bargain, and some will try to break the bond. The Grimoire records every Echo. The Altar remembers every choice. The first seal waits beyond the gate.",
 		"cta": "ENTER THE TOWER ▸",
 		"image_path": "res://assets/art/story/story_act_4_abyss.png"
 	}

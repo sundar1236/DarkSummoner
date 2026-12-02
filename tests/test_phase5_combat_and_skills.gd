@@ -1,7 +1,7 @@
 extends Node
 
 # Automated Regression & Feature Test Suite for Phase 5:
-# BattleArena HUD, Single-Stick Controls, In-Run XP, Valkyrie Skill Draft Modal,
+# BattleArena HUD, Single-Stick Controls, In-Run XP, Soul Echo Draft Modal,
 # Skill Progression & Stat Application, Feedback, and Combat Lifecycle.
 
 var tests_passed: int = 0
@@ -15,13 +15,14 @@ func _ready() -> void:
 	test_single_stick_and_touch_safety()
 	test_projectile_collision_roles_and_homing_filter()
 	test_floor_theme_selection()
+	test_dominion_room_layout()
 	test_floor_enemy_composition()
 	test_difficulty_scaling_and_mini_boss()
 	test_boss_final_phase_thresholds()
 	test_hud_reactivity_and_game_speed()
 	test_combat_wave_progression()
 	test_xp_progression_and_level_up()
-	test_valkyrie_draft_modal_and_offers()
+	test_soul_echo_draft_modal_and_offers()
 	test_skill_evolution_combinations()
 	test_skill_stat_application_and_progression()
 	test_learned_skills_drawer()
@@ -180,6 +181,20 @@ func test_floor_theme_selection() -> void:
 	background.free()
 
 # 4. Test floor-specific enemy group composition.
+func test_dominion_room_layout() -> void:
+	print("--- Dominion Room Layout ---")
+	var room_script := load("res://scripts/combat/arena_room_layout.gd")
+	assert_true(room_script != null, "Dominion room layout script loads")
+	var room := room_script.new()
+	room.set_room_context(1, 1, "normal")
+	var abyss_accent: Color = room.accent
+	assert_true(room.floor_number == 1, "Room layout records the current dominion")
+	room.set_room_context(2, 3, "elite")
+	assert_true(room.floor_number == 2 and room.level_number == 3, "Room layout updates floor and encounter context")
+	assert_true(room.accent != abyss_accent, "Each dominion receives its own architectural accent")
+	assert_true(room.encounter_type == "elite", "Elite room context is preserved for its seal treatment")
+	room.free()
+
 func test_floor_enemy_composition() -> void:
 	print("--- 4. Floor-Specific Enemy Composition ---")
 	var original_floor: int = GameManager.floor_number
@@ -404,9 +419,9 @@ func test_xp_progression_and_level_up() -> void:
 	xp_pickup._collect()
 	assert_true(GameManager.run_xp == 20.0, "Collecting XpPickup adds XP to GameManager")
 
-# 4. Test Valkyrie Skill Draft Modal & Offer Generation
-func test_valkyrie_draft_modal_and_offers() -> void:
-	print("--- 4. Valkyrie Skill Draft Modal & Offer Generation ---")
+# 4. Test Soul Echo Draft Modal & Offer Generation
+func test_soul_echo_draft_modal_and_offers() -> void:
+	print("--- 4. Soul Echo Draft Modal & Offer Generation ---")
 	var draft_scene := load("res://scenes/ui/skill_draft_modal.tscn") as PackedScene
 	assert_true(draft_scene != null, "SkillDraftModal scene loads cleanly")
 	var modal := draft_scene.instantiate() as SkillDraftModal
@@ -571,7 +586,7 @@ func test_learned_skills_drawer() -> void:
 	# Open learned skills drawer
 	modal._on_learned_pressed()
 	assert_true(modal.learned_drawer.visible, "LearnedDrawer opened on button press")
-	assert_true(modal.learned_list.get_child_count() > 0, "Learned skills list populated with active blessings")
+	assert_true(modal.learned_list.get_child_count() > 0, "Bound Echoes list populated with active skills")
 	
 	modal.close_drawer_btn.pressed.emit()
 	assert_true(not modal.learned_drawer.visible, "LearnedDrawer closed cleanly")
