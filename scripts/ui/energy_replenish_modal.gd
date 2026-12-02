@@ -17,6 +17,14 @@ var _timer_secs: int = 245
 var _t: float = 0.0
 
 func _ready() -> void:
+	var backdrop := get_node_or_null("Backdrop") as Control
+	if backdrop:
+		backdrop.gui_input.connect(func(ev: InputEvent):
+			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+				if AudioManager: AudioManager.play_sfx("ui_click")
+				visible = false
+				closed.emit()
+		)
 	if btn_close:
 		btn_close.pressed.connect(func():
 			if AudioManager: AudioManager.play_sfx("ui_click")
@@ -75,6 +83,14 @@ func refresh_modal() -> void:
 		else:
 			btn_free.text = "CLAIM +20 FREE ⚡"
 			btn_free.disabled = false
+	if btn_ad and SaveManager:
+		if SaveManager.energy >= SaveManager.max_energy:
+			btn_ad.text = "ENERGY FULL"
+			btn_ad.disabled = true
+		else:
+			var rest_gain := mini(15, SaveManager.max_energy - SaveManager.energy)
+			btn_ad.text = "SANCTUARY REST (+%d ⚡)" % rest_gain
+			btn_ad.disabled = false
 
 func _on_claim_free() -> void:
 	if SaveManager and SaveManager.claim_daily_free_energy(20):
@@ -93,11 +109,12 @@ func _on_buy_gems() -> void:
 			if AudioManager: AudioManager.play_sfx("ui_error")
 
 func _on_watch_ad() -> void:
-	if SaveManager:
-		SaveManager.add_energy(15)
+	if SaveManager and SaveManager.energy < SaveManager.max_energy:
+		var rest_gain := mini(15, SaveManager.max_energy - SaveManager.energy)
+		SaveManager.add_energy(rest_gain)
 		if AudioManager: AudioManager.play_sfx("upgrade")
 		refresh_modal()
-		energy_purchased.emit(15)
+		energy_purchased.emit(rest_gain)
 
 func _process(delta: float) -> void:
 	if not visible: return

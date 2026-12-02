@@ -7,6 +7,7 @@ extends Control
 
 signal closed()
 signal edit_name_requested()
+signal settings_requested()
 
 @export var lbl_name: Label
 @export var lbl_level: Label
@@ -16,12 +17,14 @@ signal edit_name_requested()
 @export var lbl_champions: Label
 @export var btn_close: Button
 @export var btn_edit_name: Button
+@export var btn_settings: Button
 
 @onready var backdrop: Control = $Backdrop
 @onready var card: Control = $CenterContainer/Card
 @onready var sword_texture: TextureRect = $CenterContainer/Card/VBox/HeaderIcon/SwordTexture
 
 var _is_animating: bool = false
+var _lbl_summary: Label = null
 
 const SafeAreaHelperClass = preload("res://scripts/ui/safe_area_helper.gd")
 
@@ -36,6 +39,12 @@ func _ready() -> void:
 			if has_node("/root/AudioManager"):
 				get_node("/root/AudioManager").play_sfx("ui_click")
 			edit_name_requested.emit()
+		)
+	if btn_settings:
+		btn_settings.pressed.connect(func():
+			if has_node("/root/AudioManager"):
+				get_node("/root/AudioManager").play_sfx("ui_click")
+			settings_requested.emit()
 		)
 		
 	if backdrop:
@@ -109,6 +118,35 @@ func refresh_modal() -> void:
 		lbl_shades.text = "Total Shades Harvested: %s" % _format_number(p_shades)
 	if lbl_champions:
 		lbl_champions.text = "Unlocked Champions: %d / 4" % p_champions
+	_ensure_summary_label()
+	if _lbl_summary and SaveManager:
+		var total_stars := 0
+		for fl in SaveManager.chapter_stars.keys():
+			total_stars += int(SaveManager.chapter_stars.get(fl, 0))
+		var total_upgrades := 0
+		for uk in SaveManager.permanent_upgrades.keys():
+			total_upgrades += int(SaveManager.permanent_upgrades.get(uk, 0))
+		var diff_name := str(SaveManager.difficulty).capitalize()
+		_lbl_summary.text = "Difficulty: %s  •  ★ %d Stars  •  Altar Ranks: %d" % [diff_name, total_stars, total_upgrades]
+
+
+func _ensure_summary_label() -> void:
+	if _lbl_summary or not card:
+		return
+	var vbox := card.get_node_or_null("VBox") as VBoxContainer
+	if not vbox:
+		return
+	_lbl_summary = Label.new()
+	_lbl_summary.name = "ProfileSummaryStats"
+	_lbl_summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_lbl_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_lbl_summary.add_theme_font_size_override("font_size", 13)
+	_lbl_summary.add_theme_color_override("font_color", Color(0.72, 0.78, 0.90, 0.92))
+	vbox.add_child(_lbl_summary)
+	if lbl_champions and lbl_champions.get_parent():
+		var stats_box := lbl_champions.get_parent()
+		if stats_box.get_parent() == vbox:
+			vbox.move_child(_lbl_summary, stats_box.get_index() + 1)
 
 func _format_number(value: int) -> String:
 	var s := str(value)

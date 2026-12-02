@@ -51,6 +51,9 @@ func _notification(what: int) -> void:
 		_load_current_values()
 		_reset_confirm_state()
 		var in_run: bool = GameManager and GameManager.is_in_run
+		var title_lbl := get_node_or_null("CenterContainer/Card/VBox/HeaderHBox/Title") as Label
+		if title_lbl:
+			title_lbl.text = "PAUSED / SETTINGS" if in_run else "GAME SETTINGS"
 		if btn_inventory:
 			btn_inventory.visible = in_run and _can_open_inventory
 		if btn_abandon:
@@ -71,21 +74,33 @@ func _ensure_main_menu_button() -> void:
 	btn_main_menu = Button.new()
 	btn_main_menu.name = "BtnMainMenu"
 	btn_main_menu.custom_minimum_size = Vector2(0, 46)
+	btn_main_menu.focus_mode = Control.FOCUS_NONE
 	btn_main_menu.text = "RETURN TO MAIN MENU"
 	btn_main_menu.add_theme_font_size_override("font_size", 17)
-	btn_main_menu.add_theme_color_override("font_color", Color(0.88, 0.9, 0.98, 1.0))
+	btn_main_menu.add_theme_color_override("font_color", Color(0.92, 0.90, 0.98, 1.0))
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.16, 0.17, 0.25, 0.95)
-	sb.border_color = Color(0.42, 0.46, 0.62, 0.85)
+	sb.bg_color = Color(0.14, 0.14, 0.23, 0.96)
+	sb.border_color = Color(0.45, 0.44, 0.65, 0.85)
 	sb.set_border_width_all(1)
 	sb.set_corner_radius_all(8)
+	var sb_hover := sb.duplicate() as StyleBoxFlat
+	sb_hover.bg_color = Color(0.20, 0.19, 0.31, 0.98)
+	sb_hover.border_color = Color(0.85, 0.72, 0.32, 0.95)
 	btn_main_menu.add_theme_stylebox_override("normal", sb)
-	btn_main_menu.add_theme_stylebox_override("hover", sb)
+	btn_main_menu.add_theme_stylebox_override("hover", sb_hover)
 	btn_main_menu.add_theme_stylebox_override("pressed", sb)
 	btn_main_menu.visible = false
 	container.add_child(btn_main_menu)
 
 func _setup_signals() -> void:
+	var bg := get_node_or_null("Bg") as Control
+	if bg:
+		bg.gui_input.connect(func(ev: InputEvent):
+			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+				if not (GameManager and GameManager.is_in_run):
+					_reset_confirm_state()
+					resume_requested.emit()
+		)
 	if btn_resume:
 		btn_resume.pressed.connect(func():
 			_reset_confirm_state()
@@ -161,7 +176,7 @@ func _on_abandon_clicked() -> void:
 func _reset_confirm_state() -> void:
 	is_confirming_abandon = false
 	if btn_abandon:
-		btn_abandon.text = "RETURN TO CAMPAIGN"
+		btn_abandon.text = "ABANDON RUN"
 		btn_abandon.modulate = Color(1.0, 1.0, 1.0)
 
 func _load_current_values() -> void:
