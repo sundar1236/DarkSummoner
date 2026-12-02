@@ -18,6 +18,14 @@ signal closed()
 const SafeAreaHelperClass = preload("res://scripts/ui/safe_area_helper.gd")
 
 func _ready() -> void:
+	var backdrop := get_node_or_null("Backdrop") as Control
+	if backdrop:
+		backdrop.gui_input.connect(func(ev: InputEvent):
+			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+				if AudioManager: AudioManager.play_sfx("ui_click")
+				visible = false
+				closed.emit()
+		)
 	if btn_close:
 		btn_close.pressed.connect(func():
 			if AudioManager: AudioManager.play_sfx("ui_click")
@@ -56,23 +64,26 @@ func _apply_responsive_layout() -> void:
 		return
 	var safe: Dictionary = SafeAreaHelperClass.get_safe_margins(vp)
 	var avail_h := maxf(460.0, vp.y - float(safe.get("top", 24.0)) - float(safe.get("bottom", 20.0)) - 24.0)
-	var card_w := clampf(vp.x - float(safe.get("left", 14.0)) - float(safe.get("right", 14.0)) - 16.0, 300.0, 560.0)
+	var card_w := clampf(vp.x - float(safe.get("left", 14.0)) - float(safe.get("right", 14.0)) - 16.0, 300.0, 580.0)
 	var card := get_node_or_null("CenterContainer/Card") as Control
 	if card:
 		card.custom_minimum_size = Vector2(card_w, 0.0)
 	var compact := avail_h < 780.0
-	var btn_w := clampf(card_w - 48.0, 240.0, 440.0)
-	var btn_h := 42.0 if compact else 52.0
+	var upgrade_grid := get_node_or_null("CenterContainer/Card/VBox/UpgradeGrid") as GridContainer
+	if upgrade_grid:
+		upgrade_grid.columns = 1 if card_w < 380.0 else 2
+	var cell_w := clampf((card_w - 60.0) * (1.0 if card_w < 380.0 else 0.5), 140.0, 260.0)
+	var btn_h := 52.0 if compact else 58.0
 	for btn in [btn_upgrade_weapon, btn_upgrade_armor, btn_upgrade_ring, btn_upgrade_helmet, btn_upgrade_boots, btn_upgrade_amulet]:
 		if btn:
-			btn.custom_minimum_size = Vector2(btn_w, btn_h)
-			btn.add_theme_font_size_override("font_size", 16 if compact else 18)
+			btn.custom_minimum_size = Vector2(cell_w, btn_h)
+			btn.add_theme_font_size_override("font_size", 13 if compact else 14)
 	var vbox := get_node_or_null("CenterContainer/Card/VBox") as VBoxContainer
 	if vbox:
 		vbox.add_theme_constant_override("separation", 8 if compact else 12)
 	var shop_scroll := get_node_or_null("CenterContainer/Card/VBox/ShopScroll") as Control
 	if shop_scroll:
-		shop_scroll.custom_minimum_size = Vector2(btn_w, clampf(avail_h * 0.18, 96.0, 160.0))
+		shop_scroll.custom_minimum_size = Vector2(clampf(card_w - 44.0, 240.0, 520.0), clampf(avail_h * 0.24, 120.0, 200.0))
 
 func open_modal() -> void:
 	visible = true
@@ -101,7 +112,7 @@ func _refresh_upgrade_button(button: Button, slot_name: String, action_name: Str
 		button.disabled = true
 		return
 	var cost: int = SaveManager.get_gear_upgrade_cost(slot_name)
-	button.text = "%s: %s Lv.%d → %d [🪙 %d]" % [
+	button.text = "%s\n%s Lv.%d→%d · 🪙 %d" % [
 		action_name, item.data.name, item.upgrade_level, item.upgrade_level + 1, cost
 	]
 	button.disabled = SaveManager.profile_gold < cost
@@ -133,20 +144,46 @@ func _refresh_shop_items() -> void:
 
 	for item_data in available_items:
 		var item_id := item_data.id
+		var row_card := PanelContainer.new()
+		var row_sb := StyleBoxFlat.new()
+		row_sb.bg_color = Color(0.06, 0.075, 0.12, 0.95)
+		row_sb.border_color = Color(0.36, 0.42, 0.56, 0.8)
+		row_sb.set_border_width_all(1)
+		row_sb.set_corner_radius_all(8)
+		row_sb.set_content_margin_all(10.0)
+		row_card.add_theme_stylebox_override("panel", row_sb)
+
+		var hbox := HBoxContainer.new()
+		hbox.add_theme_constant_override("separation", 10)
+		row_card.add_child(hbox)
+
+		var info_vb := VBoxContainer.new()
+		info_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info_vb.add_theme_constant_override("separation", 2)
+		hbox.add_child(info_vb)
+
+		var title := Label.new()
+		title.text = "%s (%s · T%d)" % [item_data.name, item_data.equipment_slot.capitalize(), item_data.tier]
+		title.add_theme_font_size_override("font_size", 14)
+		title.add_theme_color_override("font_color", Color(1.0, 0.9, 0.55, 1.0))
+		info_vb.add_child(title)
+
+		var desc := Label.new()
+		desc.text = item_data.description
+		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc.add_theme_font_size_override("font_size", 11)
+		desc.add_theme_color_override("font_color", Color(0.76, 0.8, 0.88, 1.0))
+		info_vb.add_child(desc)
+
 		var button := Button.new()
-		button.custom_minimum_size = Vector2(420, 48)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.text = "%s · %s · T%d · 🪙 %d" % [
-			item_data.name,
-			item_data.equipment_slot.capitalize(),
-			item_data.tier,
-			item_data.price
-		]
-		button.tooltip_text = item_data.description
-		button.add_theme_font_size_override("font_size", 15)
+		button.custom_minimum_size = Vector2(116, 42)
+		button.text = "BUY\n🪙 %d" % item_data.price
+		button.add_theme_font_size_override("font_size", 13)
 		button.disabled = SaveManager.profile_gold < item_data.price
+		button.focus_mode = Control.FOCUS_NONE
 		button.pressed.connect(func(): _purchase_gear(item_id))
-		shop_items_container.add_child(button)
+		hbox.add_child(button)
+		shop_items_container.add_child(row_card)
 	SafeAreaHelperClass.enable_touch_scroll_passthrough(shop_items_container)
 
 

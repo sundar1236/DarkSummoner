@@ -78,8 +78,23 @@ func _switch_tab(tab: String) -> void:
 		chars_container.visible = (tab == "chars")
 	if upgrades_container:
 		upgrades_container.visible = (tab == "upgrades")
+	_style_tab_button(btn_tab_chars, tab == "chars")
+	_style_tab_button(btn_tab_upgrades, tab == "upgrades")
 	if tab == "upgrades":
 		_init_upgrades_ui()
+
+func _style_tab_button(btn: Button, is_active: bool) -> void:
+	if not btn:
+		return
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.22, 0.14, 0.34, 0.96) if is_active else Color(0.08, 0.09, 0.14, 0.9)
+	sb.border_color = Color(0.95, 0.78, 0.34, 1.0) if is_active else Color(0.32, 0.36, 0.48, 0.75)
+	sb.set_border_width_all(2 if is_active else 1)
+	sb.set_corner_radius_all(10)
+	btn.add_theme_stylebox_override("normal", sb)
+	btn.add_theme_stylebox_override("hover", sb)
+	btn.add_theme_stylebox_override("pressed", sb)
+	btn.add_theme_color_override("font_color", Color(1.0, 0.9, 0.48, 1.0) if is_active else Color(0.75, 0.78, 0.88, 1.0))
 
 func _update_shades_display() -> void:
 	if lbl_shades_balance:
@@ -147,6 +162,11 @@ func _on_char_action_pressed() -> void:
 	if not ch: return
 	
 	if SaveManager.is_character_unlocked(ch.id):
+		if not SaveManager.spend_energy(5):
+			if AudioManager: AudioManager.play_sfx("ui_error")
+			if lbl_char_stats:
+				lbl_char_stats.text = "Not enough Energy! Need 5 ⚡ (Have %d)" % SaveManager.energy
+			return
 		SaveManager.set_active_character(ch.id)
 		if GameManager:
 			GameManager.set_character(ch.id)
@@ -176,6 +196,13 @@ func _init_upgrades_ui() -> void:
 	
 	for u in upgrade_defs:
 		var card := PanelContainer.new()
+		var card_sb := StyleBoxFlat.new()
+		card_sb.bg_color = Color(0.085, 0.095, 0.15, 0.95)
+		card_sb.border_color = Color(0.55, 0.45, 0.25, 0.85)
+		card_sb.set_border_width_all(1)
+		card_sb.set_corner_radius_all(10)
+		card_sb.set_content_margin_all(12.0)
+		card.add_theme_stylebox_override("panel", card_sb)
 		var hbox := HBoxContainer.new()
 		hbox.add_theme_constant_override("separation", 12)
 		

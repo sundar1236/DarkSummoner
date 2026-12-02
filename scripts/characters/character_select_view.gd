@@ -477,6 +477,12 @@ func _on_action_pressed() -> void:
 
 	var is_unlocked: bool = SaveManager.is_character_unlocked(ch.id) if SaveManager else true
 	if is_unlocked:
+		if SaveManager and not SaveManager.spend_energy(5):
+			if AudioManager: AudioManager.play_sfx("ui_error")
+			if lbl_unlock_requirement:
+				lbl_unlock_requirement.text = "NOT ENOUGH ENERGY (NEED 5 ⚡, HAVE %d)" % SaveManager.energy
+				lbl_unlock_requirement.modulate = Color(1.0, 0.45, 0.45)
+			return
 		if SaveManager and not SaveManager.set_active_character(ch.id):
 			if AudioManager: AudioManager.play_sfx("ui_error")
 			return

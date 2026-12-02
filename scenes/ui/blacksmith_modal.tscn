@@ -6,6 +6,10 @@
 bg_color = Color(0.02, 0.03, 0.06, 0.82)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+content_margin_left = 20.0
+content_margin_top = 18.0
+content_margin_right = 20.0
+content_margin_bottom = 18.0
 bg_color = Color(0.08, 0.1, 0.16, 0.98)
 border_width_left = 2
 border_width_top = 2
@@ -20,16 +24,20 @@ shadow_color = Color(0, 0, 0, 0.7)
 shadow_size = 12
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn"]
-bg_color = Color(0.18, 0.22, 0.35, 0.95)
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.14, 0.18, 0.3, 0.95)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 2
 border_color = Color(0.85, 0.7, 0.25, 0.9)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [node name="BlacksmithModal" type="Control" node_paths=PackedStringArray("btn_upgrade_weapon", "btn_upgrade_armor", "btn_upgrade_ring", "btn_upgrade_helmet", "btn_upgrade_boots", "btn_upgrade_amulet", "btn_close", "lbl_gold_balance", "shop_items_container")]
 visible = false
@@ -40,12 +48,12 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_scr")
-btn_upgrade_weapon = NodePath("CenterContainer/Card/VBox/BtnWeapon")
-btn_upgrade_armor = NodePath("CenterContainer/Card/VBox/BtnArmor")
-btn_upgrade_ring = NodePath("CenterContainer/Card/VBox/BtnRing")
-btn_upgrade_helmet = NodePath("CenterContainer/Card/VBox/BtnHelmet")
-btn_upgrade_boots = NodePath("CenterContainer/Card/VBox/BtnBoots")
-btn_upgrade_amulet = NodePath("CenterContainer/Card/VBox/BtnAmulet")
+btn_upgrade_weapon = NodePath("CenterContainer/Card/VBox/UpgradeGrid/BtnWeapon")
+btn_upgrade_armor = NodePath("CenterContainer/Card/VBox/UpgradeGrid/BtnArmor")
+btn_upgrade_ring = NodePath("CenterContainer/Card/VBox/UpgradeGrid/BtnRing")
+btn_upgrade_helmet = NodePath("CenterContainer/Card/VBox/UpgradeGrid/BtnHelmet")
+btn_upgrade_boots = NodePath("CenterContainer/Card/VBox/UpgradeGrid/BtnBoots")
+btn_upgrade_amulet = NodePath("CenterContainer/Card/VBox/UpgradeGrid/BtnAmulet")
 btn_close = NodePath("CenterContainer/Card/VBox/BtnClose")
 lbl_gold_balance = NodePath("CenterContainer/Card/VBox/GoldBalance")
 shop_items_container = NodePath("CenterContainer/Card/VBox/ShopScroll/ShopItems")
@@ -94,61 +102,65 @@ horizontal_alignment = 1
 [node name="Separator" type="HSeparator" parent="CenterContainer/Card/VBox"]
 layout_mode = 2
 
-[node name="BtnWeapon" type="Button" parent="CenterContainer/Card/VBox"]
-custom_minimum_size = Vector2(440, 48)
+[node name="UpgradeGrid" type="GridContainer" parent="CenterContainer/Card/VBox"]
 layout_mode = 2
-size_flags_horizontal = 4
-theme_override_colors/font_color = Color(1, 0.92, 0.5, 1)
-theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
-text = "Forge Weapon (Lv.60 -> 61) [🪙 300]"
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 2
 
-[node name="BtnArmor" type="Button" parent="CenterContainer/Card/VBox"]
-custom_minimum_size = Vector2(440, 58)
+[node name="BtnWeapon" type="Button" parent="CenterContainer/Card/VBox/UpgradeGrid"]
+custom_minimum_size = Vector2(210, 56)
 layout_mode = 2
-size_flags_horizontal = 4
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.92, 0.5, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
-text = "Reinforce Armor (Lv.60 -> 61) [🪙 250]"
+text = "Forge Weapon"
 
-[node name="BtnRing" type="Button" parent="CenterContainer/Card/VBox"]
-custom_minimum_size = Vector2(440, 58)
+[node name="BtnArmor" type="Button" parent="CenterContainer/Card/VBox/UpgradeGrid"]
+custom_minimum_size = Vector2(210, 56)
 layout_mode = 2
-size_flags_horizontal = 4
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.92, 0.5, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
-text = "Infuse Ring (Lv.58 -> 59) [🪙 200]"
+text = "Reinforce Armor"
 
-[node name="BtnHelmet" type="Button" parent="CenterContainer/Card/VBox"]
-custom_minimum_size = Vector2(440, 58)
+[node name="BtnRing" type="Button" parent="CenterContainer/Card/VBox/UpgradeGrid"]
+custom_minimum_size = Vector2(210, 56)
 layout_mode = 2
-size_flags_horizontal = 4
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.92, 0.5, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
-text = "Temper Helmet (Lv.1 -> 2) [🪙 200]"
+text = "Infuse Ring"
 
-
-[node name="BtnBoots" type="Button" parent="CenterContainer/Card/VBox"]
-custom_minimum_size = Vector2(440, 58)
+[node name="BtnHelmet" type="Button" parent="CenterContainer/Card/VBox/UpgradeGrid"]
+custom_minimum_size = Vector2(210, 56)
 layout_mode = 2
-size_flags_horizontal = 4
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.92, 0.5, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
-text = "Reinforce Boots (Lv.1 -> 2) [🪙 200]"
+text = "Temper Helmet"
 
-
-[node name="BtnAmulet" type="Button" parent="CenterContainer/Card/VBox"]
-custom_minimum_size = Vector2(440, 58)
+[node name="BtnBoots" type="Button" parent="CenterContainer/Card/VBox/UpgradeGrid"]
+custom_minimum_size = Vector2(210, 56)
 layout_mode = 2
-size_flags_horizontal = 4
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.92, 0.5, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
-text = "Enchant Amulet (Lv.1 -> 2) [🪙 200]"
+text = "Reinforce Boots"
+
+[node name="BtnAmulet" type="Button" parent="CenterContainer/Card/VBox/UpgradeGrid"]
+custom_minimum_size = Vector2(210, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.92, 0.5, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "Enchant Amulet"
 
 [node name="ShopHeading" type="Label" parent="CenterContainer/Card/VBox"]
 layout_mode = 2

@@ -196,11 +196,95 @@ func _ready() -> void:
 	_switch_subtab(active_subtab)
 
 func _setup_runes_dock_wiring() -> void:
-	# The displayed rune tiles were static placeholders, not owned inventory.
-	# Hide them until the profile-backed ritual collection is implemented.
+	# Keep static placeholder rune tiles hidden; show live circle inspector & run supplies summary.
 	var rune_inventory := $ContentContainer/ViewRunes/BottomInventory as Control
 	if rune_inventory:
 		rune_inventory.visible = false
+	_setup_runes_info_panel()
+
+var _runes_info_panel: PanelContainer = null
+var _runes_info_label: Label = null
+
+func _setup_runes_info_panel() -> void:
+	var view_runes_node := get_node_or_null("ContentContainer/ViewRunes") as Control
+	if not view_runes_node or view_runes_node.get_node_or_null("RunesInfoPanel"):
+		return
+	_runes_info_panel = PanelContainer.new()
+	_runes_info_panel.name = "RunesInfoPanel"
+	_runes_info_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_runes_info_panel.offset_left = 14.0
+	_runes_info_panel.offset_right = -14.0
+	_runes_info_panel.offset_bottom = -8.0
+	_runes_info_panel.offset_top = -156.0
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.06, 0.075, 0.125, 0.95)
+	sb.border_color = Color(0.35, 0.62, 0.92, 0.85)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(12)
+	sb.set_content_margin_all(14.0)
+	_runes_info_panel.add_theme_stylebox_override("panel", sb)
+
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 6)
+	_runes_info_panel.add_child(vb)
+
+	var hdr := Label.new()
+	hdr.text = "✦ SUMMONING CIRCLE & NEXT-RUN SUPPLIES"
+	hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hdr.add_theme_font_size_override("font_size", 14)
+	hdr.add_theme_color_override("font_color", Color(0.45, 0.88, 1.0, 1.0))
+	vb.add_child(hdr)
+
+	_runes_info_label = Label.new()
+	_runes_info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_runes_info_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_runes_info_label.add_theme_font_size_override("font_size", 13)
+	_runes_info_label.add_theme_color_override("font_color", Color(0.86, 0.9, 0.96, 1.0))
+	vb.add_child(_runes_info_label)
+
+	view_runes_node.add_child(_runes_info_panel)
+
+	var circle := get_node_or_null("ContentContainer/ViewRunes/TopHalf/SummoningCircle")
+	if circle:
+		if circle.has_signal("socket_clicked"):
+			circle.socket_clicked.connect(_on_circle_socket_clicked)
+		if circle.has_signal("rune_moved"):
+			circle.rune_moved.connect(func(_s1, _s2): _refresh_runes_info(-1))
+	_refresh_runes_info(-1)
+
+func _on_circle_socket_clicked(socket_id: int) -> void:
+	_refresh_runes_info(socket_id)
+
+func _refresh_runes_info(socket_id: int = -1) -> void:
+	if not _runes_info_label:
+		return
+	var circle := get_node_or_null("ContentContainer/ViewRunes/TopHalf/SummoningCircle")
+	var lines: PackedStringArray = []
+	if circle and socket_id >= 0:
+		var slot_type := "Outer Rune Hex"
+		if socket_id >= 8 and socket_id < 10:
+			slot_type = "Inner Spirit Vessel"
+		elif socket_id == 10 or socket_id == 11:
+			var expand_lvl := int(SaveManager.permanent_upgrades.get("altar_expand", 0)) if SaveManager else 0
+			slot_type = "Abyssal Core" if expand_lvl >= 1 else "Sealed Core Diamond (Sanctuary Altar Expand)"
+		elif socket_id == 12:
+			slot_type = "Prime Apex Core"
+		var sock_item: ItemInstance = circle.socket_items.get(socket_id, null) if "socket_items" in circle else null
+		if sock_item and sock_item.data:
+			lines.append("%s #%d — %s (T%d): %s" % [slot_type, socket_id + 1, sock_item.data.name, sock_item.data.tier, sock_item.data.description])
+		elif (socket_id == 10 or socket_id == 11) and circle.has_method("_is_socket_locked") and circle._is_socket_locked(socket_id):
+			lines.append("%s #%d — Locked until Sanctuary Altar Expansion Tier 1." % [slot_type, socket_id + 1])
+		else:
+			lines.append("%s #%d — Empty socket. Tap another socket to swap preview placements." % [slot_type, socket_id + 1])
+	else:
+		lines.append("Tap any socket to inspect or drag runes to preview adjacencies. Adjacent Fire Rune + Wolf Core activates Hellhound Evolution.")
+
+	if SaveManager:
+		var runes_q := SaveManager.get_shop_item_quantity("fire_rune")
+		var wolf_q := SaveManager.get_shop_item_quantity("wolf_core")
+		var pot_q := SaveManager.get_shop_item_quantity("healing_elixir")
+		lines.append("Next-Run Stash: 🔥 Fire Runes: %d   •   🐺 Wolf Cores: %d   •   🧪 Bonus Elixirs: %d" % [runes_q, wolf_q, pot_q])
+	_runes_info_label.text = "\n".join(lines)
 
 func _apply_pill_texture_style(btn: Button, tex_path: String) -> void:
 	var tex := TextureLoader.get_texture(tex_path)
@@ -272,20 +356,20 @@ func refresh_loadout() -> void:
 			vbox.move_child(art_rect, 0)
 
 		if art_rect:
-			art_rect.custom_minimum_size = Vector2(46, 46)
+			art_rect.custom_minimum_size = Vector2(38, 38)
 			art_rect.texture = _get_gear_card_texture(item) if (item and item.data) else TextureLoader.get_texture("res://assets/art/ui_gear/slot_empty_rune.png")
 		if icon_lbl:
 			icon_lbl.visible = false
 		if level_lbl:
-			level_lbl.clip_text = false
-			level_lbl.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+			level_lbl.clip_text = true
+			level_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			if item and item.data:
 				level_lbl.text = "%s\n+%d" % [item.data.name, item.upgrade_level]
 				level_lbl.add_theme_font_size_override("font_size", 10)
 				level_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.48, 1.0) if slot_name != "ring" else Color(0.55, 0.86, 1.0, 1.0))
 			else:
-				level_lbl.text = "Empty"
-				level_lbl.add_theme_font_size_override("font_size", 11)
+				level_lbl.text = "%s\nEmpty" % slot_name.capitalize()
+				level_lbl.add_theme_font_size_override("font_size", 10)
 				level_lbl.add_theme_color_override("font_color", Color(0.55, 0.6, 0.7, 0.85))
 				
 	_update_character_ui()
@@ -335,37 +419,54 @@ func _refresh_gear_inventory_grid() -> void:
 		var art := TextureRect.new()
 		art.texture = _get_gear_card_texture(item)
 		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		art.offset_left = 4.0
-		art.offset_top = 4.0
-		art.offset_right = -4.0
-		art.offset_bottom = -4.0
+		art.offset_left = 8.0
+		art.offset_top = 6.0
+		art.offset_right = -8.0
+		art.offset_bottom = -26.0
 		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		button.add_child(art)
 
-		if equipped and ribbon_eq_tex:
-			var eq_ribbon := TextureRect.new()
-			eq_ribbon.texture = ribbon_eq_tex
-			eq_ribbon.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-			eq_ribbon.offset_left = 0.0
-			eq_ribbon.offset_top = 0.0
-			eq_ribbon.offset_right = 88.0
-			eq_ribbon.offset_bottom = 84.0
-			eq_ribbon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			eq_ribbon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
-			eq_ribbon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			button.add_child(eq_ribbon)
+		if equipped:
+			var eq_badge := Label.new()
+			eq_badge.text = "EQ"
+			eq_badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+			eq_badge.offset_left = 4.0
+			eq_badge.offset_top = 4.0
+			eq_badge.offset_right = 34.0
+			eq_badge.offset_bottom = 22.0
+			eq_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			eq_badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			eq_badge.add_theme_font_size_override("font_size", 10)
+			eq_badge.add_theme_color_override("font_color", Color(0.12, 0.08, 0.02, 1.0))
+			var eq_sb := StyleBoxFlat.new()
+			eq_sb.bg_color = Color(0.95, 0.78, 0.25, 0.96)
+			eq_sb.set_corner_radius_all(5)
+			eq_badge.add_theme_stylebox_override("normal", eq_sb)
+			eq_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			button.add_child(eq_badge)
+
+		var footer_bg := ColorRect.new()
+		footer_bg.color = Color(0.03, 0.04, 0.07, 0.84)
+		footer_bg.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		footer_bg.offset_top = -24.0
+		footer_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(footer_bg)
 
 		var footer_lbl := Label.new()
-		footer_lbl.text = "★" if equipped else "%s +%d" % [item.data.name, item.upgrade_level]
+		footer_lbl.text = "%s +%d" % [item.data.name, item.upgrade_level]
 		footer_lbl.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-		footer_lbl.offset_top = -22.0
-		footer_lbl.offset_bottom = -3.0
+		footer_lbl.offset_left = 4.0
+		footer_lbl.offset_right = -4.0
+		footer_lbl.offset_top = -23.0
+		footer_lbl.offset_bottom = -2.0
+		footer_lbl.clip_text = true
+		footer_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		footer_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		footer_lbl.add_theme_font_size_override("font_size", 14 if equipped else 11)
-		footer_lbl.add_theme_color_override("font_color", Color(1.0, 0.84, 0.25, 1.0) if equipped else Color(0.9, 0.92, 0.96, 1.0))
-		footer_lbl.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.95))
+		footer_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		footer_lbl.add_theme_font_size_override("font_size", 10)
+		footer_lbl.add_theme_color_override("font_color", Color(1.0, 0.86, 0.35, 1.0) if equipped else Color(0.9, 0.92, 0.96, 1.0))
 		footer_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		button.add_child(footer_lbl)
 
@@ -439,6 +540,8 @@ func _get_sorted_gear_items(items: Array[ItemInstance], sort_index: int) -> Arra
 	)
 	return sorted_items
 
+var _gear_detail_upgrade_button: Button = null
+
 func _setup_gear_detail_modal() -> void:
 	_gear_detail_modal = PanelContainer.new()
 	_gear_detail_modal.name = "GearDetailModal"
@@ -450,7 +553,7 @@ func _setup_gear_detail_modal() -> void:
 	_gear_detail_modal.offset_top = -230.0
 	_gear_detail_modal.offset_right = 250.0
 	_gear_detail_modal.offset_bottom = 230.0
-	_gear_detail_modal.custom_minimum_size = Vector2(500, 460)
+	_gear_detail_modal.custom_minimum_size = Vector2(500, 440)
 	_gear_detail_modal.z_index = 70
 
 	var panel_style := StyleBoxFlat.new()
@@ -458,10 +561,13 @@ func _setup_gear_detail_modal() -> void:
 	panel_style.border_color = Color(0.86, 0.69, 0.28, 1.0)
 	panel_style.set_border_width_all(2)
 	panel_style.set_corner_radius_all(14)
+	panel_style.set_content_margin_all(20.0)
+	panel_style.shadow_color = Color(0, 0, 0, 0.8)
+	panel_style.shadow_size = 18
 	_gear_detail_modal.add_theme_stylebox_override("panel", panel_style)
 
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 12)
+	content.add_theme_constant_override("separation", 10)
 	_gear_detail_modal.add_child(content)
 
 	_gear_detail_title = Label.new()
@@ -472,42 +578,62 @@ func _setup_gear_detail_modal() -> void:
 
 	_gear_detail_summary = Label.new()
 	_gear_detail_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_gear_detail_summary.add_theme_font_size_override("font_size", 15)
+	_gear_detail_summary.add_theme_font_size_override("font_size", 14)
+	_gear_detail_summary.add_theme_color_override("font_color", Color(0.82, 0.85, 0.94, 1.0))
 	content.add_child(_gear_detail_summary)
 
 	_gear_detail_stats = Label.new()
-	_gear_detail_stats.add_theme_font_size_override("font_size", 16)
-	_gear_detail_stats.add_theme_color_override("font_color", Color(0.82, 0.9, 1.0, 1.0))
+	_gear_detail_stats.add_theme_font_size_override("font_size", 15)
+	_gear_detail_stats.add_theme_color_override("font_color", Color(0.75, 0.92, 1.0, 1.0))
 	content.add_child(_gear_detail_stats)
 
 	_gear_detail_comparison = Label.new()
 	_gear_detail_comparison.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_gear_detail_comparison.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_gear_detail_comparison.add_theme_font_size_override("font_size", 14)
 	_gear_detail_comparison.add_theme_color_override("font_color", Color(0.78, 0.86, 0.78, 1.0))
 	content.add_child(_gear_detail_comparison)
 
-	var actions := HBoxContainer.new()
-	actions.alignment = BoxContainer.ALIGNMENT_CENTER
-	actions.add_theme_constant_override("separation", 10)
+	var actions := HFlowContainer.new()
+	actions.alignment = FlowContainer.ALIGNMENT_CENTER
+	actions.add_theme_constant_override("h_separation", 8)
+	actions.add_theme_constant_override("v_separation", 8)
 	content.add_child(actions)
 
 	_gear_detail_equip_button = Button.new()
 	_gear_detail_equip_button.text = "EQUIP"
-	_gear_detail_equip_button.custom_minimum_size = Vector2(130, 46)
+	_gear_detail_equip_button.custom_minimum_size = Vector2(118, 44)
 	_gear_detail_equip_button.pressed.connect(_on_gear_detail_equip_pressed)
 	actions.add_child(_gear_detail_equip_button)
 
 	_gear_detail_unequip_button = Button.new()
 	_gear_detail_unequip_button.text = "UNEQUIP"
-	_gear_detail_unequip_button.custom_minimum_size = Vector2(130, 46)
+	_gear_detail_unequip_button.custom_minimum_size = Vector2(118, 44)
 	_gear_detail_unequip_button.pressed.connect(_on_gear_detail_unequip_pressed)
 	actions.add_child(_gear_detail_unequip_button)
 
+	_gear_detail_upgrade_button = Button.new()
+	_gear_detail_upgrade_button.text = "UPGRADE"
+	_gear_detail_upgrade_button.custom_minimum_size = Vector2(138, 44)
+	_gear_detail_upgrade_button.pressed.connect(_on_gear_detail_upgrade_pressed)
+	actions.add_child(_gear_detail_upgrade_button)
+
 	var close_button := Button.new()
 	close_button.text = "CLOSE"
-	close_button.custom_minimum_size = Vector2(100, 46)
+	close_button.custom_minimum_size = Vector2(96, 44)
 	close_button.pressed.connect(func(): _gear_detail_modal.visible = false)
 	actions.add_child(close_button)
+
+	for modal_btn in [_gear_detail_equip_button, _gear_detail_unequip_button, _gear_detail_upgrade_button, close_button]:
+		modal_btn.focus_mode = Control.FOCUS_NONE
+		var m_sb := StyleBoxFlat.new()
+		m_sb.bg_color = Color(0.14, 0.17, 0.28, 0.96)
+		m_sb.border_color = Color(0.76, 0.62, 0.28, 0.9)
+		m_sb.set_border_width_all(1)
+		m_sb.set_corner_radius_all(8)
+		modal_btn.add_theme_stylebox_override("normal", m_sb)
+		modal_btn.add_theme_stylebox_override("hover", m_sb)
+		modal_btn.add_theme_stylebox_override("pressed", m_sb)
 
 	_gear_detail_modal.visible = false
 	add_child(_gear_detail_modal)
@@ -539,9 +665,29 @@ func _show_gear_details(uid: String) -> bool:
 	_gear_detail_equip_button.text = "EQUIPPED" if is_equipped else "EQUIP"
 	_gear_detail_equip_button.disabled = is_equipped
 	_gear_detail_unequip_button.visible = is_equipped
+	if _gear_detail_upgrade_button:
+		_gear_detail_upgrade_button.visible = is_equipped
+		if is_equipped:
+			var upg_cost := SaveManager.get_gear_upgrade_cost(slot_name)
+			_gear_detail_upgrade_button.text = "FORGE +1 (🪙%d)" % upg_cost
+			_gear_detail_upgrade_button.disabled = SaveManager.profile_gold < upg_cost
 	_gear_detail_modal.visible = true
 	_refresh_gear_inventory_grid()
 	return true
+
+func _on_gear_detail_upgrade_pressed() -> void:
+	if not SaveManager or _selected_gear_uid.is_empty():
+		return
+	var item: ItemInstance = SaveManager.get_gear_item(_selected_gear_uid)
+	if not item or not item.data:
+		return
+	if SaveManager.upgrade_equipped_gear(item.data.equipment_slot):
+		refresh_loadout()
+		_show_gear_details(item.uid)
+		show_toast("Forged %s to +%d!" % [item.data.name, item.upgrade_level + 1])
+	else:
+		if AudioManager: AudioManager.play_sfx("ui_error")
+		show_toast("Not enough Gold to forge.")
 
 func _get_gear_item_stats(item: ItemInstance) -> Dictionary:
 	if not item or not item.data:
@@ -721,11 +867,14 @@ func _apply_responsive_layout() -> void:
 	# Runes view responsiveness
 	var runes_top := get_node_or_null("ContentContainer/ViewRunes/TopHalf") as Control
 	if runes_top:
-		var rune_inv := get_node_or_null("ContentContainer/ViewRunes/BottomInventory") as Control
-		var runes_h := maxf(280.0, avail_h - 16.0) if (not rune_inv or not rune_inv.visible) else clampf(avail_h * 0.78, 280.0, 620.0)
+		var info_h := 156.0 if avail_h >= 600.0 else 124.0
+		var runes_h := maxf(260.0, avail_h - info_h - 16.0)
 		runes_top.custom_minimum_size.y = runes_h
-		runes_top.offset_top = 8.0
-		runes_top.offset_bottom = 8.0 + runes_h
+		runes_top.offset_top = 4.0
+		runes_top.offset_bottom = 4.0 + runes_h
+		if _runes_info_panel:
+			_runes_info_panel.offset_top = -info_h
+			_runes_info_panel.offset_bottom = -8.0
 	var gear_inv := get_node_or_null("ContentContainer/ViewGear/BottomInventory")
 	if gear_inv:
 		SafeAreaHelper.enable_touch_scroll_passthrough(gear_inv)
@@ -769,14 +918,13 @@ func _setup_info_modal() -> void:
 	sb.border_color = Color(0.9, 0.75, 0.3, 0.95)
 	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(14)
+	sb.set_content_margin_all(20.0)
+	sb.shadow_color = Color(0, 0, 0, 0.8)
+	sb.shadow_size = 18
 	_info_modal.add_theme_stylebox_override("panel", sb)
 
 	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 8)
-	vb.offset_left = 16
-	vb.offset_top = 16
-	vb.offset_right = -16
-	vb.offset_bottom = -16
+	vb.add_theme_constant_override("separation", 10)
 	_info_modal.add_child(vb)
 
 	var title := Label.new()
@@ -786,17 +934,32 @@ func _setup_info_modal() -> void:
 	title.add_theme_color_override("font_color", Color(1.0, 0.88, 0.4, 1.0))
 	vb.add_child(title)
 
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	vb.add_child(scroll)
+
 	var desc := Label.new()
 	desc.name = "StatDescLabel"
+	desc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	desc.add_theme_font_size_override("font_size", 14)
 	desc.add_theme_color_override("font_color", Color(0.85, 0.88, 0.95, 1.0))
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	vb.add_child(desc)
+	scroll.add_child(desc)
 
 	var btn_close := Button.new()
 	btn_close.text = "CLOSE"
-	btn_close.custom_minimum_size = Vector2(120, 38)
+	btn_close.custom_minimum_size = Vector2(130, 42)
 	btn_close.size_flags_horizontal = SIZE_SHRINK_CENTER
+	btn_close.focus_mode = Control.FOCUS_NONE
+	var close_sb := StyleBoxFlat.new()
+	close_sb.bg_color = Color(0.14, 0.17, 0.28, 0.96)
+	close_sb.border_color = Color(0.76, 0.62, 0.28, 0.9)
+	close_sb.set_border_width_all(1)
+	close_sb.set_corner_radius_all(8)
+	btn_close.add_theme_stylebox_override("normal", close_sb)
+	btn_close.add_theme_stylebox_override("hover", close_sb)
+	btn_close.add_theme_stylebox_override("pressed", close_sb)
 	btn_close.pressed.connect(func():
 		if AudioManager: AudioManager.play_sfx("ui_click")
 		_info_modal.visible = false
@@ -871,9 +1034,9 @@ func _setup_character_roster_wiring() -> void:
 	if btn_star_up_hunter:
 		btn_star_up_hunter.pressed.connect(_on_star_up_hunter)
 	if btn_select_reaper:
-		btn_select_reaper.pressed.connect(func(): _select_character("storm_reaper"))
+		btn_select_reaper.pressed.connect(func(): _on_roster_card_button_pressed("storm_reaper"))
 	if btn_select_binder:
-		btn_select_binder.pressed.connect(func(): _select_character("soul_binder"))
+		btn_select_binder.pressed.connect(func(): _on_roster_card_button_pressed("soul_binder"))
 	# Frost Valkyrie is a roster placeholder until its CharacterData and combat
 	# implementation exist. Never offer a paid unlock for a non-playable hero.
 	if btn_unlock_valkyrie:
@@ -883,8 +1046,25 @@ func _setup_character_roster_wiring() -> void:
 	if ribbon_valkyrie:
 		ribbon_valkyrie.text = "COMING SOON"
 		ribbon_valkyrie.visible = true
+	if SaveManager and SaveManager.has_signal("shades_changed"):
+		SaveManager.shades_changed.connect(func(_s): _sync_roster_cards())
 	_configure_live_character_stage()
 	_sync_roster_cards()
+
+func _on_roster_card_button_pressed(char_id: String) -> void:
+	if not SaveManager or SaveManager.is_character_unlocked(char_id):
+		_select_character(char_id)
+		return
+	var ch := CharacterDatabase.get_character(char_id)
+	if not ch:
+		return
+	if SaveManager.unlock_character(char_id, ch.unlock_cost_shades):
+		show_toast("✦ Unlocked %s!" % ch.name)
+		_select_character(char_id)
+	else:
+		if AudioManager:
+			AudioManager.play_sfx("ui_error")
+		show_toast("Need %d Shades to unlock %s (have %d)" % [ch.unlock_cost_shades, ch.name, SaveManager.shades])
 
 var _card_kael: PanelContainer = null
 var _btn_select_kael: Button = null
@@ -1090,19 +1270,25 @@ func _sync_roster_cards() -> void:
 			shard_lbl.add_theme_color_override("font_color", Color(0.75, 0.8, 0.9, 1.0) if is_unlocked else Color(0.55, 0.58, 0.66, 0.9))
 
 		var ribbon := card.get_node_or_null("VBox/Ribbon") as Label
-		if ribbon and cid in ["kael_varyn", "shadow_hunter"]:
-			ribbon.text = "● IN USE" if is_active else "Ready"
+		if ribbon:
+			if cid == "frost_valkyrie":
+				ribbon.text = "COMING SOON"
+			elif is_active:
+				ribbon.text = "● IN USE"
+			elif is_unlocked:
+				ribbon.text = "Ready"
+			else:
+				ribbon.text = "LOCKED"
+			ribbon.add_theme_color_override("font_color", Color(1.0, 0.88, 0.38, 1.0) if is_active else (Color(0.68, 0.74, 0.86, 1.0) if is_unlocked else Color(0.58, 0.56, 0.66, 0.9)))
 		if cid == "kael_varyn" and _btn_select_kael:
 			_btn_select_kael.text = "IN USE" if is_active else "Select"
 			_btn_select_kael.disabled = is_active
 		elif cid == "storm_reaper" and btn_select_reaper:
-			btn_select_reaper.text = "IN USE" if is_active else ("Select" if is_unlocked else "Locked")
-			btn_select_reaper.disabled = is_active or not is_unlocked
+			btn_select_reaper.text = "IN USE" if is_active else ("Select" if is_unlocked else "UNLOCK ◆40")
+			btn_select_reaper.disabled = is_active
 		elif cid == "soul_binder" and btn_select_binder:
-			btn_select_binder.text = "IN USE" if is_active else ("Select" if is_unlocked else "Locked")
-			btn_select_binder.disabled = is_active or not is_unlocked
-		if ribbon:
-			ribbon.add_theme_color_override("font_color", Color(1.0, 0.88, 0.38, 1.0) if is_active else Color(0.68, 0.74, 0.86, 1.0))
+			btn_select_binder.text = "IN USE" if is_active else ("Select" if is_unlocked else "UNLOCK ◆80")
+			btn_select_binder.disabled = is_active
 
 func _select_character(char_id: String) -> void:
 	# Roster cards must never bypass profile unlock requirements.
@@ -1197,47 +1383,34 @@ func _on_unlock_valkyrie() -> void:
 	show_toast("Frost Valkyrie is still in development")
 
 func _update_character_ui() -> void:
+	var active_stars: int = int(SaveManager.character_stars.get(current_char_id, 1)) if SaveManager else 1
+	if star_rating_row:
+		var stars_str := ""
+		for i in range(6):
+			stars_str += "★ " if i < active_stars else "☆ "
+		star_rating_row.text = stars_str.strip_edges()
+
 	match current_char_id:
 		"kael_varyn":
 			if char_name_badge: char_name_badge.text = "Kael Varyn"
-			if star_rating_row: star_rating_row.text = "★ ★ ★ ☆ ☆ ☆"
-			if ribbon_hunter: ribbon_hunter.text = "Select"
-			if ribbon_reaper: ribbon_reaper.text = "Select"
-			if ribbon_binder: ribbon_binder.text = "Select"
 			if skill_lbl_1: skill_lbl_1.text = "✦ Lv.1 Soulbound Resonance [Unlocked]\nEvery 3rd cast launches twin homing cyan bolts."
 			if skill_lbl_2: skill_lbl_2.text = "✦ Lv.2 Living Grimoire [Unlocked]\nCompanions gain +40% DMG and siphon life."
 			if skill_lbl_3: skill_lbl_3.text = "✧ Lv.3 Grimoire Nova [Unlocked]\nUnleashes 8 piercing homing arcane bolts."
 			if skill_lbl_4: skill_lbl_4.text = "✧ Lv.4 Soul Ward [Locked - 5★]\nGenerates an arcane barrier every 12 seconds."
 		"storm_reaper":
 			if char_name_badge: char_name_badge.text = "Storm Reaper"
-			if star_rating_row: star_rating_row.text = "★ ★ ★ ★ ☆ ☆"
-			if ribbon_hunter: ribbon_hunter.text = "Select"
-			if ribbon_reaper: ribbon_reaper.text = "● IN USE"
-			if ribbon_binder: ribbon_binder.text = "Select"
 			if skill_lbl_1: skill_lbl_1.text = "✦ Lv.1 Chain Surge [Unlocked]\nLightning jumps to 2 extra nearby targets."
 			if skill_lbl_2: skill_lbl_2.text = "✦ Lv.2 Tempest Strike [Unlocked]\nEvery 4th hit calls down a thunderbolt."
 			if skill_lbl_3: skill_lbl_3.text = "✦ Lv.3 Static Overload [Unlocked]\nShocked enemies explode on defeat."
 			if skill_lbl_4: skill_lbl_4.text = "✧ Lv.4 Eye of the Maelstrom [Locked - 5★]\nStorm aura zaps surrounding foes."
 		"soul_binder":
 			if char_name_badge: char_name_badge.text = "Soul Binder"
-			if star_rating_row: star_rating_row.text = "★ ★ ☆ ☆ ☆ ☆"
-			if ribbon_hunter: ribbon_hunter.text = "Select"
-			if ribbon_reaper: ribbon_reaper.text = "Select"
-			if ribbon_binder: ribbon_binder.text = "● IN USE"
 			if skill_lbl_1: skill_lbl_1.text = "✦ Lv.1 Soul Tether [Unlocked]\nAttacks leach life and slow enemy movespeed."
 			if skill_lbl_2: skill_lbl_2.text = "✦ Lv.2 Spectral Harvest [Unlocked]\nDefeated enemies spawn orbiting wisps."
 			if skill_lbl_3: skill_lbl_3.text = "✧ Lv.3 Void Absorption [Locked - 3★]\nAbsorb enemy projectiles into healing."
 			if skill_lbl_4: skill_lbl_4.text = "✧ Lv.4 Soul Rebirth [Locked - 5★]\nFatal damage triggers 3s invulnerability."
 		_:
 			if char_name_badge: char_name_badge.text = "Shadow Hunter"
-			if star_rating_row:
-				var stars_str := ""
-				for i in range(6):
-					stars_str += "★ " if i < hunter_stars else "☆ "
-				star_rating_row.text = stars_str.strip_edges()
-			if ribbon_hunter: ribbon_hunter.text = "● IN USE"
-			if ribbon_reaper: ribbon_reaper.text = "Lv.14"
-			if ribbon_binder: ribbon_binder.text = "Lv.10"
 			if skill_lbl_1: skill_lbl_1.text = "✦ Lv.1 Shadow Veil [Unlocked]\n+15% Dodge, shadow dash leaves decoy."
 			if skill_lbl_2: skill_lbl_2.text = "✦ Lv.2 Abyssal Surge [Unlocked]\nConsecutive hits gain +5% ATK SPD (up to 25%)."
 			if skill_lbl_3: skill_lbl_3.text = "✧ Lv.3 Soul Harvester [Locked - 3★]" if hunter_stars < 3 else "✦ Lv.3 Soul Harvester [Unlocked]\nDefeating an elite restores 10% max HP."
