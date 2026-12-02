@@ -22,6 +22,8 @@ extends Control
 var current_arena: CombatManager = null
 var is_inventory_from_pause: bool = false
 var _pre_pause_time_scale: float = 1.0
+var _sanctuary_tour_layer: CanvasLayer = null
+var _sanctuary_tour_step: int = 0
 
 func _ready() -> void:
 	get_tree().set_auto_accept_quit(false)
@@ -64,6 +66,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Routes Escape / Android hardware back across active modals, combat pause, and meta screens.
 func handle_back_navigation() -> bool:
+	if _sanctuary_tour_layer and is_instance_valid(_sanctuary_tour_layer):
+		_finish_sanctuary_tour()
+		return true
 	if player_name_setup_modal and player_name_setup_modal.visible:
 		return true
 
@@ -315,6 +320,7 @@ func _show_after_story() -> void:
 		_open_player_name_setup()
 		return
 	_show_screen("shell" if main_shell else "menu")
+	_maybe_start_sanctuary_tour()
 
 func _open_player_name_setup() -> void:
 	_show_screen("shell" if main_shell else "menu")
@@ -332,6 +338,107 @@ func _open_player_name_setup() -> void:
 
 func _on_player_name_confirmed(_confirmed_name: String) -> void:
 	_show_screen("shell" if main_shell else "menu")
+	_maybe_start_sanctuary_tour()
+
+
+# A short, skippable first-visit guide. The completion flag is stored in the
+# existing profile settings dictionary so older saves migrate without a reset.
+func _maybe_start_sanctuary_tour() -> void:
+	if not SaveManager or bool(SaveManager.settings_data.get("sanctuary_tour_completed", false)):
+		return
+	if _sanctuary_tour_layer and is_instance_valid(_sanctuary_tour_layer):
+		return
+	_sanctuary_tour_step = 0
+	_sanctuary_tour_layer = CanvasLayer.new()
+	_sanctuary_tour_layer.layer = 120
+	_sanctuary_tour_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_sanctuary_tour_layer)
+	_render_sanctuary_tour_step()
+
+func _render_sanctuary_tour_step() -> void:
+	if not _sanctuary_tour_layer:
+		return
+	for child in _sanctuary_tour_layer.get_children():
+		child.queue_free()
+	var steps: Array[Dictionary] = [
+		{"title": "WELCOME TO THE SANCTUARY", "body": "Your safe place between expeditions. Permanent progress, equipment and currencies are kept here."},
+		{"title": "CHOOSE YOUR HUNTER", "body": "Open Heroes to inspect your roster, select an unlocked hunter and work toward unlocking others. Each hunter has a distinct combat style."},
+		{"title": "PREPARE YOUR BUILD", "body": "Gear is permanent. Runes, monster cores and Soul Echoes are run-specific. Compare equipment before replacing a piece."},
+		{"title": "BEGIN THE EXPEDITION", "body": "Campaign is the main path. Floor 1 is your recommended start. Normal is the baseline difficulty; the Tower should be replayable without Energy."}
+	]
+	var shade := ColorRect.new()
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.color = Color(0.015, 0.012, 0.03, 0.84)
+	shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	_sanctuary_tour_layer.add_child(shade)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.offset_left = 22
+	center.offset_right = -22
+	center.offset_top = 30
+	center.offset_bottom = -30
+	shade.add_child(center)
+	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(300, 300)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.075, 0.065, 0.12, 0.99)
+	style.border_color = Color(0.72, 0.54, 0.27, 1)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(16)
+	style.set_content_margin_all(22)
+	card.add_theme_stylebox_override("panel", style)
+	center.add_child(card)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 16)
+	card.add_child(content)
+	var step_label := Label.new()
+	step_label.text = "SANCTUARY GUIDE  •  %d / %d" % [_sanctuary_tour_step + 1, steps.size()]
+	step_label.add_theme_color_override("font_color", Color(0.82, 0.68, 0.42))
+	step_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	content.add_child(step_label)
+	var title := Label.new()
+	title.text = str(steps[_sanctuary_tour_step]["title"])
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 22)
+	title.add_theme_color_override("font_color", Color(1.0, 0.88, 0.57))
+	content.add_child(title)
+	var body := Label.new()
+	body.text = str(steps[_sanctuary_tour_step]["body"])
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_font_size_override("font_size", 16)
+	body.add_theme_color_override("font_color", Color(0.88, 0.86, 0.93))
+	content.add_child(body)
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 10)
+	content.add_child(actions)
+	var skip := Button.new()
+	skip.text = "SKIP"
+	skip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	skip.pressed.connect(_finish_sanctuary_tour)
+	actions.add_child(skip)
+	var next := Button.new()
+	next.text = "NEXT" if _sanctuary_tour_step < steps.size() - 1 else "ENTER SANCTUARY"
+	next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	next.pressed.connect(_advance_sanctuary_tour)
+	actions.add_child(next)
+
+func _advance_sanctuary_tour() -> void:
+	_sanctuary_tour_step += 1
+	if _sanctuary_tour_step >= 4:
+		_finish_sanctuary_tour()
+	else:
+		_render_sanctuary_tour_step()
+
+func _finish_sanctuary_tour() -> void:
+	if _sanctuary_tour_layer and is_instance_valid(_sanctuary_tour_layer):
+		_sanctuary_tour_layer.queue_free()
+	_sanctuary_tour_layer = null
+	if SaveManager:
+		SaveManager.settings_data["sanctuary_tour_completed"] = true
+		SaveManager.save_profile()
 
 func _on_character_selection_confirmed(char_id: String) -> void:
 	if character_select_view and character_select_view.is_initial_selection:
