@@ -607,14 +607,11 @@ func _ensure_starter_gear(persist: bool = true) -> void:
 	if _gear_profile_initialized:
 		return
 	var starter_items := {
-		"weapon": "shadow_dagger",
-		"helmet": "void_helm",
-		"armor": "iron_shield",
-		"boots": "ranger_boots",
-		"amulet": "ember_amulet",
-		"ring": "wraith_ring"
+		"weapon": "shadow_dagger"
 	}
 	gear_inventory.clear()
+	for slot_name in EQUIPMENT_SLOTS:
+		equipped_gear[slot_name] = ""
 	for slot in starter_items:
 		var data := ItemDatabase.get_item(starter_items[slot])
 		if not data:

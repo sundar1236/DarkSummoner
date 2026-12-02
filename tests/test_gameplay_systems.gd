@@ -70,9 +70,13 @@ func test_persistent_equipment_slots() -> void:
 	print("--- Test: Persistent Six-Slot Equipment ---")
 	var original_inventory := SaveManager.gear_inventory.duplicate(true)
 	var original_equipped := SaveManager.equipped_gear.duplicate(true)
+	var original_gear_init: bool = SaveManager._gear_profile_initialized
+	SaveManager._gear_profile_initialized = false
+	SaveManager._ensure_starter_gear(false)
 	assert_true(SaveManager.EQUIPMENT_SLOTS.size() == 6, "Six equipment slots are registered")
-	for slot_name in SaveManager.EQUIPMENT_SLOTS:
-		assert_true(SaveManager.get_equipped_gear(slot_name) != null, "%s has starter equipment" % slot_name.capitalize())
+	assert_true(SaveManager.get_equipped_gear("weapon") != null, "Weapon has starter equipment")
+	for slot_name in ["helmet", "armor", "boots", "amulet", "ring"]:
+		assert_true(SaveManager.get_equipped_gear(slot_name) == null, "%s starts empty on new profile" % slot_name.capitalize())
 	var helm := ItemInstance.new(ItemDatabase.get_item("void_helm"))
 	var wrong_slot_item := ItemInstance.new(ItemDatabase.get_item("fire_rune"))
 
@@ -94,6 +98,7 @@ func test_persistent_equipment_slots() -> void:
 
 	SaveManager.gear_inventory = original_inventory
 	SaveManager.equipped_gear = original_equipped
+	SaveManager._gear_profile_initialized = original_gear_init
 	SaveManager.save_profile()
 
 # 2. Test Multi-Cell Footprint and 90-Degree Rotation
