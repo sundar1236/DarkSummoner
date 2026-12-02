@@ -1,5 +1,7 @@
 extends Node
 
+const FloorOneEncounterDirectorClass = preload("res://scripts/combat/floor_one_encounter_director.gd")
+
 # Automated Regression & Feature Test Suite for Phase 5:
 # BattleArena HUD, Single-Stick Controls, In-Run XP, Soul Echo Draft Modal,
 # Skill Progression & Stat Application, Feedback, and Combat Lifecycle.
@@ -13,8 +15,10 @@ func _ready() -> void:
 	print("==================================================\n")
 	
 	test_single_stick_and_touch_safety()
+	test_player_hit_grace_window()
 	test_projectile_collision_roles_and_homing_filter()
 	test_floor_theme_selection()
+	test_floor_one_encounter_director()
 	test_dominion_room_layout()
 	test_floor_enemy_composition()
 	test_difficulty_scaling_and_mini_boss()
@@ -122,6 +126,28 @@ func test_single_stick_and_touch_safety() -> void:
 	enemy.free()
 
 # 2. Test projectile collision roles and living homing targets.
+
+func test_player_hit_grace_window() -> void:
+	print("--- Player Multi-Hit Protection ---")
+	var original_hp: float = GameManager.player_hp
+	var original_max_hp: float = GameManager.player_max_hp
+	GameManager.start_new_run("kael_varyn", 1)
+	var player := PlayerController.new()
+	add_child(player)
+	var hp_before: float = GameManager.player_hp
+	player.take_player_damage(14.0)
+	var hp_after_first: float = GameManager.player_hp
+	player.take_player_damage(14.0)
+	assert_true(is_equal_approx(hp_before - hp_after_first, 14.0), "First accepted hit applies the expected damage on an unarmoured baseline")
+	assert_true(is_equal_approx(GameManager.player_hp, hp_after_first), "Follow-up projectile in the same burst is ignored during hit grace")
+	player.hit_grace_timer = 0.0
+	player.take_player_damage(14.0)
+	assert_true(is_equal_approx(GameManager.player_hp, hp_after_first - 14.0), "A new hit applies after the short grace window expires")
+	player.free()
+	GameManager.player_hp = original_hp
+	GameManager.player_max_hp = original_max_hp
+	GameManager.player_hp_changed.emit(GameManager.player_hp, GameManager.player_max_hp)
+
 func test_projectile_collision_roles_and_homing_filter() -> void:
 	print("--- 2. Projectile Collision Roles & Homing Target Validation ---")
 	var projectile := ProjectileController.new()
@@ -194,6 +220,30 @@ func test_dominion_room_layout() -> void:
 	assert_true(room.accent != abyss_accent, "Each dominion receives its own architectural accent")
 	assert_true(room.encounter_type == "elite", "Elite room context is preserved for its seal treatment")
 	room.free()
+
+
+func test_floor_one_encounter_director() -> void:
+	print("--- Floor 1 Curated Encounter Director ---")
+	var director = FloorOneEncounterDirectorClass
+	assert_true(director != null, "Floor 1 encounter director script loads")
+	var expected_counts := {
+		"1:1": 4, "1:2": 5,
+		"2:1": 5, "2:2": 6,
+		"3:1": 5, "3:2": 6,
+		"4:1": 6, "4:2": 7
+	}
+	for key in expected_counts:
+		var parts := key.split(":")
+		var plan: Array = director.get_wave_plan(int(parts[0]), int(parts[1]), "elite" if int(parts[0]) == 3 else "combat")
+		assert_true(plan.size() == int(expected_counts[key]), "Floor 1 level %s wave %s has its authored enemy count" % [parts[0], parts[1]])
+	var level_one_wave := director.get_wave_plan(1, 1, "combat")
+	assert_true(level_one_wave.count("swarmer") == 3 and level_one_wave.count("cultist") == 1, "Floor 1 opening wave teaches melee pressure before ranged support")
+	var elite_opening := director.get_wave_plan(3, 1, "elite")
+	var elite_followup := director.get_wave_plan(3, 2, "elite")
+	assert_true(elite_opening[0] == "mini_boss" and elite_followup[0] == "elite", "Floor 1 elite chamber escalates from its champion to its elite guard")
+	assert_true(director.get_wave_plan(5, 1, "boss").is_empty(), "Floor 1 boss chamber is not populated with regular waves")
+	assert_true(director.get_boss_title(1).contains("HOLLOW SENTINEL"), "Floor 1 has its own first-seal guardian identity")
+	assert_true(director.get_boss_title(2).contains("LORD MALAKAR"), "Later-floor antagonist presentation remains unchanged")
 
 func test_floor_enemy_composition() -> void:
 	print("--- 4. Floor-Specific Enemy Composition ---")

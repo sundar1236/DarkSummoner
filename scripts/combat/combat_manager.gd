@@ -2,6 +2,7 @@ class_name CombatManager
 extends Node2D
 
 const MAX_ENEMIES_PER_WAVE: int = 16
+const FloorOneEncounterDirectorClass = preload("res://scripts/combat/floor_one_encounter_director.gd")
 const ENEMIES_PER_SPAWN_BATCH: int = 2
 const SPAWN_BATCH_DELAY: float = 0.32
 
@@ -84,7 +85,8 @@ func _spawn_wave_encounter(floor_num: int, level_num: int, enc_type: String) -> 
 	_spawn_wave_group(floor_num, level_num, enc_type)
 
 func _spawn_wave_group(floor_num: int, level_num: int, enc_type: String) -> void:
-	var enemy_count: int = _get_wave_enemy_count(level_num, current_wave)
+	var floor_one_plan: Array[String] = FloorOneEncounterDirectorClass.get_wave_plan(level_num, current_wave, enc_type) if floor_num == 1 else []
+	var enemy_count: int = floor_one_plan.size() if floor_num == 1 else _get_wave_enemy_count(level_num, current_wave)
 	enemies_remaining = enemy_count
 	var is_elite_room: bool = (enc_type == "elite")
 
@@ -100,7 +102,7 @@ func _spawn_wave_group(floor_num: int, level_num: int, enc_type: String) -> void
 		add_child(enemy)
 		enemy.global_position = _get_random_arena_edge_pos()
 
-		var enemy_type: String = _get_wave_enemy_type(i, is_elite_room)
+		var enemy_type: String = floor_one_plan[i] if floor_num == 1 and i < floor_one_plan.size() else _get_wave_enemy_type(i, is_elite_room)
 		enemy.setup(enemy_type, floor_num)
 		enemy.enemy_defeated.connect(_on_enemy_defeated)
 
@@ -111,6 +113,8 @@ func _spawn_wave_group(floor_num: int, level_num: int, enc_type: String) -> void
 				return
 
 func _get_wave_enemy_count(level_num: int, wave_num: int) -> int:
+	if GameManager.floor_number == 1:
+		return FloorOneEncounterDirectorClass.get_wave_plan(level_num, wave_num, GameManager.current_encounter_type).size()
 	return mini(MAX_ENEMIES_PER_WAVE, 4 + (level_num * 2) + ((wave_num - 1) * 2))
 
 func _get_wave_enemy_type(index: int, is_elite_room: bool) -> String:
@@ -142,13 +146,14 @@ func _start_next_wave() -> void:
 func _spawn_boss_encounter(floor_num: int) -> void:
 	if boss_health_bar:
 		boss_health_bar.visible = true
+	var boss_display_name := FloorOneEncounterDirectorClass.get_boss_title(floor_num)
 	if boss_title_label:
 		boss_title_label.visible = true
-		boss_title_label.text = "LORD MALAKAR — ABYSSAL DREAD (FLOOR %d)" % floor_num
+		boss_title_label.text = boss_display_name
 		
 	if hud_ref:
 		hud_ref.update_wave_progress(1, 1, 1)
-		hud_ref.show_announcement("⚠ BOSS ENCOUNTER: LORD MALAKAR ⚠", 3.0, Color(1.0, 0.25, 0.35))
+		hud_ref.show_announcement("⚠ BOSS ENCOUNTER: %s ⚠" % boss_display_name, 3.0, Color(1.0, 0.25, 0.35))
 		
 	var boss := BossController.new()
 	add_child(boss)

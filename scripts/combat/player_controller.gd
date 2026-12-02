@@ -224,6 +224,8 @@ var is_attacking: bool = false
 # Dodge State
 var is_dodging: bool = false
 var is_invulnerable: bool = false
+const HIT_GRACE_DURATION: float = 0.35
+var hit_grace_timer: float = 0.0
 var dodge_cooldown: float = 1.3
 var dodge_timer: float = 0.0
 var dodge_duration: float = 0.25
@@ -634,6 +636,7 @@ func _on_player_hp_changed(curr: float, max_v: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	anim_time += delta
+	hit_grace_timer = maxf(0.0, hit_grace_timer - delta)
 	if is_instance_valid(shadow_trails):
 		shadow_trails.queue_redraw()
 	if is_instance_valid(storm_sparks):
@@ -1218,9 +1221,9 @@ func _handle_autonomous_projectiles(delta: float) -> void:
 				proj.pierce_count = 1 + int(stats.get("lightning_extra_pierce", 0))
 
 func take_player_damage(amount: float) -> void:
-	if is_invulnerable or GameManager.player_hp <= 0:
+	if is_invulnerable or hit_grace_timer > 0.0 or GameManager.player_hp <= 0 or amount <= 0.0:
 		return
-		
+	hit_grace_timer = HIT_GRACE_DURATION
 	var combat_stats: Dictionary = GameManager.get_player_effective_stats()
 	var defense: float = clampf(float(combat_stats.get("damage_reduction", 0.0)), 0.0, 0.75)
 	var reflect_ratio: float = clampf(float(combat_stats.get("reflect_damage", 0.0)), 0.0, 1.0)

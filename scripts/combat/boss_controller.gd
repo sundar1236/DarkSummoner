@@ -165,6 +165,10 @@ func _setup_visuals() -> void:
 	add_child(col)
 
 func _setup_authored_animation() -> void:
+	# Floor 1 uses its own boss_1_8dir guardian art. Do not put Lord Malakar's
+	# authored animation rig over the Hollow Sentinel's distinct first-floor model.
+	if GameManager.floor_number == 1:
+		return
 	var manifest_path := "res://assets/art/enemies/source/manifest.json"
 	if not FileAccess.file_exists(manifest_path) or not is_instance_valid(visual_root):
 		return
