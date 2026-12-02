@@ -1,10 +1,10 @@
 class_name CollectibleScreen
 extends Control
 
-# Collectibles / Talent Cards Screen (Screen C)
-# Features top pill toggle (Talent Cards | Artifact),
-# responsive grid of collectible cards with star ratings,
-# framed emblems, level badges, and an inspection modal.
+# Collectibles / Talent Cards Grimoire Screen (Screen C)
+# Features Abyssal Grimoire plaque, PillToggle (Talent Cards | Artifact),
+# framed painted relic cards with star ratings, tier badges,
+# Floor 40 lock seals, and an illustrated inspection modal.
 
 signal tab_switched(is_talent_cards: bool)
 signal card_clicked(card_id: String)
@@ -19,19 +19,21 @@ const TALENT_CARD_KEYS: Array[String] = [
 ]
 
 const TALENT_CARD_INFO: Array[Dictionary] = [
-	{"name": "Glory", "tier": "GOLD", "desc": "+25% Gold Gain & +10% Crit Chance", "source": "Tower Milestone & Hunts"},
-	{"name": "Tactics", "tier": "GOLD", "desc": "+20% Skill Cooldown Recovery", "source": "Tower Milestone & Hunts"},
-	{"name": "Swift Wind", "tier": "ARCANE", "desc": "+15% Movement Speed & Dash Distance", "source": "Floor Boss Drop"},
-	{"name": "Super CRIT", "tier": "ARCANE", "desc": "+40% Critical Strike Damage", "source": "Floor Boss Drop"},
-	{"name": "Iron Will", "tier": "ARCANE", "desc": "+200 Max HP & 10% Damage Resistance", "source": "Tower Milestone"},
-	{"name": "Vampiric", "tier": "ARCANE", "desc": "Defeating enemies heals 2% Max HP", "source": "Floor Boss Drop"},
-	{"name": "Storm Call", "tier": "MYTHIC", "desc": "Lightning strikes every 8s. Unlocks at Floor 40.", "source": "High-Tower Relic (Floor 40)"},
-	{"name": "Flame Burst", "tier": "MYTHIC", "desc": "Fire nova on taking damage. Unlocks at Floor 40.", "source": "High-Tower Relic (Floor 40)"}
+	{"name": "Glory", "tier": "GOLD", "hint": "+25% Gold · +10% Crit", "desc": "+25% Gold Gain & +10% Crit Chance", "source": "Tower Milestone & Hunts", "icon": "res://assets/art/ui_shop/icon_gold_cache.png"},
+	{"name": "Tactics", "tier": "GOLD", "hint": "+20% Cooldown Speed", "desc": "+20% Skill Cooldown Recovery", "source": "Tower Milestone & Hunts", "icon": "res://assets/art/ui_shop/icon_scroll_deals.png"},
+	{"name": "Swift Wind", "tier": "ARCANE", "hint": "+15% Speed & Dash", "desc": "+15% Movement Speed & Dash Distance", "source": "Floor Boss Drop", "icon": "res://assets/art/ui_gear/gear_ranger_boots.png"},
+	{"name": "Super CRIT", "tier": "ARCANE", "hint": "+40% Crit Damage", "desc": "+40% Critical Strike Damage", "source": "Floor Boss Drop", "icon": "res://assets/art/items/icon_ritual_sword.png"},
+	{"name": "Iron Will", "tier": "ARCANE", "hint": "+200 HP · 10% Armor", "desc": "+200 Max HP & 10% Damage Resistance", "source": "Tower Milestone", "icon": "res://assets/art/items/item_iron_shield.png"},
+	{"name": "Vampiric", "tier": "ARCANE", "hint": "+2% HP Leech on Kill", "desc": "Defeating enemies heals 2% Max HP", "source": "Floor Boss Drop", "icon": "res://assets/art/items/item_blood_chalice.png"},
+	{"name": "Storm Call", "tier": "MYTHIC", "hint": "Floor 40 Lightning", "desc": "Lightning strikes every 8s. Unlocks at Floor 40.", "source": "High-Tower Relic (Floor 40)", "icon": "res://assets/art/items/item_lightning_orb.png"},
+	{"name": "Flame Burst", "tier": "MYTHIC", "hint": "Floor 40 Fire Nova", "desc": "Fire nova on taking damage. Unlocks at Floor 40.", "source": "High-Tower Relic (Floor 40)", "icon": "res://assets/art/items/item_inferno_rune.png"}
 ]
 
 var is_talent_mode: bool = true
 var _toast_label: Label = null
 var _detail_backdrop: Control = null
+var _detail_medallion: TextureRect = null
+var _detail_icon: TextureRect = null
 var _detail_title: Label = null
 var _detail_tier: Label = null
 var _detail_stars: Label = null
@@ -49,10 +51,10 @@ func _ready() -> void:
 		btn_artifact.focus_mode = Control.FOCUS_NONE
 		btn_artifact.text = "Artifact · Soon"
 		btn_artifact.tooltip_text = "Ancient Artifacts are not available in this build."
-	_setup_card_clicks()
 	_setup_progress_label()
 	_setup_toast_label()
 	_setup_detail_modal()
+	_setup_card_clicks()
 	_apply_responsive_layout()
 	if not resized.is_connected(_apply_responsive_layout):
 		resized.connect(_apply_responsive_layout)
@@ -63,6 +65,7 @@ func _ready() -> void:
 	if SaveManager and SaveManager.has_signal("profile_changed"):
 		SaveManager.profile_changed.connect(_refresh_cards)
 	_set_mode(true, false)
+	SafeAreaHelper.enable_touch_scroll_passthrough(self)
 
 func has_open_detail_modal() -> bool:
 	return is_instance_valid(_detail_backdrop) and _detail_backdrop.visible
@@ -79,19 +82,18 @@ func _setup_progress_label() -> void:
 	_progress_label.name = "CollectionProgress"
 	_progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_progress_label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_progress_label.offset_top = -22.0
+	_progress_label.offset_top = -24.0
 	_progress_label.offset_bottom = -2.0
 	_progress_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_progress_label.add_theme_font_size_override("font_size", 13)
-	_progress_label.add_theme_color_override("font_color", Color(0.68, 0.84, 0.96, 0.92))
+	_progress_label.add_theme_color_override("font_color", Color(0.74, 0.86, 0.98, 0.94))
 	subnav.add_child(_progress_label)
-	subnav.custom_minimum_size.y = 82.0
-	subnav.offset_bottom = 90.0
+	subnav.custom_minimum_size.y = 130.0
+	subnav.offset_bottom = 136.0
 	var sc := get_node_or_null("ScrollContainer") as Control
 	if sc:
-		sc.offset_top = 96.0
+		sc.offset_top = 140.0
 	_refresh_cards()
-
 
 func _setup_toast_label() -> void:
 	_toast_label = Label.new()
@@ -128,7 +130,7 @@ func _setup_detail_modal() -> void:
 
 	var dim := ColorRect.new()
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0.02, 0.025, 0.05, 0.82)
+	dim.color = Color(0.02, 0.025, 0.05, 0.84)
 	dim.gui_input.connect(func(ev: InputEvent):
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 			close_detail_modal()
@@ -143,15 +145,27 @@ func _setup_detail_modal() -> void:
 	var card := PanelContainer.new()
 	card.name = "ModalCard"
 	card.custom_minimum_size = Vector2(360, 0)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.065, 0.075, 0.125, 0.98)
-	sb.border_color = Color(0.92, 0.74, 0.28, 1.0)
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(16)
-	sb.set_content_margin_all(22.0)
-	sb.shadow_color = Color(0, 0, 0, 0.75)
-	sb.shadow_size = 16
-	card.add_theme_stylebox_override("panel", sb)
+	var gothic_tex := TextureLoader.get_texture("res://assets/art/ui/card_gothic_frame.png")
+	if gothic_tex:
+		var g_sb := StyleBoxTexture.new()
+		g_sb.texture = gothic_tex
+		g_sb.texture_margin_left = 20.0
+		g_sb.texture_margin_top = 20.0
+		g_sb.texture_margin_right = 20.0
+		g_sb.texture_margin_bottom = 20.0
+		g_sb.content_margin_left = 22.0
+		g_sb.content_margin_top = 20.0
+		g_sb.content_margin_right = 22.0
+		g_sb.content_margin_bottom = 20.0
+		card.add_theme_stylebox_override("panel", g_sb)
+	else:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.065, 0.075, 0.125, 0.98)
+		sb.border_color = Color(0.92, 0.74, 0.28, 1.0)
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(16)
+		sb.set_content_margin_all(22.0)
+		card.add_theme_stylebox_override("panel", sb)
 	center.add_child(card)
 
 	var vb := VBoxContainer.new()
@@ -161,8 +175,25 @@ func _setup_detail_modal() -> void:
 	_detail_tier = Label.new()
 	_detail_tier.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_detail_tier.add_theme_font_size_override("font_size", 12)
-	_detail_tier.add_theme_color_override("font_color", Color(0.75, 0.65, 0.98, 1.0))
+	_detail_tier.add_theme_color_override("font_color", Color(0.84, 0.72, 1.0, 1.0))
 	vb.add_child(_detail_tier)
+
+	_detail_medallion = TextureRect.new()
+	_detail_medallion.custom_minimum_size = Vector2(96, 96)
+	_detail_medallion.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_detail_medallion.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_detail_medallion.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_detail_medallion.texture = TextureLoader.get_texture("res://assets/art/ui_gear/slot_frame_gold.png")
+	_detail_icon = TextureRect.new()
+	_detail_icon.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_detail_icon.offset_left = 14.0
+	_detail_icon.offset_top = 14.0
+	_detail_icon.offset_right = -14.0
+	_detail_icon.offset_bottom = -14.0
+	_detail_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_detail_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_detail_medallion.add_child(_detail_icon)
+	vb.add_child(_detail_medallion)
 
 	_detail_title = Label.new()
 	_detail_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -172,7 +203,7 @@ func _setup_detail_modal() -> void:
 
 	_detail_stars = Label.new()
 	_detail_stars.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_detail_stars.add_theme_font_size_override("font_size", 22)
+	_detail_stars.add_theme_font_size_override("font_size", 20)
 	_detail_stars.add_theme_color_override("font_color", Color(1.0, 0.84, 0.24, 1.0))
 	vb.add_child(_detail_stars)
 
@@ -182,8 +213,8 @@ func _setup_detail_modal() -> void:
 	_detail_desc = Label.new()
 	_detail_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_detail_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_detail_desc.add_theme_font_size_override("font_size", 16)
-	_detail_desc.add_theme_color_override("font_color", Color(0.9, 0.93, 0.98, 1.0))
+	_detail_desc.add_theme_font_size_override("font_size", 15)
+	_detail_desc.add_theme_color_override("font_color", Color(0.92, 0.94, 0.99, 1.0))
 	vb.add_child(_detail_desc)
 
 	_detail_power = Label.new()
@@ -201,17 +232,30 @@ func _setup_detail_modal() -> void:
 
 	var btn_close := Button.new()
 	btn_close.text = "CLOSE"
-	btn_close.custom_minimum_size = Vector2(140, 44)
+	btn_close.custom_minimum_size = Vector2(154, 44)
 	btn_close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	btn_close.focus_mode = Control.FOCUS_NONE
-	var btn_sb := StyleBoxFlat.new()
-	btn_sb.bg_color = Color(0.16, 0.18, 0.28, 0.96)
-	btn_sb.border_color = Color(0.82, 0.68, 0.28, 0.9)
-	btn_sb.set_border_width_all(1)
-	btn_sb.set_corner_radius_all(10)
-	btn_close.add_theme_stylebox_override("normal", btn_sb)
-	btn_close.add_theme_stylebox_override("hover", btn_sb)
-	btn_close.add_theme_stylebox_override("pressed", btn_sb)
+	btn_close.add_theme_color_override("font_color", Color(1.0, 0.94, 0.78, 1.0))
+	var pill_gold := TextureLoader.get_texture("res://assets/art/ui_shop/pill_gold_blank.png")
+	if pill_gold:
+		var btn_sb := StyleBoxTexture.new()
+		btn_sb.texture = pill_gold
+		btn_sb.texture_margin_left = 18.0
+		btn_sb.texture_margin_right = 18.0
+		btn_sb.texture_margin_top = 10.0
+		btn_sb.texture_margin_bottom = 10.0
+		btn_close.add_theme_stylebox_override("normal", btn_sb)
+		btn_close.add_theme_stylebox_override("hover", btn_sb)
+		btn_close.add_theme_stylebox_override("pressed", btn_sb)
+	else:
+		var btn_sb := StyleBoxFlat.new()
+		btn_sb.bg_color = Color(0.16, 0.18, 0.28, 0.96)
+		btn_sb.border_color = Color(0.82, 0.68, 0.28, 0.9)
+		btn_sb.set_border_width_all(1)
+		btn_sb.set_corner_radius_all(10)
+		btn_close.add_theme_stylebox_override("normal", btn_sb)
+		btn_close.add_theme_stylebox_override("hover", btn_sb)
+		btn_close.add_theme_stylebox_override("pressed", btn_sb)
 	btn_close.pressed.connect(close_detail_modal)
 	vb.add_child(btn_close)
 
@@ -222,20 +266,18 @@ func _apply_responsive_layout() -> void:
 	if avail_w <= 0.0:
 		avail_w = 692.0
 	if grid_container:
-		var cols := 2 if avail_w < 440.0 else (3 if avail_w < 610.0 else (5 if avail_w >= 880.0 else 4))
+		var cols := 2 if avail_w < 540.0 else (3 if avail_w < 720.0 else 4)
 		grid_container.columns = cols
 		for child in grid_container.get_children():
 			if child is Control:
 				child.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				child.custom_minimum_size = Vector2(0, 196 if cols <= 3 else 206)
+				child.custom_minimum_size = Vector2(0, 212 if cols <= 2 else 206)
 	var pill := get_node_or_null("SubNav/PillToggle") as Control
 	if pill:
 		var pill_w := clampf(avail_w - 40.0, 260.0, 360.0)
 		pill.custom_minimum_size.x = pill_w
 		pill.offset_left = -pill_w * 0.5
 		pill.offset_right = pill_w * 0.5
-		pill.offset_top = -34.0
-		pill.offset_bottom = 12.0
 	if _detail_backdrop:
 		var modal_card := _detail_backdrop.get_node_or_null("CenterContainer/ModalCard") as Control
 		if modal_card:
@@ -266,10 +308,7 @@ func _setup_card_clicks() -> void:
 		card.tooltip_text = str(info.desc)
 		var vbox := card.get_node_or_null("VBox") as VBoxContainer
 		if vbox:
-			vbox.add_theme_constant_override("separation", 6)
-			var icon_lbl := vbox.get_node_or_null("Icon") as Label
-			if icon_lbl:
-				icon_lbl.add_theme_font_size_override("font_size", 46)
+			vbox.add_theme_constant_override("separation", 4)
 		if not card.has_meta("collectible_tap_wired"):
 			card.set_meta("collectible_tap_wired", true)
 			card.gui_input.connect(func(ev: InputEvent):
@@ -283,7 +322,10 @@ func _setup_card_clicks() -> void:
 func _refresh_cards() -> void:
 	if not grid_container:
 		return
+	var slot_gold := TextureLoader.get_texture("res://assets/art/ui_gear/slot_frame_gold.png")
+	var slot_rune := TextureLoader.get_texture("res://assets/art/ui_gear/slot_empty_dark_rune.png")
 	var collected_count := 0
+
 	for i in range(mini(grid_container.get_child_count(), TALENT_CARD_INFO.size())):
 		var card := grid_container.get_child(i) as PanelContainer
 		var key: String = TALENT_CARD_KEYS[i]
@@ -294,47 +336,90 @@ func _refresh_cards() -> void:
 		var is_acquired := card_level > 0
 		if is_acquired:
 			collected_count += 1
+		var tier := str(info.get("tier", "ARCANE"))
+
 		var card_sb := StyleBoxFlat.new()
-		card_sb.bg_color = Color(0.11, 0.095, 0.18, 0.96) if is_acquired else Color(0.075, 0.08, 0.125, 0.92)
 		if is_acquired:
-			card_sb.border_color = Color(0.95, 0.78, 0.25, 1.0) if str(info.tier) == "GOLD" else Color(0.75, 0.42, 0.96, 1.0)
+			card_sb.bg_color = Color(0.115, 0.095, 0.175, 0.96)
+			if tier == "GOLD":
+				card_sb.border_color = Color(0.95, 0.78, 0.25, 1.0)
+			elif tier == "MYTHIC":
+				card_sb.border_color = Color(0.96, 0.45, 0.28, 1.0)
+			else:
+				card_sb.border_color = Color(0.75, 0.45, 0.98, 1.0)
 		else:
-			card_sb.border_color = Color(0.28, 0.32, 0.44, 0.85)
+			card_sb.bg_color = Color(0.068, 0.075, 0.118, 0.94)
+			card_sb.border_color = Color(0.32, 0.36, 0.5, 0.78)
 		card_sb.set_border_width_all(2)
 		card_sb.set_corner_radius_all(12)
-		card_sb.set_content_margin_all(8.0)
+		card_sb.set_content_margin_all(10.0)
 		card.add_theme_stylebox_override("panel", card_sb)
+
+		var tier_lbl := card.get_node_or_null("VBox/TierBadge") as Label
+		if tier_lbl:
+			tier_lbl.text = "%s · LV.%d" % [tier, card_level] if is_acquired else "%s RELIC" % tier
+			if tier == "GOLD":
+				tier_lbl.add_theme_color_override("font_color", Color(1.0, 0.86, 0.42, 0.98))
+			elif tier == "MYTHIC":
+				tier_lbl.add_theme_color_override("font_color", Color(1.0, 0.56, 0.36, 0.98))
+			else:
+				tier_lbl.add_theme_color_override("font_color", Color(0.84, 0.66, 1.0, 0.98))
+
+		var medallion := card.get_node_or_null("VBox/Medallion") as TextureRect
+		if medallion:
+			medallion.texture = slot_gold if (is_acquired or tier != "ARCANE") else slot_rune
+			var icon_tex := medallion.get_node_or_null("IconTex") as TextureRect
+			if icon_tex:
+				icon_tex.texture = TextureLoader.get_texture(str(info.get("icon", "")))
+				icon_tex.modulate = Color(1, 1, 1, 1) if is_acquired else Color(0.74, 0.78, 0.88, 0.82)
 
 		var stars_label := card.get_node_or_null("VBox/Stars") as Label
 		if stars_label:
 			var filled := mini(card_level, 5)
 			stars_label.text = ("★".repeat(filled) + "☆".repeat(maxi(0, 5 - filled))) if is_acquired else "☆☆☆☆☆"
 			stars_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.28, 1.0) if is_acquired else Color(0.45, 0.48, 0.58, 0.85))
+
 		var title_label := card.get_node_or_null("VBox/Title") as Label
 		if title_label:
-			title_label.text = "%s\n%s" % [str(info.name), "Lv.%d" % card_level if is_acquired else "Uncollected"]
-			title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			title_label.add_theme_font_size_override("font_size", 14)
-			title_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.58, 1.0) if is_acquired else Color(0.68, 0.72, 0.82, 0.9))
+			title_label.text = str(info.name)
+			title_label.add_theme_font_size_override("font_size", 15)
+			title_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.58, 1.0) if is_acquired else Color(0.84, 0.86, 0.94, 0.95))
+
+		var hint_label := card.get_node_or_null("VBox/Hint") as Label
+		if hint_label:
+			hint_label.text = "%s\n%s" % [str(info.get("hint", "")), "Active (+%d CP)" % (card_level * 400) if is_acquired else "Uncollected"]
+			hint_label.add_theme_color_override("font_color", Color(0.54, 0.9, 0.7, 0.95) if is_acquired else Color(0.58, 0.64, 0.74, 0.88))
 
 		var lock_overlay := card.get_node_or_null("LockOverlay") as Control
 		if lock_overlay:
 			lock_overlay.visible = not is_acquired and (key == "storm_call" or key == "flame_burst")
 			lock_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var lock_icon := lock_overlay.get_node_or_null("LockIcon") as Control
+			if lock_icon:
+				lock_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			var lock_lbl := lock_overlay.get_node_or_null("LockText") as Label
 			if lock_lbl:
 				lock_lbl.text = "Floor 40\nUnlocks Later"
 				lock_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
 	if _progress_label:
 		_progress_label.text = "Collected: %d / %d Cards" % [collected_count, TALENT_CARD_KEYS.size()]
+	SafeAreaHelper.enable_touch_scroll_passthrough(self)
 
 func _open_card_detail(key: String, info: Dictionary) -> void:
 	if not _detail_backdrop:
 		return
 	var saved_level := maxi(0, int(SaveManager.talent_cards.get(key, 0))) if SaveManager else 0
 	var filled := mini(saved_level, 5)
+	var tier := str(info.get("tier", "ARCANE"))
+	if _detail_medallion:
+		_detail_medallion.texture = TextureLoader.get_texture(
+			"res://assets/art/ui_gear/slot_frame_gold.png" if (saved_level > 0 or tier != "ARCANE") else "res://assets/art/ui_gear/slot_empty_dark_rune.png"
+		)
+	if _detail_icon:
+		_detail_icon.texture = TextureLoader.get_texture(str(info.get("icon", "")))
 	if _detail_tier:
-		_detail_tier.text = "%s TALENT CARD" % str(info.get("tier", "ARCANE"))
+		_detail_tier.text = "%s TALENT CARD" % tier
 	if _detail_title:
 		_detail_title.text = str(info.get("name", key.capitalize()))
 	if _detail_stars:
