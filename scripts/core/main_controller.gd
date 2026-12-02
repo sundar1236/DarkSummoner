@@ -254,6 +254,12 @@ func _connect_subsystems() -> void:
 		reward_view.reward_claimed_and_continue.connect(func():
 			_show_screen("inventory")
 		)
+		if reward_view.has_signal("victory_return_requested"):
+			reward_view.victory_return_requested.connect(func():
+				if SaveManager and GameManager:
+					SaveManager.record_floor_stars(GameManager.floor_number, SaveManager.difficulty)
+				_abandon_active_run_and_return("shell" if main_shell else "menu")
+			)
 		if reward_view.has_signal("settings_requested"):
 			reward_view.settings_requested.connect(func():
 				if settings_modal and settings_modal.has_method("set_context"):

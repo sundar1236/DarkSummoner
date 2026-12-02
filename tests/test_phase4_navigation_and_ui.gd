@@ -24,6 +24,7 @@ func _ready() -> void:
 	await test_repeated_run_lifecycle_stability()
 	await test_mobile_lifecycle_and_back_handling()
 	await test_scroll_passthrough_hitboxes_and_hero_stage()
+	await test_ui_wiring_and_redesign_fixes()
 	
 	print("\n==================================================")
 	print("  PHASE 4 TEST RESULTS: %d PASSED, %d FAILED" % [passed, failed])
@@ -1039,3 +1040,183 @@ func _find_banned_label_text(root: Node, banned: Array) -> String:
 		if not nested.is_empty():
 			return nested
 	return ""
+
+
+func test_ui_wiring_and_redesign_fixes() -> void:
+	print("\n--- 15. UI Wiring & Redesign Regression Fixes ---")
+	var snap_shades := SaveManager.shades
+	var snap_energy := SaveManager.energy
+	var snap_gold := SaveManager.profile_gold
+	var snap_unlocked := SaveManager.unlocked_characters.duplicate()
+	var snap_active := SaveManager.active_character_id
+	var snap_stars := SaveManager.chapter_stars.duplicate(true)
+	var snap_upgrades := SaveManager.permanent_upgrades.duplicate(true)
+	var snap_daily := SaveManager.daily_shop_purchased_items.duplicate(true)
+	var snap_shop_inv := SaveManager.shop_item_inventory.duplicate(true)
+	var snap_talents := SaveManager.talent_cards.duplicate(true)
+	var snap_onboard_char := SaveManager.has_completed_initial_character_selection
+	var snap_onboard_name := SaveManager.has_set_player_name
+
+	# A. Chapter stars start un-earned on fresh reset and record best difficulty stars
+	SaveManager.reset_all_data()
+	assert_test(SaveManager.chapter_stars.is_empty(), "Fresh profile starts with zero forged chapter stars")
+	SaveManager.record_floor_stars(1, "normal")
+	assert_test(int(SaveManager.chapter_stars.get(1, 0)) == 1, "Floor 1 Normal win awards 1 chapter star")
+	SaveManager.record_floor_stars(1, "torment")
+	assert_test(int(SaveManager.chapter_stars.get(1, 0)) == 3, "Floor 1 Torment win upgrades chapter stars to 3")
+	SaveManager.record_floor_stars(1, "hard")
+	assert_test(int(SaveManager.chapter_stars.get(1, 0)) == 3, "Lower difficulty win never downgrades chapter stars")
+
+	# B. EventsScreen Sanctuary Soul Altar upgrades inside Hub
+	SaveManager.shades = 100
+	var events := (load("res://scenes/events/events_screen.tscn") as PackedScene).instantiate() as EventsScreen
+	add_child(events)
+	await get_tree().process_frame
+	var sanctuary_up_count := [0]
+	events.upgrades_changed.connect(func(): sanctuary_up_count[0] += 1)
+	var hp_btn: Button = null
+	if events.upgrades_list and events.upgrades_list.get_child_count() > 0:
+		var first_row := events.upgrades_list.get_child(0)
+		if first_row.get_child_count() > 0 and first_row.get_child(0).get_child_count() > 1:
+			hp_btn = first_row.get_child(0).get_child(1) as Button
+	assert_test(hp_btn != null, "EventsScreen mounts in-hub Sanctuary Soul Altar upgrade rows")
+	if hp_btn:
+		hp_btn.pressed.emit()
+		await get_tree().process_frame
+		var first_upg_id := str(events.UPGRADE_DEFS[0]["id"])
+		assert_test(int(SaveManager.permanent_upgrades.get(first_upg_id, 0)) == 1, "Sanctuary Soul Altar upgrades first attribute rank via Shades")
+		assert_test(sanctuary_up_count[0] >= 1, "EventsScreen emits upgrades_changed after Sanctuary purchase")
+	events.queue_free()
+
+	# C. HeroLoadoutScreen roster button unlocks storm_reaper when player holds enough Shades
+	SaveManager.shades = 100
+	var loadout := (load("res://scenes/characters/hero_loadout_screen.tscn") as PackedScene).instantiate() as HeroLoadoutScreen
+	add_child(loadout)
+	await get_tree().process_frame
+	loadout._switch_subtab(1)
+	await get_tree().process_frame
+	loadout._on_roster_card_button_pressed("storm_reaper")
+	await get_tree().process_frame
+	assert_test("storm_reaper" in SaveManager.unlocked_characters, "HeroLoadoutScreen roster action unlocks Storm Reaper with Shades")
+	assert_test(SaveManager.active_character_id == "storm_reaper", "Newly unlocked Storm Reaper is selected automatically")
+	loadout.queue_free()
+
+	# D. ShopScreen Item3/Item6 stock limits sync accurately to 1 -> 0
+	SaveManager.profile_gold = 5000
+	SaveManager.refresh_daily_shop_state()
+	SaveManager.daily_shop_purchased_items.clear()
+	var shop := (load("res://scenes/shops/shop_screen.tscn") as PackedScene).instantiate() as ShopScreen
+	add_child(shop)
+	await get_tree().process_frame
+	var item3_left := shop.get_node_or_null("ScrollContainer/VBox/DailyShopSection/Grid3x2/Item3/VBox/Left") as Label
+	var item6_left := shop.get_node_or_null("ScrollContainer/VBox/DailyShopSection/Grid3x2/Item6/VBox/Left") as Label
+	assert_test(item3_left != null and item3_left.text == "Purchases left: 1", "Shop Item3 shows accurate initial stock limit (1)")
+	assert_test(item6_left != null and item6_left.text == "Purchases left: 1", "Shop Item6 shows accurate initial stock limit (1)")
+	if shop.btn_item3:
+		shop.btn_item3.pressed.emit()
+		await get_tree().process_frame
+		assert_test(item3_left != null and item3_left.text == "Purchases left: 0", "Shop Item3 updates to Purchases left: 0 once bought")
+	shop.queue_free()
+
+	# E. CollectibleScreen detail modal opens on card tap and closes cleanly
+	var coll := (load("res://scenes/collectibles/collectible_screen.tscn") as PackedScene).instantiate() as CollectibleScreen
+	add_child(coll)
+	await get_tree().process_frame
+	var card1: Control = coll.grid_container.get_child(0) as Control if (coll.grid_container and coll.grid_container.get_child_count() > 0) else null
+	assert_test(card1 != null, "CollectibleScreen renders Card1")
+	if card1:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.pressed = true
+		card1.gui_input.emit(ev)
+		await get_tree().process_frame
+		assert_test(coll.has_open_detail_modal(), "Tapping a talent card opens CardDetailModal")
+		coll.close_detail_modal()
+		await get_tree().process_frame
+		assert_test(not coll.has_open_detail_modal(), "close_detail_modal closes CardDetailModal")
+	coll.queue_free()
+
+	# F. EnergyReplenishModal Sanctuary Rest caps at max_energy and disables when full
+	SaveManager.energy = SaveManager.max_energy
+	var erm := (load("res://scenes/ui/energy_replenish_modal.tscn") as PackedScene).instantiate() as EnergyReplenishModal
+	add_child(erm)
+	await get_tree().process_frame
+	assert_test(erm.btn_ad != null and erm.btn_ad.disabled, "Sanctuary Rest disables when energy is already full")
+	SaveManager.energy = maxi(0, SaveManager.max_energy - 2)
+	erm.refresh_modal()
+	erm._on_watch_ad()
+	assert_test(SaveManager.energy == SaveManager.max_energy, "Sanctuary Rest caps energy at max_energy instead of overflowing")
+	erm.queue_free()
+
+	# G. PlayerProfileModal settings button routes through MainShell settings_requested
+	SaveManager.has_completed_initial_character_selection = true
+	SaveManager.has_set_player_name = true
+	var shell := (load("res://scenes/main/main_shell.tscn") as PackedScene).instantiate()
+	add_child(shell)
+	await get_tree().process_frame
+	var shell_settings_count := [0]
+	shell.settings_requested.connect(func(): shell_settings_count[0] += 1)
+	shell.top_bar.avatar_clicked.emit()
+	await get_tree().process_frame
+	assert_test(shell.modal_profile != null and shell.modal_profile.visible, "Avatar tap opens PlayerProfileModal")
+	if shell.modal_profile and shell.modal_profile.btn_settings:
+		shell.modal_profile.btn_settings.pressed.emit()
+		await get_tree().process_frame
+		assert_test(not shell.modal_profile.visible and shell_settings_count[0] == 1, "Profile Settings button closes modal and emits settings_requested")
+	shell.queue_free()
+
+	# H. GameOverView Card container & accurate Campaign destination label
+	var gov := (load("res://scenes/ui/game_over_view.tscn") as PackedScene).instantiate() as GameOverView
+	add_child(gov)
+	await get_tree().process_frame
+	assert_test(gov.get_node_or_null("Card") != null, "GameOverView uses styled Card panel")
+	assert_test(gov.btn_sanctuary != null and gov.btn_sanctuary.text == "RETURN TO CAMPAIGN", "GameOverView exit button accurately says RETURN TO CAMPAIGN")
+	gov.queue_free()
+
+	# I. SummoningCircleView lock parity with AltarBoard (10 & 11 locked by default, 12 unlocked)
+	var scv := SummoningCircleView.new()
+	add_child(scv)
+	await get_tree().process_frame
+	assert_test(scv._is_socket_locked(10) and scv._is_socket_locked(11), "SummoningCircleView locks Core 10 and 11 before Altar Expand")
+	assert_test(not scv._is_socket_locked(12), "SummoningCircleView keeps Prime Apex Core (socket 12) unlocked")
+	scv.queue_free()
+
+	# J. InventoryView requires 2-tap recycle confirmation
+	var inv_v := (load("res://scenes/inventory/inventory_view.tscn") as PackedScene).instantiate() as InventoryView
+	add_child(inv_v)
+	await get_tree().process_frame
+	var temp_rune := ItemInstance.new(ItemDatabase.get_item("fire_rune"))
+	GameManager.backpack_items.append(temp_rune)
+	inv_v._select_item(temp_rune, "backpack")
+	inv_v._on_recycle_pressed()
+	assert_test(GameManager.backpack_items.has(temp_rune), "First recycle tap arms confirmation instead of deleting item")
+	inv_v._on_recycle_pressed()
+	assert_test(not GameManager.backpack_items.has(temp_rune), "Second recycle tap completes item salvage")
+	inv_v.queue_free()
+
+	# K. RewardView Floor 5 Boss presents Victory return CTA
+	var old_floor := GameManager.floor_number
+	GameManager.floor_number = 5
+	var rwd5 := (load("res://scenes/ui/reward_view.tscn") as PackedScene).instantiate() as RewardView
+	add_child(rwd5)
+	await get_tree().process_frame
+	rwd5.setup(true)
+	assert_test(rwd5.btn_victory_return != null and rwd5.btn_victory_return.visible, "Floor 5 Boss victory exposes Claim Victory & Return to Campaign button")
+	GameManager.floor_number = old_floor
+	rwd5.queue_free()
+
+	# Restore snapshot cleanly
+	SaveManager.shades = snap_shades
+	SaveManager.energy = snap_energy
+	SaveManager.profile_gold = snap_gold
+	SaveManager.unlocked_characters = snap_unlocked
+	SaveManager.active_character_id = snap_active
+	SaveManager.chapter_stars = snap_stars
+	SaveManager.permanent_upgrades = snap_upgrades
+	SaveManager.daily_shop_purchased_items = snap_daily
+	SaveManager.shop_item_inventory = snap_shop_inv
+	SaveManager.talent_cards = snap_talents
+	SaveManager.has_completed_initial_character_selection = snap_onboard_char
+	SaveManager.has_set_player_name = snap_onboard_name
+	SaveManager.save_profile()
+	await get_tree().process_frame

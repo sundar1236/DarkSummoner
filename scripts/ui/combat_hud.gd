@@ -517,6 +517,7 @@ func _apply_safe_area() -> void:
 		if feedback_label:
 			feedback_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			feedback_label.add_theme_font_size_override("font_size", 17 if viewport_size.x < 800.0 else 21)
+	if right_col:
 		right_col.add_theme_constant_override("separation", int(9.0 * ui_scale))
 
 	var action_btns := get_node_or_null("ActionButtons") as Control
@@ -531,13 +532,6 @@ func _apply_safe_area() -> void:
 		if move_joystick:
 			move_joystick.clamp_radius = 85.0 * ui_scale
 			move_joystick.queue_redraw()
-
-	if feedback_banner:
-		var half_width := minf(260.0, maxf(140.0, (viewport_size.x - left_inset - right_inset - 32.0) * 0.5))
-		feedback_banner.offset_left = -half_width
-		feedback_banner.offset_right = half_width
-		feedback_banner.offset_top = top_inset + top_height + 24.0
-		feedback_banner.offset_bottom = top_inset + top_height + 84.0
 
 	_apply_hud_readability()
 

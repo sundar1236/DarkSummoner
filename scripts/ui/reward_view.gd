@@ -6,6 +6,7 @@ extends Control
 # bold ability icons, stat arrow ratings (ATK PWR ↑↑↑), refresh rolls, and run spoils.
 
 signal reward_claimed_and_continue()
+signal victory_return_requested()
 signal settings_requested()
 
 @export var lbl_title: Label
@@ -21,6 +22,7 @@ var is_claimed: bool = false
 var is_boss_reward: bool = false
 var refreshes_left: int = 1
 var btn_menu: Button = null
+var btn_victory_return: Button = null
 var claim_feedback_label: Label = null
 
 const SafeAreaHelperClass = preload("res://scripts/ui/safe_area_helper.gd")
@@ -31,12 +33,37 @@ func _ready() -> void:
 	if btn_refresh:
 		btn_refresh.pressed.connect(_on_refresh_pressed)
 	_ensure_menu_button()
+	_ensure_victory_return_button()
+	_style_action_buttons()
 	claim_feedback_label = get_node_or_null("VBox/ClaimFeedback") as Label
 	_apply_responsive_layout()
 	if not resized.is_connected(_apply_responsive_layout):
 		resized.connect(_apply_responsive_layout)
 	if not get_tree().root.size_changed.is_connected(_apply_responsive_layout):
 		get_tree().root.size_changed.connect(_apply_responsive_layout)
+
+func _style_action_buttons() -> void:
+	if btn_refresh:
+		btn_refresh.focus_mode = Control.FOCUS_NONE
+		var r_sb := StyleBoxFlat.new()
+		r_sb.bg_color = Color(0.12, 0.14, 0.24, 0.95)
+		r_sb.border_color = Color(0.85, 0.72, 0.3, 0.9)
+		r_sb.set_border_width_all(1)
+		r_sb.set_corner_radius_all(10)
+		btn_refresh.add_theme_stylebox_override("normal", r_sb)
+		btn_refresh.add_theme_stylebox_override("hover", r_sb)
+		btn_refresh.add_theme_stylebox_override("pressed", r_sb)
+	if btn_continue:
+		btn_continue.focus_mode = Control.FOCUS_NONE
+		var c_sb := StyleBoxFlat.new()
+		c_sb.bg_color = Color(0.24, 0.16, 0.38, 0.98)
+		c_sb.border_color = Color(1.0, 0.84, 0.38, 1.0)
+		c_sb.set_border_width_all(2)
+		c_sb.set_corner_radius_all(12)
+		btn_continue.add_theme_stylebox_override("normal", c_sb)
+		btn_continue.add_theme_stylebox_override("hover", c_sb)
+		btn_continue.add_theme_stylebox_override("pressed", c_sb)
+		btn_continue.add_theme_color_override("font_color", Color(1.0, 0.94, 0.65, 1.0))
 
 func _apply_responsive_layout() -> void:
 	var vp := size if size.x > 0.0 and size.y > 0.0 else get_viewport_rect().size
@@ -47,12 +74,20 @@ func _apply_responsive_layout() -> void:
 	var bot_inset := float(safe.get("bottom", 20.0))
 	var left_inset := float(safe.get("left", 14.0))
 	var right_inset := float(safe.get("right", 14.0))
+	var avail_w := vp.x - left_inset - right_inset - 24.0
+	var avail_h := vp.y - top_inset - bot_inset - 68.0
 	var vbox := get_node_or_null("VBox") as Control
 	if vbox:
 		vbox.offset_left = left_inset + 12.0
 		vbox.offset_right = -(right_inset + 12.0)
 		vbox.offset_top = top_inset + 52.0
 		vbox.offset_bottom = -(bot_inset + 16.0)
+	if choices_container:
+		var card_w := clampf((avail_w - 24.0) / 3.0, 145.0, 224.0)
+		var card_h := clampf(avail_h * 0.44, 290.0, 390.0)
+		for c in choices_container.get_children():
+			if c is Control:
+				c.custom_minimum_size = Vector2(card_w, card_h)
 	if btn_menu:
 		btn_menu.offset_top = top_inset + 6.0
 		btn_menu.offset_bottom = top_inset + 46.0
@@ -91,6 +126,31 @@ func _ensure_menu_button() -> void:
 	btn_menu.pressed.connect(func(): settings_requested.emit())
 	add_child(btn_menu)
 
+func _ensure_victory_return_button() -> void:
+	if btn_victory_return:
+		return
+	var vbox := get_node_or_null("VBox") as VBoxContainer
+	if not vbox:
+		return
+	btn_victory_return = Button.new()
+	btn_victory_return.name = "BtnVictoryCampaign"
+	btn_victory_return.custom_minimum_size = Vector2(0, 48)
+	btn_victory_return.text = "CLAIM VICTORY · RETURN TO CAMPAIGN"
+	btn_victory_return.visible = false
+	btn_victory_return.focus_mode = Control.FOCUS_NONE
+	btn_victory_return.add_theme_font_size_override("font_size", 15)
+	btn_victory_return.add_theme_color_override("font_color", Color(0.95, 0.90, 0.72, 1.0))
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.11, 0.22, 0.16, 0.95)
+	sb.border_color = Color(0.42, 0.84, 0.56, 0.92)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(10)
+	btn_victory_return.add_theme_stylebox_override("normal", sb)
+	btn_victory_return.add_theme_stylebox_override("hover", sb)
+	btn_victory_return.add_theme_stylebox_override("pressed", sb)
+	btn_victory_return.pressed.connect(_on_victory_return_pressed)
+	vbox.add_child(btn_victory_return)
+
 func setup(is_boss: bool) -> void:
 	is_claimed = false
 	is_boss_reward = is_boss
@@ -100,12 +160,18 @@ func setup(is_boss: bool) -> void:
 	
 	var gold_gain := 50 if is_boss else 20
 	var shades_gain := 12 if is_boss else 2
+	var is_tower_conquered := is_boss and GameManager and GameManager.floor_number >= 5
 	
 	GameManager.add_gold(gold_gain)
 	GameManager.add_run_shades(shades_gain)
 	
 	if lbl_title:
-		lbl_title.text = "✦ VALKYRIE OF THE ABYSS ✦\nChoose a blessing to empower your descent" if not is_boss else "✦ ABYSSAL DEFEATED! CLAIM CELESTIAL BLESSING ✦"
+		if is_tower_conquered:
+			lbl_title.text = "✦ TOWER CONQUERED — LORD MALAKAR VANQUISHED! ✦"
+		elif is_boss:
+			lbl_title.text = "✦ FLOOR %02d GUARDIAN VANQUISHED! CLAIM CELESTIAL GEAR ✦" % (GameManager.floor_number if GameManager else 1)
+		else:
+			lbl_title.text = "✦ VALKYRIE OF THE ABYSS ✦\nChoose a blessing to empower your descent"
 	if lbl_gold_earned:
 		lbl_gold_earned.text = "+%d Gold" % gold_gain
 	if lbl_shades_earned:
@@ -113,7 +179,11 @@ func setup(is_boss: bool) -> void:
 		
 	_generate_item_choices(is_boss)
 	if claim_feedback_label:
-		claim_feedback_label.text = "Choose a blessing. Your reward is protected even when storage is full."
+		claim_feedback_label.text = "Tap a blessing card to select your reward."
+	if btn_continue:
+		btn_continue.text = ("ENDLESS FLOOR %d (SKIP)" % (GameManager.floor_number + 1)) if is_tower_conquered else "SKIP BLESSING"
+	if btn_victory_return:
+		btn_victory_return.visible = is_tower_conquered
 
 func _update_refresh_ui() -> void:
 	if lbl_refresh_left:
@@ -163,11 +233,15 @@ func _generate_item_choices(is_boss: bool) -> void:
 	var pool: Array[ItemData] = get_reward_item_pool(is_boss)
 	pool.shuffle()
 	
+	var vp := size if size.x > 0.0 and size.y > 0.0 else get_viewport_rect().size
+	var avail_w := maxf(460.0, vp.x - 52.0)
+	var card_w := clampf((avail_w - 24.0) / 3.0, 145.0, 224.0)
+	var card_h := clampf(vp.y * 0.34, 290.0, 390.0)
 	var count: int = mini(3, pool.size())
 	for i in range(count):
 		var item_data: ItemData = pool[i]
 		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(200, 390)
+		card.custom_minimum_size = Vector2(card_w, card_h)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		
 		# Custom Rarity Border & Styling (Archero 2 Valkyrie style)
@@ -274,9 +348,13 @@ func _generate_item_choices(is_boss: bool) -> void:
 		
 		# 6. Select Button
 		var btn_pick := Button.new()
+		btn_pick.name = "PickBtn"
 		btn_pick.custom_minimum_size = Vector2(0, 42)
 		btn_pick.text = "CLAIM GEAR" if not item_data.equipment_slot.is_empty() else "SELECT BLESSING"
+		btn_pick.focus_mode = Control.FOCUS_NONE
 		btn_pick.add_theme_font_size_override("font_size", 13)
+		card.set_meta("base_border_color", banner_color)
+		card.set_meta("pick_default_text", btn_pick.text)
 		var cap_data := item_data
 		var cap_card := card
 		btn_pick.pressed.connect(func():
@@ -303,10 +381,26 @@ func _generate_item_choices(is_boss: bool) -> void:
 func _select_item(data: ItemData, card_node: PanelContainer) -> void:
 	selected_item_choice = data
 	for c in choices_container.get_children():
-		c.modulate = Color(0.6, 0.6, 0.65)
-	card_node.modulate = Color(1.25, 1.2, 0.6)
+		var panel := c as PanelContainer
+		if not panel:
+			continue
+		var is_chosen := (panel == card_node)
+		panel.modulate = Color.WHITE if is_chosen else Color(0.76, 0.78, 0.85, 0.92)
+		var sb := panel.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+		if sb:
+			var base_col: Color = panel.get_meta("base_border_color", Color(0.35, 0.8, 1.0))
+			sb.border_color = Color(1.0, 0.88, 0.32, 1.0) if is_chosen else base_col
+			sb.set_border_width_all(3 if is_chosen else 2)
+			sb.shadow_color = Color(1.0, 0.82, 0.25, 0.45) if is_chosen else Color(0, 0, 0, 0.65)
+			sb.shadow_size = 12 if is_chosen else 6
+			panel.add_theme_stylebox_override("panel", sb)
+		var pick_btn := panel.find_child("PickBtn", true, false) as Button
+		if pick_btn:
+			pick_btn.text = "✓ SELECTED" if is_chosen else str(panel.get_meta("pick_default_text", "SELECT BLESSING"))
 	if claim_feedback_label:
 		claim_feedback_label.text = "Selected: %s" % data.name
+	if btn_continue:
+		btn_continue.text = "CLAIM & CONTINUE"
 	if AudioManager:
 		AudioManager.play_sfx("item_pickup")
 
@@ -317,11 +411,7 @@ func _grant_overflow_compensation(item_data: ItemData) -> void:
 	if claim_feedback_label:
 		claim_feedback_label.text = "Storage full — %s converted into +%d bonus gold." % [item_data.name, compensation]
 
-func _on_continue_pressed() -> void:
-	if is_claimed:
-		return
-	is_claimed = true
-	
+func _grant_selected_reward() -> void:
 	if selected_item_choice:
 		var inst := ItemInstance.new(selected_item_choice)
 		if not selected_item_choice.equipment_slot.is_empty():
@@ -345,6 +435,20 @@ func _on_continue_pressed() -> void:
 	elif claim_feedback_label:
 		claim_feedback_label.text = "No blessing selected — journey continued without an item."
 
+func _on_continue_pressed() -> void:
+	if is_claimed:
+		return
+	is_claimed = true
+	_grant_selected_reward()
 	if AudioManager:
 		AudioManager.play_sfx("ui_click")
 	reward_claimed_and_continue.emit()
+
+func _on_victory_return_pressed() -> void:
+	if is_claimed:
+		return
+	is_claimed = true
+	_grant_selected_reward()
+	if AudioManager:
+		AudioManager.play_sfx("ui_click")
+	victory_return_requested.emit()
