@@ -1,8 +1,8 @@
 # M4-001B — 36-node Mastery Integration Handoff
 
 **Branch:** `development/godot-4.7.2-foundation`  
-**Latest source HEAD:** `1307807efba8b810f519a69b7216b0e35d00867f`  
-**Status:** Source implementation committed; Godot verification pending; one approved-design conflict requires user direction.
+**Latest source revision before verification-test corrections:** `1307807efba8b810f519a69b7216b0e35d00867f`  
+**Status:** All 36 effects integrated; approved baseline/gating interpretation resolved; test-only corrections committed after first Godot verification. Focused rerun pending.
 
 ## Implemented source
 
@@ -22,7 +22,7 @@
 3. `tests/m4_shadow_assassin_mastery_tests.gd`
 4. `tests/m4_shadow_mage_mastery_tests.gd`
 
-All are authored but **not executed** by ChatGPT. Antigravity must run them on the exact HEAD above and report results. Then run all prior M1/M2/M3/M4 regression suites, headless import, changed-script static checks, editor startup, windowed arena smoke and focused runtime probes.
+The suites are authored and executed by Antigravity. After the first verification found test-only defects, corrections were committed; rerun all four suites on the latest branch HEAD before closeout. Then run all prior M1/M2/M3/M4 regression suites, headless import, changed-script static checks, editor startup, windowed arena smoke and focused runtime probes.
 
 ## Global rules wired
 
@@ -43,3 +43,24 @@ All are authored but **not executed** by ChatGPT. Antigravity must run them on t
 ## Verification boundary
 
 No Godot import/static/editor/runtime verification has been performed on this source integration. No Android device, export or release verification is claimed.
+
+
+## First full mastery verification — 2026-12-04
+
+Antigravity verified documentation HEAD `469b16bef453ebb3b82664a03af1087cf729e621` and integrated source SHA `1307807efba8b810f519a69b7216b0e35d00867f` on Godot `4.7.2.stable.official.ed1daf0bf`, Windows 10.0.26300, NVIDIA GeForce GT 710, Vulkan 1.2.142 / Forward Mobile.
+
+- Headless import: PASS; all nine production script static checks: PASS with zero parser/type warnings.
+- Four new mastery suites: Soul Binder PASS (36/36); shared combat rules FAIL (12/14); Shadow Assassin FAIL (28/29); Shadow Mage did not run due to a test-script parse error.
+- Existing regressions: M4-001B baseline 32/32; M4-001A 38/38; M3-002 70/70; M3-001 31/31; M2 17/17; M1 51/51. All passed.
+- Editor startup and windowed M2 arena smoke: PASS, zero errors.
+- Focused read-only probe: all 36 sequential purchases and occupation isolation confirmed; unmastered baseline/gated behaviour confirmed; Abyssal Pull displacement and ordinary/boss Nightfall Dread values matched the approved matrix.
+- The reported failures were isolated to test assertions/fixtures and Mage test syntax. No gameplay source defect was identified in this report.
+
+## Test-only corrective commits — 2026-12-04
+
+- `2c0a65a8841a96bb3db709952ece30d7ed6e5b3b`: corrected shared mitigation test remaining-health expectations to 35.0 HP after 100 damage at 35% mitigation, then 32.0 HP after the subsequent mitigated/barrier-absorbed hit.
+- `85b0f3fee9c2197b9e68388c211bd1fb24ce90da`: Nightfall assertion now uses a newly instantiated living enemy instead of reviving only the health value on an enemy already marked dead.
+- `a151525379a56ddd042064ff62a976daf3352b3a`: separated Mage test statements onto valid GDScript lines and explicitly initializes the three damage-test enemy HealthComponents to 100 HP before asserting the expected damage results.
+- These commits modify only the three affected test scripts. No gameplay source, scene fixture or approved design value was changed.
+- **Latest test-correction commit:** `a151525379a56ddd042064ff62a976daf3352b3a`. The documentation commits that follow will advance branch HEAD. Antigravity must rerun all four mastery suites, regression suites, import/static checks, editor startup, arena smoke and focused probes on the exact final documentation HEAD.
+- No Android device/export or release verification is claimed.
