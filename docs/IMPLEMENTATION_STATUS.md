@@ -169,3 +169,8 @@ M2-001 source implementation and desktop/device verification evidence are record
 - The approved 36-node matrix is the design authority. No individual node effect is claimed implemented by this status entry.
 - Shared combat-rule foundation is being added first: additive/capped mitigation, finite barrier ordering, critical chance, ability mastery damage cap, cooldown ceiling and energy rounding. Next: node-gated effects and baseline ability lifecycle integration.
 - Godot import, static, editor, runtime, device and release verification for this new integration remain pending Antigravity.
+
+
+### M4 Soul Binder mastery integration — in progress
+
+- Source wiring is underway for approved Soul Binder mastery nodes. No Godot verification or complete 36-node implementation is claimed.

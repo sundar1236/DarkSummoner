@@ -20,6 +20,7 @@ var _health: HealthComponent
 var _guardian_remaining := 0.0
 var _guardian_pulse_remaining := 0.0
 var _guardian_active := false
+var _guardian_ward_active := false
 var _step_origin := Vector3.ZERO
 var _step_destination := Vector3.ZERO
 var _step_return_remaining := 0.0
@@ -40,28 +41,37 @@ func _process(delta: float) -> void:
 			_pulse_guardian()
 		if _guardian_remaining <= 0.0:
 			_guardian_active = false
+			if _guardian_ward_active and _health != null:
+				_health.clear_barrier()
+			_guardian_ward_active = false
 			guardian_manifest_changed.emit(false)
 	if _step_return_remaining > 0.0:
 		_step_return_remaining = maxf(_step_return_remaining - delta, 0.0)
 		if _step_return_remaining <= 0.0:
 			shadow_step_window_ended.emit()
 
-func activate_guardian_manifest() -> bool:
+func activate_guardian_manifest(ward_fraction: float = 0.0, duration_bonus: float = 0.0) -> bool:
 	if _actor == null or _health == null or _health.is_dead:
 		return false
 	_guardian_active = true
-	_guardian_remaining = GUARDIAN_DURATION
+	_guardian_remaining = GUARDIAN_DURATION + maxf(duration_bonus, 0.0)
 	_guardian_pulse_remaining = 1.0
+	_guardian_ward_active = ward_fraction > 0.0
+	if _guardian_ward_active:
+		_health.set_barrier(_health.max_health * minf(ward_fraction, 0.12), _guardian_remaining)
 	guardian_manifest_changed.emit(true)
 	return true
+
+func get_guardian_duration_remaining() -> float:
+	return _guardian_remaining if _guardian_active else 0.0
 
 func is_guardian_manifest_active() -> bool:
 	return _guardian_active and _guardian_remaining > 0.0
 
-func activate_shadow_wall() -> bool:
+func activate_shadow_wall(barrier_fraction: float = SHADOW_WALL_BARRIER_FRACTION, duration: float = SHADOW_WALL_DURATION) -> bool:
 	if _actor == null or _health == null or _health.is_dead:
 		return false
-	return _health.set_barrier(_health.max_health * SHADOW_WALL_BARRIER_FRACTION, SHADOW_WALL_DURATION)
+	return _health.set_barrier(_health.max_health * clampf(barrier_fraction, 0.0, MasteryCombatRules.SHADOW_WALL_MASTERY_BARRIER_CAP), duration)
 
 func activate_binding_chains(definition: AbilityDefinition, target: Node3D = null) -> int:
 	if _actor == null or definition == null:
@@ -146,6 +156,22 @@ func calculate_critical_damage(base_damage: float, chance: float, multiplier: fl
 	if not is_finite(base_damage) or base_damage <= 0.0:
 		return 0.0
 	return base_damage * maxf(multiplier, 1.0) if roll >= 0.0 and roll < clampf(chance, 0.0, 0.50) else base_damage
+
+func pulse_nearby_damage(amount: float, radius: float, damage_type: DamagePacket.DamageType) -> int:
+	if _actor == null or not is_finite(amount) or amount <= 0.0 or not is_finite(radius) or radius <= 0.0:
+		return 0
+	var hit_count := 0
+	for candidate in get_tree().get_nodes_in_group("enemies"):
+		if not candidate is Node3D or not is_instance_valid(candidate):
+			continue
+		var enemy := candidate as Node3D
+		var distance := Vector2(enemy.global_position.x - _actor.global_position.x, enemy.global_position.z - _actor.global_position.z).length()
+		if distance > radius:
+			continue
+		var hp := enemy.get_node_or_null("HealthComponent") as HealthComponent
+		if hp != null and not hp.is_dead and hp.apply_damage(DamagePacket.new(amount, damage_type, _actor)):
+			hit_count += 1
+	return hit_count
 
 func _pulse_guardian() -> void:
 	for candidate in get_tree().get_nodes_in_group("enemies"):

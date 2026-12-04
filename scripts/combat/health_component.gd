@@ -11,16 +11,25 @@ var barrier_health: float = 0.0
 var barrier_maximum: float = 0.0
 var barrier_seconds_remaining: float = 0.0
 var _damage_reduction_sources: Dictionary = {}
+var _damage_reduction_timers: Dictionary = {}
 func _ready() -> void:
 	current_health = max_health
 func _process(delta: float) -> void:
-	if delta <= 0.0 or barrier_seconds_remaining <= 0.0:
+	if delta <= 0.0:
 		return
-	barrier_seconds_remaining = maxf(barrier_seconds_remaining - delta, 0.0)
-	if barrier_seconds_remaining <= 0.0:
-		clear_barrier()
-	else:
-		barrier_changed.emit(barrier_health, barrier_maximum, barrier_seconds_remaining)
+	for source_id in _damage_reduction_timers.keys():
+		var remaining := maxf(float(_damage_reduction_timers[source_id]) - delta, 0.0)
+		if remaining <= 0.0:
+			_damage_reduction_timers.erase(source_id)
+			_damage_reduction_sources.erase(source_id)
+		else:
+			_damage_reduction_timers[source_id] = remaining
+	if barrier_seconds_remaining > 0.0:
+		barrier_seconds_remaining = maxf(barrier_seconds_remaining - delta, 0.0)
+		if barrier_seconds_remaining <= 0.0:
+			clear_barrier()
+		else:
+			barrier_changed.emit(barrier_health, barrier_maximum, barrier_seconds_remaining)
 func apply_damage(packet: DamagePacket) -> bool:
 	if is_dead or packet == null or not is_finite(packet.amount) or packet.amount <= 0.0:
 		return false
@@ -43,15 +52,20 @@ func apply_damage(packet: DamagePacket) -> bool:
 	return lost > 0.0 or remaining_damage < packet.amount
 ## Adds or replaces one named percentage-mitigation contribution. Contributions add
 ## together and are clamped to the approved 35% player-wide ceiling.
-func set_damage_reduction(source_id: StringName, fraction: float) -> void:
+func set_damage_reduction(source_id: StringName, fraction: float, duration: float = -1.0) -> void:
 	if source_id == &"" or not is_finite(fraction) or fraction <= 0.0:
 		_damage_reduction_sources.erase(source_id)
 		return
 	_damage_reduction_sources[source_id] = clampf(fraction, 0.0, 1.0)
+	if duration > 0.0:
+		_damage_reduction_timers[source_id] = duration
+	else:
+		_damage_reduction_timers.erase(source_id)
 
 
 func clear_damage_reduction(source_id: StringName) -> void:
 	_damage_reduction_sources.erase(source_id)
+	_damage_reduction_timers.erase(source_id)
 
 
 func get_total_damage_reduction() -> float:

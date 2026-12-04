@@ -26,6 +26,12 @@ var _occupation: OccupationController
 var _abilities: AbilityController
 var _combat: PlayerCombatController
 var _state_runtime: AbilityStateRuntime
+var _health: HealthComponent
+var _soul_link_cooldown := 0.0
+var _resonant_bond_remaining := 0.0
+var _resonant_bond_ready := false
+var _resonance_basic_hits := 0
+var _resonance_pulse_cooldown := 0.0
 var _occupation_id := -1
 var _points := 0
 var _spent := 0
@@ -40,10 +46,21 @@ func _ready() -> void:
 	_abilities = _actor.get_node_or_null("AbilityController") as AbilityController
 	_combat = _actor.get_node_or_null("PlayerCombatController") as PlayerCombatController
 	_state_runtime = _actor.get_node_or_null("AbilityStateRuntime") as AbilityStateRuntime
+	_health = _actor.get_node_or_null("HealthComponent") as HealthComponent
 	if _occupation != null:
 		_occupation.occupation_selected.connect(_on_occupation_selected)
 	if _combat != null:
 		_combat.attack_hit.connect(_on_basic_hit)
+	if _state_runtime != null:
+		_state_runtime.guardian_manifest_changed.connect(_on_guardian_manifest_changed)
+
+
+func _process(delta: float) -> void:
+	_soul_link_cooldown = maxf(_soul_link_cooldown - delta, 0.0)
+	_resonant_bond_remaining = maxf(_resonant_bond_remaining - delta, 0.0)
+	if _resonant_bond_remaining <= 0.0:
+		_resonant_bond_ready = false
+	_resonance_pulse_cooldown = maxf(_resonance_pulse_cooldown - delta, 0.0)
 
 
 func grant_skill_points(amount: int) -> bool:
@@ -66,11 +83,26 @@ func purchase_mastery_node(branch: int, node: int) -> bool:
 	_spent += COSTS[node]
 	_unlocked[key] = true
 	mastery_node_unlocked.emit(NODES[_occupation_id][branch][node], branch, node)
+	_refresh_resource_modifiers()
 	skill_points_changed.emit(_points, _spent)
 	return true
 
 
-func get_mastery_branch_names() -> Array:
+func is_mastery_unlocked(branch: int, node: int) -> bool:
+	return _unlocked.has("%d:%d" % [branch, node])
+
+func _refresh_resource_modifiers() -> void:
+	if _abilities != null:
+		var reduction := 0.10 if _occupation_id == 0 and is_mastery_unlocked(2, 0) else 0.0
+		_abilities.set_resource_efficiencies(0.0, 0.0, 0.0, reduction)
+
+func _on_guardian_manifest_changed(active: bool) -> void:
+	if _health == null or _occupation_id != 0:
+		return
+	_health.set_damage_reduction(&"mastery_shared_resolve", 0.08 if active and is_mastery_unlocked(0, 1) else 0.0)
+	_health.set_damage_reduction(&"mastery_soul_intercept", 0.10 if active and is_mastery_unlocked(2, 1) else 0.0)
+
+func grant_skill_points(amount: int) -> bool:
 	return BRANCHES[_occupation_id].duplicate() if _occupation_id >= 0 else []
 
 
@@ -97,6 +129,7 @@ func _on_occupation_selected(definition: OccupationDefinition) -> void:
 	_abilities.set_energy(0.0, MAX_ENERGY)
 	_abilities.configure_loadout(_make_kit(_occupation_id))
 	_abilities.activation_requested.connect(_on_activation)
+	_refresh_resource_modifiers()
 
 
 func _make_kit(id: int) -> Array[AbilityDefinition]:
@@ -138,29 +171,75 @@ func _make_kit(id: int) -> Array[AbilityDefinition]:
 
 func _on_basic_hit(_target: Node3D, _amount: float) -> void:
 	_abilities.add_energy(ENERGY_PER_BASIC_HIT)
+	if _occupation_id == 0 and _state_runtime != null and _state_runtime.is_guardian_manifest_active() and is_mastery_unlocked(2, 2):
+		_resonance_basic_hits += 1
+		if _resonance_basic_hits >= 3:
+			_resonance_basic_hits = 0
+			if _resonance_pulse_cooldown <= 0.0:
+				_state_runtime.pulse_nearby_damage(12.0, 3.0, DamagePacket.DamageType.SHADOW)
+				_resonance_pulse_cooldown = 3.0
 
 
 func _on_activation(definition: AbilityDefinition, target: Node3D) -> void:
 	if target == null and _combat != null:
 		target = _combat.current_target
-	ability_effect_requested.emit(definition, target)
+	var effective := _make_effective_definition(definition)
+	ability_effect_requested.emit(effective, target)
 	var affected := 0
-	match String(definition.effect_kind):
+	match String(effective.effect_kind):
 		"single":
-			if definition.ability_id == &"marked_prey" and _state_runtime != null:
+			if effective.ability_id == &"marked_prey" and _state_runtime != null:
 				_state_runtime.apply_marked_prey(target)
-			affected = _damage(target, definition)
+			affected = _damage(target, effective)
 		"area", "line":
-			affected = _damage_group(target, definition, definition.effect_kind == &"line")
+			affected = _damage_group(target, effective, effective.effect_kind == &"line")
 		"step":
-			affected = _step(target, definition)
+			affected = _step(target, effective)
 		"guard":
-			affected = 1 if _state_runtime != null and _state_runtime.activate_guardian_manifest() else 0
+			affected = 1 if _state_runtime != null and _state_runtime.activate_guardian_manifest(0.12 if is_mastery_unlocked(0, 3) else 0.0, 1.0 if is_mastery_unlocked(1, 2) else 0.0) else 0
 		"barrier":
 			affected = 1 if _state_runtime != null and _state_runtime.activate_shadow_wall() else 0
 		"control":
 			affected = _state_runtime.activate_binding_chains(definition, target) if _state_runtime != null else 0
-	ability_effect_resolved.emit(definition.ability_id, affected)
+	if _occupation_id == 0 and effective.ability_id == &"spirit_call" and affected > 0:
+		if is_mastery_unlocked(0, 0) and _soul_link_cooldown <= 0.0 and _health != null:
+			_health.heal(_health.max_health * 0.02)
+			_soul_link_cooldown = 8.0
+		if is_mastery_unlocked(0, 2):
+			_resonant_bond_remaining = 4.0
+			_resonant_bond_ready = true
+	if _occupation_id == 0 and effective.ability_id == &"ancestral_ascendance" and affected > 0 and is_mastery_unlocked(2, 3):
+		_abilities.add_energy(minf(float(affected) * 3.0, 12.0))
+	ability_effect_resolved.emit(effective.ability_id, affected)
+
+
+func _make_effective_definition(definition: AbilityDefinition) -> AbilityDefinition:
+	var effective := definition.duplicate() as AbilityDefinition
+	if effective == null:
+		return definition
+	var bonus := 0.0
+	if _occupation_id == 0:
+		match effective.ability_id:
+			&"spirit_call":
+				if is_mastery_unlocked(1, 0):
+					bonus += 0.15
+					effective.range_meters += 1.0
+			&"wraith_strike":
+				if is_mastery_unlocked(1, 1):
+					bonus += 0.10
+					effective.radius *= 1.20
+				if _resonant_bond_ready and _resonant_bond_remaining > 0.0:
+					bonus += 0.15
+					_resonant_bond_ready = false
+					_resonant_bond_remaining = 0.0
+			&"ancestral_ascendance":
+				if is_mastery_unlocked(1, 3):
+					bonus += 0.12
+					effective.radius += 0.5
+				if is_mastery_unlocked(2, 3):
+					bonus += 0.15
+		effective.damage *= 1.0 + MasteryCombatRules.get_ability_mastery_damage_bonus([bonus])
+	return effective
 
 
 func _damage(target: Node3D, definition: AbilityDefinition) -> int:
