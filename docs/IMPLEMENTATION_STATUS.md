@@ -87,3 +87,13 @@ M2-001 source implementation and desktop/device verification evidence are record
 - Static/editor/runtime verification: pending Antigravity. No Godot pass is claimed by ChatGPT.
 - Not implemented: full spirit summons/AI, real guard/barrier absorption, enemy restraint/slow/interrupt AI, decoys/counters, vulnerability/debuff/critical logic, mastery stat modifiers, touch UI, save persistence, campaign UI, final tuning, art/VFX/SFX, Android M3-002 device test or release validation.
 - Prototype values: 100 ultimate energy; +8 per successful basic hit. See M3_OCCUPATIONS_ABILITIES_SPEC.md for per-ability values.
+
+
+## M3-002 corrective source status (2026-12-04)
+
+- Initial Antigravity verification failed because `occupation_ability_runtime.gd` did not parse; M3-002 runtime behaviours were therefore not verified. M1 (51/51), M2 (17/17) and M3-001 (31/31) assertions passed but emitted the runtime parse error when loading the player scene, so they are regression-suite evidence only, not a clean integration pass.
+- Corrected the three occupation kit dictionaries to use quoted String keys.
+- Hardened the M3-002 test runner against a missing `OccupationAbilityRuntime` node so the test reports failure and exits instead of hanging.
+- Expanded M3-002 assertions to check initial zero energy, energy gain from successful basic-hit signals, and occupation ability damage reaching enemy health.
+- Source commits: `d74e1ac6adc6fdb0952afcfea4e08c64a91c5ebb`, `0bf6c79e5eaceabdb8070ea981fdaae44455b96e`.
+- **Verification status remains pending** until Antigravity reruns the corrected revision. Shadow Step collision is still a required manual physics probe; guard/barrier/control abilities remain extension hooks, not complete gameplay effects.
