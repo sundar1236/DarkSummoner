@@ -304,3 +304,18 @@ Antigravity verified exact HEAD 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7 on Godo
 - Approved matrix and resolved baseline/gating rules are preserved. Full evidence: [M4_MASTERY_IMPLEMENTATION_HANDOFF.md](M4_MASTERY_IMPLEMENTATION_HANDOFF.md).
 - **Verification boundary:** Android physical-device and Android/release export verification were not performed for this mastery integration; Device-verified and Release-verified remain No.
 - **Next task:** proceed to the next milestone in `docs/DEVELOPMENT_PLAN.md` after reviewing its scope and dependencies. Do not infer Android or release acceptance from this desktop closeout.
+
+
+---
+
+## M5-001 — Mission, Checkpoint and Campaign Save Foundation
+
+- **Status:** Draft specification created; awaiting user approval of five player-facing save/death decisions before gameplay implementation.
+- **Spec:** [M5_MISSIONS_SAVE_SPEC.md](M5_MISSIONS_SAVE_SPEC.md).
+- **Branch:** `development/godot-4.7.2-foundation`.
+- **Base after spec commit:** `b2a04402b3ac01a84652e7d15b2c8feb4cd77104`.
+- **Scope:** data-driven mission definitions and prerequisite validation; mission/objective lifecycle; first-clear XP reward transaction and discovery claims; reusable checkpoint activation; versioned local campaign save/load with atomic writes and deterministic restore; focused automated tests.
+- **Dependencies:** M1–M4 current prototype foundations. Preserve approved eight-chapter continuity, 11,155 mandatory XP / 4,875 optional XP budgets, no-repeat first-clear rewards, XP escrow until mission completion, permanent one-time occupation choice and mastery ledger rules.
+- **Exclusions:** mission/journal/results UI, authored full campaign mission catalogue, Ashenbrook vertical slice, equipment/economy/Soul Legacy runtime grants, cloud sync, online services and release claims.
+- **Approval gate:** one vs multiple save slots; active-mission resume behaviour; checkpoint health restoration; death/objective reset policy; autosave-only vs manual save. See Section 8 of the spec. No gameplay source changes until these are resolved.
+- **Owner after approval:** ChatGPT source implementation/tests/docs; Antigravity Godot verification on exact pushed commit.
