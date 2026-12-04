@@ -266,7 +266,7 @@ func _on_basic_hit(_target: Node3D, _amount: float) -> void:
 				_resonance_pulse_cooldown = 3.0
 
 
-	func _on_activation(definition: AbilityDefinition, target: Node3D) -> void:
+func _on_activation(definition: AbilityDefinition, target: Node3D) -> void:
 	if target == null and _combat != null:
 		target = _combat.current_target
 	var effective := _make_effective_definition(definition, target)
