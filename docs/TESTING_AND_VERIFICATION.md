@@ -450,3 +450,18 @@ ChatGPT corrected the automated test counter to use a mutable Dictionary capture
 - Then run headless import, `--check-only` on every changed GDScript, all M1/M2/M3/M4 baseline suites, editor startup, windowed M2 arena smoke and focused runtime probes. Report exact HEAD, command, output, exit code and warning/error counts.
 - **Important:** do not declare M4-001B complete until the user resolves the approved matrix Section 8 conflict about baseline availability versus mastery gating for Shadow Decoy, Phantom Return, Binding Chains slow and pull.
 - No Android device or release verification is claimed.
+
+
+## M4-001B full mastery integration — final desktop verification PASS (2026-12-04)
+
+- Exact verified branch/HEAD: `development/godot-4.7.2-foundation` / `80021003c853321fdb3a9caa89a69d23a05230d9`.
+- Godot `4.7.2.stable.official.ed1daf0bf`; Windows `10.0.26300`; NVIDIA GeForce GT 710; Vulkan `1.2.142` / Forward Mobile.
+- Headless import PASS (exit 0); 13/13 production and mastery-test static checks PASS (exit 0), zero parser/type warnings.
+- Mastery: shared combat rules 14/14; Soul Binder 36/36; Shadow Assassin 29/29; Shadow Mage 35/35 — **114/114**.
+- Regression: M4-001B baseline 32/32; M4-001A 38/38; M3-002 70/70; M3 occupations 31/31; M2 17/17; M1 51/51 — **239/239**.
+- Ten suites total: **353 passed / 0 failed**.
+- Editor startup and windowed M2 arena smoke PASS; read-only focused mastery runtime probe **69/69** PASS; zero warnings/errors.
+- Working tree report: no source edits or verification commits; tracked diff empty (project.godot LF→CRLF status notice only); 24 generated local `.gd.uid` sidecars uncommitted.
+- Accepted scope: **Static-checked, Editor-verified and Runtime-verified on Windows desktop**.
+- Not performed: physical Android device verification and Android/release export verification for M4-001B. These remain separate acceptance gates.
+- Detailed runtime observations and the final closeout are recorded in `docs/M4_MASTERY_IMPLEMENTATION_HANDOFF.md`.
