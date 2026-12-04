@@ -170,3 +170,22 @@ ChatGPT corrected the automated test counter to use a mutable Dictionary capture
     - Screenshot verification confirmed M2 3D arena, directional shadows, player/enemy greybox capsules, left virtual joystick, right `DODGE` button inside safe areas, and live `M2DebugOverlay` (`Player HP: 30 / 100`, `Enemy: DEAD | HP: 0 / 60`).
     - Suspend/resume (`KEYCODE_HOME` → relaunch) kept PID `23941` alive (one non-fatal `VK_ERROR_SURFACE_LOST_KHR` log during suspend). `dumpsys gfxinfo`: GPU frame percentiles `50th=2ms`, `90th=4ms`, `95th=5ms`, `99th=6ms` (33 frames sampled).
 - **Remaining limitations:** `Release-verified` = No (Gradle AAB build, release keystore signing, API 36 build-tools `36.1.0` / NDK `29.0.14206865` / JDK 17 alignment, and Store checks remain unverified); `import_etc2_astc=true`, `export_presets.cfg`, and app icon still need to be committed by ChatGPT.
+
+
+## M2 Android device verification and export-setting follow-up (2026-12-04)
+
+### Device verification evidence (Antigravity report)
+- **Device:** `vivo I2202`, Android 14 / API 34, `arm64-v8a`, Qualcomm Adreno 650, Vulkan 1.1.128 / Forward Mobile.
+- **APK:** Prebuilt debug APK, 28,340,624 bytes, debug-signed with Android Build Tools 35.0.0 fallback. Temporary local `project.godot` ETC2/ASTC setting and `export_presets.cfg` were used for export and reverted afterward.
+- **Observed:** Install succeeded; app launched; 2400x1080 landscape fullscreen; M2 arena and touch controls were visible within safe areas; live combat HUD updated; HOME suspend/resume survived. Reported GPU frame percentiles: 50th 2 ms, 90th 4 ms, 95th 5 ms, 99th 6 ms (33 frames sampled).
+- **Classification:** **Device-verified** for this prebuilt debug APK smoke-test scope. This does not mean the repository can yet reproduce the APK export without local configuration, and does not establish release readiness.
+
+### Source follow-up
+- Added `textures/vram_compression/import_etc2_astc=true` under `[rendering]` in `project.godot` because the clean-repository Android debug export attempt failed with the ETC2/ASTC prerequisite error.
+- No `export_presets.cfg` was added: the temporary preset has not been independently validated as a stable, secret-free, portable repository default. No release keystore or signing secrets are stored in the repository.
+- Placeholder app icon deferred until a proper project icon is approved.
+
+### Outstanding verification
+- Re-pull the source follow-up and run Godot headless import.
+- Retry Android `--export-debug` from a clean checkout. A local-only export preset may still be needed; record exact settings and result.
+- **Release-verified: No.** Gradle AAB/release keystore/store validation remains blocked by Studio JBR 25 vs required JDK 17, missing Build Tools `36.1.0`, missing NDK `29.0.14206865`, and no release keystore.

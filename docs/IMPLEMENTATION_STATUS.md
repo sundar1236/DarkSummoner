@@ -2,7 +2,7 @@
 Updated: 2026-12-04
 
 ## Current state
-Milestone M1 (`M1-001` — Player, camera, movement and input foundation) is implemented and verified on Windows desktop (`4.7.2.stable.official.ed1daf0bf`, `Forward Mobile`, `Vulkan 1.2.142`) on branch `development/godot-4.7.2-foundation`. The M0 explicit orientation configuration follow-up (`ef0a06624bdd3eac30c1695408fc4cac4d1f6b36`) also passed local re-import, static check, editor startup, and M0 3D scene runtime verification prior to M1 work. Android APK export and physical Android device testing remain unverified.
+M2 (`M2-001` — Combat and Enemies) is implemented, statically checked and runtime-verified on Windows, with Antigravity-reported physical Android 14 / API 34 debug-APK device verification on `vivo I2202`. The Android ETC2/ASTC import prerequisite is now persisted in `project.godot`; clean-repository export re-verification is pending. Release/Gradle AAB verification remains incomplete.
 
 ## Verification vocabulary
 Designed; Implemented; Static-checked; Editor-verified; Runtime-verified; Device-verified; Release-verified. See [PROJECT_RULES.md](PROJECT_RULES.md). Never promote a test to a higher verification level without evidence.
@@ -30,8 +30,8 @@ Designed; Implemented; Static-checked; Editor-verified; Runtime-verified; Device
 - Target API 36 store validation and Windows/iOS export templates/builds.
 - No combat, enemy, progression, save, or third-party assets are implemented.
 
-## Current active milestone
-M2-001 — Combat and Enemies. Specification: [M2_COMBAT_ENEMIES_SPEC.md](M2_COMBAT_ENEMIES_SPEC.md).
+## Current milestone state
+M2-001 — Combat and Enemies is implemented and device-verified for the reported prebuilt debug APK smoke-test scope. The Android project import setting follow-up is committed; a clean-repository debug export retest is pending. M3 has not started.
 
 ## Ownership
 - ChatGPT: primary source implementation, source review, architecture decisions, repository documentation and commits/pushes where supported.
@@ -51,3 +51,11 @@ M2-001 source implementation is now committed on the active branch. It is source
 - Added M2 health-contract and scene-composition tests. Full combat timing/physics acceptance coverage remains pending Godot runtime verification and follow-up if needed.
 - No third-party assets, final art, occupation abilities, loot or progression were added.
 - **Verification status:** Implemented and verified on `696f80e43866a58924612eb65983adb7526f1bb6` — M2 automated suite PASS (`17/17`), M1 regression PASS (`51/51`), external combat behaviour probe PASS (`17/17`), and physical Android 14 device debug APK smoke-test PASS on `vivo I2202` (`Adreno 650`, `Vulkan 1.1.128 - Forward Mobile`, `2400x1080` landscape) using temporary local `import_etc2_astc=true` and `export_presets.cfg` (reverted after test). Release/Gradle export (`Release-verified` = No) and persisted repo Android export settings remain pending.
+
+
+## M2 Android export configuration follow-up (2026-12-04)
+- Persisted `textures/vram_compression/import_etc2_astc=true` under `[rendering]` in `project.godot` based on Antigravity's observed clean-repository Android export blocker.
+- **Device-verified:** Antigravity reports the prebuilt debug APK ran on a physical `vivo I2202`, Android 14 / API 34. This verification applies to the reported APK and tested runtime behaviours only; the APK was exported using temporary local settings that were reverted after testing.
+- **Pending:** Repeat headless import and clean-repository Android debug export after pulling this source change. A local export preset may still be required; no preset or signing material is committed.
+- **Release-verified: No.** Gradle AAB/release signing and store validation remain blocked by JDK 17 vs Studio JBR 25, missing Android Build Tools `36.1.0`, missing NDK `29.0.14206865`, and no release keystore.
+- Placeholder app icon deferred; no production branding asset has been approved for this purpose.

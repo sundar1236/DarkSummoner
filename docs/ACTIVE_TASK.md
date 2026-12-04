@@ -97,3 +97,12 @@ Read `AGENTS.md`, `docs/PROJECT_RULES.md`, `docs/DECISIONS.md`, `docs/IMPLEMENTA
   - `tests/m2_combat_tests.gd` covers health contract & scene composition (`17/17`); full combat timing/physics assertions from the external probe can optionally be merged into `tests/m2_combat_tests.gd`.
   - Release/Gradle APK+AAB signing remains unverified (`Release-verified` = No; M0 Gradle toolchain mismatches unchanged).
 - Handoff: Documentation updated with M2 re-verification and physical device evidence; ready for ChatGPT review and next milestone (**M3 — Occupations and Abilities** or optional M2 export-config polish).
+
+
+## M2 Android export configuration follow-up (2026-12-04)
+
+- **Reviewed device evidence:** Antigravity confirmed the prebuilt debug APK was installed and run on the physical `vivo I2202`, Android 14 / API 34. This is **Device-verified** for the reported debug build and smoke-test scope; it does not establish a clean-repository export or release verification.
+- **Source change:** Persisted `textures/vram_compression/import_etc2_astc=true` under `[rendering]` in `project.godot` to satisfy the Android ETC2/ASTC import prerequisite found during the device test.
+- **Deliberately not added:** `export_presets.cfg` and a placeholder app icon. The reported temporary preset was reverted and its settings have not been independently reviewed as a reusable, repository-safe preset. No secrets or signing credentials are committed.
+- **Release status:** **Not release-verified.** Gradle AAB/release signing and store checks remain blocked by JDK 17 vs Studio JBR 25, missing Build Tools `36.1.0`, missing NDK `29.0.14206865`, and the absence of a release keystore.
+- **Next verification:** Antigravity should pull the follow-up commit, confirm the setting is present, run headless import and repeat a clean-repository Android debug export using a local-only preset if required. Report exact command, exit code and APK result. Do not label this release verification.
