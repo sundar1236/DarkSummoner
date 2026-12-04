@@ -30,5 +30,12 @@ Designed; Implemented; Static-checked; Editor-verified; Runtime-verified; Device
 - Target API 36 store validation and Windows/iOS export templates/builds.
 - No combat, enemy, progression, save, or third-party assets are implemented.
 
-## Next milestone
-M2 — Combat / Enemies (awaiting ChatGPT task specification in [ACTIVE_TASK.md](ACTIVE_TASK.md)).
+## Current active milestone
+M2-001 — Combat and Enemies. Specification: [M2_COMBAT_ENEMIES_SPEC.md](M2_COMBAT_ENEMIES_SPEC.md).
+
+## Ownership
+- ChatGPT: primary source implementation, source review, architecture decisions, repository documentation and commits/pushes where supported.
+- Antigravity: Godot 4.7.2 import/static/editor/runtime verification, desktop/mobile builds, physical-device and release/export checks where available. Antigravity may implement only tasks requiring its local capabilities or when explicitly delegated.
+- ChatGPT reviews Antigravity's evidence, applies source corrections where possible and sends it for retesting.
+
+M2 is currently designed only. No M2 implementation code or Godot verification has been completed.

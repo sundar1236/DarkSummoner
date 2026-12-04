@@ -1,8 +1,8 @@
 # M2-001 — Combat and Enemies Specification
 
-- Status: **Designed / ready for Antigravity implementation**
-- Design owner: ChatGPT
-- Implementation and Godot runtime-test owner: Antigravity
+- Status: **Designed / ready for ChatGPT implementation**
+- Design and source implementation owner: ChatGPT (repository-accessible edits and source review).
+- Godot build, editor, runtime, device and release verification owner: Antigravity (only where tools/hardware are available). Antigravity also performs implementation work only when a required local/build capability is beyond ChatGPT's available tools, or when explicitly delegated.
 - Target branch: `development/godot-4.7.2-foundation`
 - Base commit: `d45ae3fadb0761c8f1544cc01fa47c1a41cb3e2d` (M1-001)
 - Engine: Godot `4.7.2.stable.official.ed1daf0bf`
@@ -181,6 +181,8 @@ Antigravity must report:
 
 ## 10. Handoff
 
-After receiving this specification, Antigravity must pull the exact branch, reread `AGENTS.md`, `docs/PROJECT_RULES.md`, `docs/DECISIONS.md`, `docs/IMPLEMENTATION_STATUS.md`, `docs/ACTIVE_TASK.md`, `docs/DEVELOPMENT_PLAN.md` and this document. Confirm the working tree is clean and branch/head matches the base SHA before editing. If the branch has moved, stop and report the new head; do not overwrite remote work.
+ChatGPT is the primary source implementation owner. It must inspect the actual current project source and approved docs before writing code, then make one complete coherent implementation commit on the existing branch when repository tools support it. It must clearly label source-level review separately from Godot verification. ChatGPT must not claim Godot editor/runtime/build/device verification unless a tool actually performed it.
 
-Implement the complete M2 task, verify it, update handoff documentation, commit once and push. ChatGPT will review the pushed result after the user relays the completion report.
+After ChatGPT's implementation commit is pushed, Antigravity must pull that exact branch, reread `AGENTS.md`, `docs/PROJECT_RULES.md`, `docs/DECISIONS.md`, `docs/IMPLEMENTATION_STATUS.md`, `docs/ACTIVE_TASK.md`, `docs/DEVELOPMENT_PLAN.md` and this document. Confirm the working tree is clean and branch/head matches the base SHA before editing. If the branch has moved, stop and report the new head; do not overwrite remote work.
+
+Run the required Godot 4.7.2 import, static, editor, automated, headless and windowed runtime checks; build output where supported; and perform Android/device/export verification only where the required hardware/toolchain exists. Report exact evidence and failures to the user. ChatGPT will review the pushed implementation and verification report, make source corrections if needed, and request a retest. Antigravity should only become the source-code implementer for a specific task if a required local/build capability is beyond ChatGPT's tools or the user explicitly delegates it.

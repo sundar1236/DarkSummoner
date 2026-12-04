@@ -66,7 +66,7 @@
 ---
 
 ## M2-001 — Combat and Enemies
-- Owner: Antigravity (implementation and Godot runtime verification) → Handoff to ChatGPT for review.
+- Owner: ChatGPT (source implementation, code review, repository commits and documentation) → Antigravity (Godot build/runtime/device/export verification) → ChatGPT (verification review and corrective source changes if required).
 - Design/spec owner: ChatGPT.
 - Branch: `development/godot-4.7.2-foundation`.
 - Base commit: `d45ae3fadb0761c8f1544cc01fa47c1a41cb3e2d` (M1-001).
@@ -74,8 +74,8 @@
 - Full task contract: [M2_COMBAT_ENEMIES_SPEC.md](M2_COMBAT_ENEMIES_SPEC.md).
 - Scope: shared typed damage/health contract; automatic nearest-valid-target basic attack; player health and M1 dodge protected-window integration; one reusable greybox melee enemy with readable telegraph and minimal AI state machine; dedicated M2 arena/debug overlay; automated combat and M1 regression tests.
 - Exclusions: occupations/skills, progression/equipment/loot, status/resistance/critical systems, bosses/ranged enemies/waves, missions/save/checkpoints/game-over UI, final art/audio/VFX and third-party assets.
-- Required workflow: Antigravity must pull the base, confirm clean working tree and read all required project docs plus the M2 spec. Implement one complete coherent milestone, run Godot 4.7.2 headless/static/editor/windowed tests, update ACTIVE_TASK/IMPLEMENTATION_STATUS/TESTING_AND_VERIFICATION, commit once and push this existing branch. Do not create branches, force-push or merge to main.
+- Required workflow: ChatGPT inspects the current source and required project docs, implements one complete coherent milestone using repository tools, updates documentation and commits/pushes to this existing branch. Antigravity then pulls the exact implementation commit and performs Godot 4.7.2 headless/static/editor/windowed tests and available builds/device/export checks, reporting exact evidence. ChatGPT reviews results and makes corrective source commits if needed; Antigravity retests. Do not create branches, force-push or merge to main.
 - Next recommended milestone after M2: **M3 — Occupations and Abilities**, only after M2 passes review.
 
 ### Workflow
-Read `AGENTS.md`, `docs/PROJECT_RULES.md`, `docs/DECISIONS.md`, `docs/IMPLEMENTATION_STATUS.md`, this file and `docs/DEVELOPMENT_PLAN.md` before editing. Antigravity is the sole implementation writer for M1. ChatGPT may review the pushed result after the handoff. Do not create a branch, force-push, merge to `main`, or modify preserved legacy branches.
+Read `AGENTS.md`, `docs/PROJECT_RULES.md`, `docs/DECISIONS.md`, `docs/IMPLEMENTATION_STATUS.md`, this file and `docs/DEVELOPMENT_PLAN.md` before editing. ChatGPT is the primary source implementation owner when repository tools support the change. Antigravity owns Godot build/runtime/device/export verification and handles only work that requires capabilities beyond ChatGPT's available tools or is explicitly delegated. Do not create a branch, force-push, merge to `main`, or modify preserved legacy branches.
