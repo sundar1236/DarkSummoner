@@ -8,12 +8,14 @@ enum State { LOCKED, AVAILABLE, ACTIVE, COMPLETED }
 var _definitions: Dictionary = {}
 var _progress: Dictionary = {}
 var _progression: CharacterProgression
+var _mastery: OccupationAbilityRuntime
 var _save_manager: SaveManager
 var _active_mission_id: StringName = &""
 
 func configure(progression: CharacterProgression, save_manager: SaveManager = null) -> void:
 	_progression = progression
 	_save_manager = save_manager
+	_mastery = progression.get_parent().get_node_or_null("OccupationAbilityRuntime") as OccupationAbilityRuntime if progression.get_parent() != null else null
 
 func register_missions(definitions: Array[MissionDefinition]) -> bool:
 	_definitions.clear()
