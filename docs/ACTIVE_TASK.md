@@ -155,3 +155,8 @@ Read `AGENTS.md`, `docs/PROJECT_RULES.md`, `docs/DECISIONS.md`, `docs/IMPLEMENTA
 - Latest source commits: `d74e1ac6adc6fdb0952afcfea4e08c64a91c5ebb` (dictionary syntax fix), followed by `0bf6c79e5eaceabdb8070ea981fdaae44455b96e` (test hardening and coverage).
 - **Status: corrective source changes pushed; Godot verification pending.** Do not mark M3-002 complete until Antigravity passes static checks, the M3-002 suite, the M3/M2/M1 regression suites, editor startup and arena smoke test.
 - Shadow Step collision behaviour still requires a dedicated runtime physics probe; the first corrective test extension covers energy and damage delivery but does not claim to verify collision blocking.
+
+
+### Follow-up correction
+- A source review of the first dictionary-key patch found that the `id` field label had been dropped from each dictionary literal. Corrected all 12 entries to use explicit `"id":` keys in commit `91b0d436b0d36dda3a7f6043f729ec999be39ee1`.
+- **Latest corrective source SHA:** `91b0d436b0d36dda3a7f6043f729ec999be39ee1`. This supersedes the earlier syntax-fix commit for retesting. Godot verification remains pending.
