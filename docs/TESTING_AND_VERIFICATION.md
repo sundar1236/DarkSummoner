@@ -363,3 +363,14 @@ ChatGPT corrected the automated test counter to use a mutable Dictionary capture
 - Android device testing and Android export were not rerun for M4-001A (**Device-verified = No for this milestone**). Gradle AAB/release signing/store validation were not run (**Release-verified = No**).
 - No claim is made that mission-specific XP distribution, UI, mastery-node effects, Soul Legacy runtime, equipment/inventory, economy runtime or M5 persistence are implemented.
 - **Closeout:** M4-001A accepted. Next design milestone is M4-001B: define and approve all 36 occupation mastery-node effects before implementing mastery effects.
+
+
+## M4-001B baseline ability-state source commit — 2026-12-04
+
+- Branch / source commit: development/godot-4.7.2-foundation / d6ca5587e372defce8d681e5f682ca7e6a878701.
+- Files changed: OccupationAbilityRuntime, HealthComponent, EnemyController, PlayerCombatController, new AbilityStateRuntime and ShadowDecoy scripts, player scene wiring, new M4-001B baseline test suite, ACTIVE_TASK and baseline handoff document.
+- Implemented source contracts: finite replace-on-recast barriers absorbed before health; Guardian Manifest timed pulse; Binding Chains damage/root; Marked Prey timed mark; decoy target priority and finite health; root/slow/mark/pull enemy hooks with boss control resistance; Shadow Step origin/destination/return timer and collision-safe return primitive; critical chance caps.
+- Prototype-only baseline values: Guardian Manifest 3s / 8 Spirit damage / 3m; Shadow Wall 10% max health / 4s; Binding Chains 10 Shadow damage / 3m / 1s root; Marked Prey 5s; Shadow Step 2s return window. Critical multiplier 1.5 is a temporary code default for deterministic damage calculation. None are final balance approval.
+- Test suite added: tests/m4_001b_baseline_tests.gd. It has not yet been run in Godot.
+- Verification status: source reviewed only. Headless import, GDScript static checks, M4 baseline tests, M4-001A/M3-002/M3-001/M2/M1 regression suites, editor startup and windowed arena smoke are pending Antigravity. Android/device and release verification are not claimed.
+- Antigravity instructions: see docs/M4_001B_BASELINE_IMPLEMENTATION.md.

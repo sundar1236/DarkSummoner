@@ -95,3 +95,8 @@ Approved cross-system combat interpretations:
 - Boss-control resistance and all matrix proc limits are mandatory.
 
 Implementation order is mandatory: first implement and test unmastered baseline behaviour for Guardian Manifest/ward, Shadow Wall/barrier, Binding Chains restraint/slow/pull, Shadow Decoy targeting/expiry, critical/mark state and Shadow Step return/post-step effects. Then integrate the complete 36-node mastery effect system. These baseline behaviours are not mastery unlocks. No UI, save persistence, final balance or platform verification is implied by design approval.
+
+
+## M4-001B baseline implementation defaults — prototype-only
+
+Source baseline commit d6ca5587e372defce8d681e5f682ca7e6a878701 uses Guardian Manifest 3s / 8 Spirit pulse damage / 3m radius; Shadow Wall 10% max-health finite barrier / 4s; Binding Chains 10 Shadow damage / 3m radius / 1s root; Marked Prey 5s; Shadow Step return window 2s; and a temporary 1.5 critical-damage multiplier. These are test defaults, not final balance approval. Revisit after Godot runtime evidence.

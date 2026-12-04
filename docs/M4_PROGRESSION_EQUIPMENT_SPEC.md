@@ -337,3 +337,10 @@ Implementation order:
 4. Keep Android device and release verification separately labelled; do not infer them from desktop tests.
 
 No mastery runtime effect is considered implemented until its prerequisite base ability works without the corresponding mastery purchase.
+
+
+## 13. M4-001B baseline ability-state implementation
+
+Baseline source implementation is committed at d6ca5587e372defce8d681e5f682ca7e6a878701. It supplies Guardian Manifest's active pulse, Shadow Wall's finite barrier, Binding Chains damage/restraint, Marked Prey state, Shadow Decoy lifecycle/targeting, enemy root/slow/mark/pull hooks, critical chance caps and Shadow Step return timing/collision-safe return primitive. Decoy, return, slow and pull activations remain tied to their respective mastery nodes.
+
+The first-pass defaults are provisional test values only: Guardian Manifest 3s / 8 Spirit damage / 3m radius; Shadow Wall 10% max-health barrier / 4s; Binding Chains 10 Shadow damage / 3m radius / 1s root; Marked Prey 5s; Shadow Step return window 2s. No mastery stat modifiers are enabled. Godot verification is pending.
