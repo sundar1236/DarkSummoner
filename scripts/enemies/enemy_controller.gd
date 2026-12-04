@@ -217,13 +217,12 @@ func _resolve_attack_once() -> void:
 		var hp := target.get_node_or_null("HealthComponent") as HealthComponent
 		var dodge := target.get_node_or_null("DodgeController") as DodgeController
 		if hp != null and not hp.is_dead:
+			var mastery_runtime := target.get_node_or_null("OccupationAbilityRuntime") as OccupationAbilityRuntime
 			if dodge != null and dodge.is_protected_window_active():
-				var mastery_runtime := target.get_node_or_null("OccupationAbilityRuntime") as OccupationAbilityRuntime
 				if mastery_runtime != null:
 					mastery_runtime.grant_dodge_counter()
 			else:
 				var outgoing_reduction := get_outgoing_damage_reduction(target)
-				var mastery_runtime := target.get_node_or_null("OccupationAbilityRuntime") as OccupationAbilityRuntime
 				if mastery_runtime != null:
 					outgoing_reduction += mastery_runtime.get_incoming_damage_reduction(self)
 				outgoing_reduction = minf(outgoing_reduction, MasteryCombatRules.ENEMY_OUTGOING_REDUCTION_CAP)
