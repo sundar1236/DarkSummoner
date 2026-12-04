@@ -172,3 +172,17 @@ Read `AGENTS.md`, `docs/PROJECT_RULES.md`, `docs/DECISIONS.md`, `docs/IMPLEMENTA
 - Source corrections pushed: `1934d8ce0e5f29bde63f52aa087b355c721f8941` names the synthetic test child `HealthComponent`; `b0dab17a686b574f0b3a9fb466c4f85de8533d6c` preserves player height during Shadow Step wall collision.
 - Latest source revision: `b0dab17a686b574f0b3a9fb466c4f85de8533d6c`. **M3-002 remains open pending rerun of the M3-002 suite and regression/editor smoke checks on this exact revision.**
 - Godot generated 14 local `.gd.uid` sidecars during the reported verification. They were not source changes and must not be committed as part of this correction.
+
+
+## M3-002 verification closeout — 2026-12-04
+
+- **Status: COMPLETE for the current desktop prototype scope.** Antigravity verified branch `development/godot-4.7.2-foundation` at `cf9ee235a63212b5716ac27a633de01eefa695a1`; this revision includes source fixes `1934d8ce0e5f29bde63f52aa087b355c721f8941` (named synthetic HealthComponent fixture) and `b0dab17a686b574f0b3a9fb466c4f85de8533d6c` (preserve Shadow Step actor height on wall collision).
+- Environment: Godot `4.7.2.stable.official.ed1daf0bf`; Windows `10.0.26300`; NVIDIA GeForce GT 710; Vulkan 1.2.142 / Forward Mobile.
+- Headless import: PASS, exit 0. Static checks for `occupation_ability_runtime.gd` and `m3_002_occupation_ability_tests.gd`: PASS, exit 0, zero warnings/errors. The earlier `ability_definition.gd` static check also passed in the same verification sequence.
+- Automated suites: M3-002 **70/70**, M3-001 **31/31**, M2 **17/17**, M1 **51/51**; all zero failures and exit 0.
+- Shadow Step read-only wall probe: **13/13**, exit 0. Confirmed zero-energy rejection; three successful basic hits generate 24 energy; activation spends 18 and leaves 6; movement stops before the wall; vertical position remains unchanged (`y=0.000)); 7-second cooldown blocks immediate reactivation even after energy is replenished; Marked Prey deals 20 damage to the real greybox enemy (60 → 40).
+- Editor startup: PASS, exit 0, zero warnings/errors. Windowed M2 arena smoke: PASS, exit 0, zero warnings/errors. External M1/M2 behaviour regression probe: **17/17**, exit 0.
+- Working tree: Antigravity reports zero source modifications and nothing committed during verification. `git diff` is empty; `project.godot` only showed an LF→CRLF status notice. Fourteen generated untracked `.gd.uid` sidecars remain local and are not part of the source change; do not commit them without separate review.
+- **Verification classification:** M3-002 is Static-checked, Editor-verified and Runtime-verified on Windows desktop. Android debug export/device verification was not rerun for M3-002; **M3-002 Device-verified = No**. Gradle AAB/release signing/store validation remains **Release-verified = No**.
+- Scope boundary remains: spirit AI, functional guard/barrier absorption, enemy control AI, decoys/counters, mastery stat modifiers, UI/touch ability controls, persistence, final balance, animation/VFX/SFX and Android/release verification are not included in this milestone.
+- Next: M3-002 is closed. Continue only with the next task defined by the development plan or the user's explicit direction; do not treat prototype ability values as final balance.
