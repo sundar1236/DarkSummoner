@@ -2,7 +2,7 @@
 Updated: 2026-12-04
 
 ## Current state
-M2 (`M2-001` — Combat and Enemies) is complete for its current prototype scope: M1/M2 automated suites and Windows runtime checks passed, and the Android debug APK was re-exported from the repository revision and installed/launched on physical Android 14 / API 34 `vivo I2202`. M3-001 — Occupation Selection and Ability Runtime Foundation is implemented, statically checked, editor-verified and runtime-verified on Windows desktop by Antigravity (M1 51/51, M2 17/17, M3 31/31; external M2 behaviour probe 17/17). M3 Android device/release verification has not been performed. Release/Gradle AAB verification remains incomplete.
+M2-001 — Combat and Enemies is complete for its current prototype scope, including Android debug-device smoke verification. M3-001 and M3-002 are complete for their current Windows desktop prototype scopes; M3-002 passed 70/70 tests, M3-001 31/31, M2 17/17, M1 51/51, the Shadow Step wall-height probe 13/13, editor/arena smoke checks and the external M1/M2 probe 17/17. M3-002 Android device verification and release/Gradle AAB verification remain incomplete. M4-001 — Progression and Equipment Design Audit has started; no M4 gameplay implementation is approved or committed.
 
 ## Verification vocabulary
 Designed; Implemented; Static-checked; Editor-verified; Runtime-verified; Device-verified; Release-verified. See [PROJECT_RULES.md](PROJECT_RULES.md). Never promote a test to a higher verification level without evidence.
@@ -124,3 +124,10 @@ M2-001 source implementation and desktop/device verification evidence are record
 - Antigravity made no source modifications and committed nothing during verification. Fourteen generated local `.gd.uid` sidecars remain untracked and are not part of the source change.
 - **Classification:** Static-checked, Editor-verified, Runtime-verified (Windows desktop). M3-002 Android Device-verified = No; Release-verified = No. Android export/device and Gradle AAB/release signing were not rerun for this milestone.
 - Still outside scope: full summons/AI, real barrier/guard effects, enemy control AI, decoys/counters, mastery stat modifiers, touch UI, persistence, final balance and final presentation assets.
+
+
+## M4-001 — Progression and Equipment Design Audit
+- **Status:** In progress — design only. See [M4_PROGRESSION_EQUIPMENT_SPEC.md](M4_PROGRESSION_EQUIPMENT_SPEC.md).
+- Approved baseline: Level cap 30; main-story XP 11,155 reaches Level 24; optional XP 4,875; total campaign XP 16,030 reaches Level 29; one skill point per level-up; 3 mastery branches × 4 nodes, costs 1/2/2/4 per branch; campaign completion must not require optional-content grinding.
+- Design work required: XP thresholds and reward distribution, mastery effect definitions, Soul Legacy progression, equipment model and upgrades, economy and reward tables.
+- Four equipment slots are still a proposal, and Soul Legacy values/caps/effects plus all equipment stats/costs/drop rates remain open. No M4 gameplay source changes have been made. Implementation waits for user approval of the complete design.
