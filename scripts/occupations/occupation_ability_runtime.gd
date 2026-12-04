@@ -266,10 +266,14 @@ func _on_basic_hit(_target: Node3D, _amount: float) -> void:
 				_resonance_pulse_cooldown = 3.0
 
 
-func _on_activation(definition: AbilityDefinition, target: Node3D) -> void:
+	func _on_activation(definition: AbilityDefinition, target: Node3D) -> void:
 	if target == null and _combat != null:
 		target = _combat.current_target
 	var effective := _make_effective_definition(definition, target)
+	if is_instance_valid(target) and _distance_from_actor(target) > effective.range_meters:
+		target = null
+	if target == null and effective.range_meters > 0.0 and String(effective.effect_kind) in ["single", "line", "area", "step"]:
+		target = _acquire_ability_target(effective.range_meters)
 	ability_effect_requested.emit(effective, target)
 	var affected := 0
 	match String(effective.effect_kind):
@@ -279,7 +283,7 @@ func _on_activation(definition: AbilityDefinition, target: Node3D) -> void:
 			affected = _damage(target, effective)
 			if _occupation_id == 2 and effective.ability_id == &"shadow_bolt" and _valid_enemy(target):
 				if is_mastery_unlocked(0, 1):
-					affected += _apply_umbral_lance(target, effective.damage * 0.65)
+					affected += _apply_umbral_lance(target, effective.damage * 0.65, effective.range_meters)
 				if is_mastery_unlocked(0, 2):
 					affected += _apply_void_burst(target, effective.damage * 0.40, 1.5)
 		"area", "line":
@@ -379,7 +383,7 @@ func _make_effective_definition(definition: AbilityDefinition, target: Node3D = 
 
 
 func _damage(target: Node3D, definition: AbilityDefinition) -> int:
-	if not _valid_enemy(target):
+	if not _valid_enemy(target) or _distance_from_actor(target) > definition.range_meters:
 		return 0
 	var hp := target.get_node_or_null("HealthComponent") as HealthComponent
 	var damage_amount := definition.damage * get_ability_damage_multiplier(definition.ability_id, target)
@@ -410,7 +414,7 @@ func _damage_group(target: Node3D, definition: AbilityDefinition, line_only: boo
 	return count
 
 
-func _apply_umbral_lance(primary: Node3D, damage: float) -> int:
+func _apply_umbral_lance(primary: Node3D, damage: float, maximum_range: float) -> int:
 	if not _valid_enemy(primary) or damage <= 0.0:
 		return 0
 	var forward := primary.global_position - _actor.global_position
@@ -428,7 +432,7 @@ func _apply_umbral_lance(primary: Node3D, damage: float) -> int:
 		var offset := enemy.global_position - _actor.global_position
 		offset.y = 0.0
 		var distance := Vector2(offset.x, offset.z).length()
-		if distance <= primary_distance or distance > primary_distance + 8.0 or offset.normalized().dot(forward) < 0.90:
+		if distance <= primary_distance or distance > maximum_range or offset.normalized().dot(forward) < 0.90:
 			continue
 		if distance < best_distance:
 			best = enemy
@@ -485,6 +489,26 @@ func _step(target: Node3D, definition: AbilityDefinition) -> int:
 	if _occupation_id == 1 and is_mastery_unlocked(0, 3) and _health != null:
 		_health.set_damage_reduction(&"mastery_unseen_passage", 0.15, 1.5)
 	return 1
+
+
+func _acquire_ability_target(maximum_range: float) -> Node3D:
+	var best: Node3D
+	var best_distance := maximum_range
+	for candidate in get_tree().get_nodes_in_group("enemies"):
+		if not candidate is Node3D or not _valid_enemy(candidate as Node3D):
+			continue
+		var enemy := candidate as Node3D
+		var distance := _distance_from_actor(enemy)
+		if distance <= best_distance:
+			best = enemy
+			best_distance = distance
+	return best
+
+
+func _distance_from_actor(target: Node3D) -> float:
+	if not is_instance_valid(target) or _actor == null:
+		return INF
+	return Vector2(target.global_position.x - _actor.global_position.x, target.global_position.z - _actor.global_position.z).length()
 
 
 func _valid_enemy(target: Node3D) -> bool:
