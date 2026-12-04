@@ -170,7 +170,7 @@ Before mastery modifiers can be implemented, the base abilities must have reliab
 - critical-hit calculation and marked-target state;
 - Shadow Step's optional return leg and post-step effects.
 
-These are baseline ability behaviours, not node unlocks. Implementing them must not require the corresponding mastery node.
+The underlying systems must be functional and independently testable at baseline, but the following enhanced behaviours remain mastery-gated exactly as their node descriptions specify: Shadow Decoy deployment (Shadow Decoy), Phantom Return (Phantom Return), Binding Chains slow (Grasping Field), and collision-safe pull (Abyssal Pull). Baseline Shadow Step travel, Binding Chains damage/restraint, critical/mark state, Guardian Manifest and Shadow Wall must work without mastery. The node descriptions are authoritative for these four enhancements.
 
 Out of scope for this design:
 - changing the approved node names, branch labels, point costs or XP progression;
@@ -183,4 +183,4 @@ Out of scope for this design:
 
 The user approved the complete 36-node matrix and global effect rules by saying “proceed”. The cross-system interpretations in Section 2.1 are now part of the approved implementation contract. The baseline ability dependencies in Section 8 are prerequisites, not mastery unlocks.
 
-**Current status:** Approved design; all 36 node effects are represented in committed source. Godot verification is pending. Section 8's baseline-versus-node-gating conflict must be resolved before milestone closeout.
+**Current status:** Approved design; all 36 node effects are represented in committed source. Godot verification is pending. Section 8 was reconciled on 2026-12-04: core ability systems remain baseline; Shadow Decoy, Phantom Return, Grasping Field slow and Abyssal Pull remain node-gated enhancements.

@@ -246,7 +246,7 @@ Antigravity verified exact HEAD 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7 on Godo
 - Exclusions: no UI, save persistence, final balance pass, art/VFX/SFX, Android device or release claims.
 - Dependencies: M4-001A progression and M4-001B baseline are closed; use the approved matrix and DECISIONS.md as authority. No branch creation, force-push, legacy edits or main merge.
 - Acceptance: all 36 node effects work only when purchased; baseline ability functionality remains available without mastery; no cross-occupation effects; per-target/per-cast proc limits and boss resistance are tested; M1/M2/M3/M4 regression suites pass; exact Godot verification is recorded by Antigravity.
-- Current subtask: resolve the baseline-versus-mastery gating conflict in approved matrix Section 8, then run final source review and Antigravity verification.
+- Design conflict resolved by user on 2026-12-04: core ability systems remain baseline; Shadow Decoy deployment, Phantom Return, Grasping Field slow and Abyssal Pull are mastery-gated enhancements. Matrix and handoff updated. Current subtask: final source review and Antigravity verification.
 
 
 ### M4 Soul Binder source integration — in progress

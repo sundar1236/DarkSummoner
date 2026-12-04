@@ -38,7 +38,7 @@ All are authored but **not executed** by ChatGPT. Antigravity must run them on t
 
 ## Outstanding design clarification
 
-Approved matrix Section 8 and DECISIONS.md say Shadow Decoy behaviour, Shadow Step's optional return leg and post-step effects, and Binding Chains slow/pull are baseline behaviours—not mastery unlocks. The individual node descriptions in the same approved matrix assign Shadow Decoy, Phantom Return, Grasping Field slow and Abyssal Pull to mastery nodes. Current source follows the node-gated descriptions for those effects. **Do not close the milestone until the user resolves which rule is authoritative.**
+**Resolved by user on 2026-12-04:** core ability systems remain functional without mastery, while enhancements explicitly assigned to nodes remain gated. Shadow Decoy deployment requires Shadow Decoy; Phantom Return requires Phantom Return; Binding Chains slow requires Grasping Field; collision-safe pull requires Abyssal Pull. Baseline Shadow Step travel, Binding Chains damage/restraint, critical/mark foundations, Guardian Manifest and Shadow Wall remain available unmastered. Underlying decoy/control/return systems must remain independently testable. The node descriptions govern these four enhancements; Section 8 now states this distinction.
 
 ## Verification boundary
 
