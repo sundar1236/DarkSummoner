@@ -1,8 +1,10 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/player/dodge_controller.gd" id="2_dodge"]
 [ext_resource type="Script" path="res://scripts/input/player_input_adapter.gd" id="3_input"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="4_health"]
+[ext_resource type="Script" path="res://scripts/combat/player_combat_controller.gd" id="5_combat"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.4
@@ -51,3 +53,10 @@ script = ExtResource("2_dodge")
 
 [node name="LocalInputAdapter" type="Node" parent="."]
 script = ExtResource("3_input")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("4_health")
+max_health = 100.0
+
+[node name="PlayerCombatController" type="Node" parent="."]
+script = ExtResource("5_combat")

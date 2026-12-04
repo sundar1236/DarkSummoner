@@ -38,4 +38,16 @@ M2-001 — Combat and Enemies. Specification: [M2_COMBAT_ENEMIES_SPEC.md](M2_COM
 - Antigravity: Godot 4.7.2 import/static/editor/runtime verification, desktop/mobile builds, physical-device and release/export checks where available. Antigravity may implement only tasks requiring its local capabilities or when explicitly delegated.
 - ChatGPT reviews Antigravity's evidence, applies source corrections where possible and sends it for retesting.
 
-M2 is currently designed only. No M2 implementation code or Godot verification has been completed.
+M2-001 source implementation is now committed on the active branch. It is source-reviewed only; Godot import/parser/editor/runtime verification is pending Antigravity. See ACTIVE_TASK.md and TESTING_AND_VERIFICATION.md.
+
+
+## M2-001 — Combat and Enemies (source implementation)
+- Shared DamagePacket and HealthComponent contracts are implemented.
+- Player scene now includes 100 HP and an automatic combat component; player death stops movement and disables further combat.
+- Target acquisition selects the nearest living enemy in range with environment line-of-sight filtering and deterministic name tie-break; the temporary basic strike deals 10 Physical damage within 2.0 m at a provisional 0.8 s cooldown.
+- Greybox melee enemy uses 60 HP, 3.2 m/s chase, 9.0 m detection, 1.8 m attack range, 0.75 s telegraph, one discrete 10-damage strike and 0.8 s recovery. Enemy telegraph is a visible primitive ring.
+- Enemy/player groups and collision layers: layer 1 Environment, layer 2 Player, layer 4 Enemy; enemy mask 3 (Environment + Player), player mask remains Environment only.
+- Added a dedicated M2 arena with two enemies, touch controls and combat debug HUD; M1 arena remains available for regression. M2 arena is configured as startup scene.
+- Added M2 health-contract and scene-composition tests. Full combat timing/physics acceptance coverage remains pending Godot runtime verification and follow-up if needed.
+- No third-party assets, final art, occupation abilities, loot or progression were added.
+- **Verification status:** implemented and source-reviewed; not yet Godot static/editor/runtime verified. Android device and release export remain unverified.

@@ -19,16 +19,24 @@ extends CharacterBody3D
 var _input_adapter: PlayerInputAdapter = null
 var _camera_rig: Node3D = null
 var _facing_direction: Vector3 = Vector3.FORWARD
+var _health_component: HealthComponent = null
 
 
 func _ready() -> void:
 	floor_snap_length = 0.25
 	floor_max_angle = deg_to_rad(46.0)
 	floor_stop_on_slope = true
+	add_to_group("players")
+	_health_component = get_node_or_null("HealthComponent") as HealthComponent
 	_resolve_dependencies()
 
 
 func _physics_process(delta: float) -> void:
+	if _health_component != null and _health_component.is_dead:
+		velocity = Vector3.ZERO
+		_dodge_controller.step(delta)
+		move_and_slide()
+		return
 	var adapter: PlayerInputAdapter = get_input_adapter()
 	var move_input: Vector2 = adapter.get_move_vector()
 	var desired_dir: Vector3 = compute_camera_relative_direction(move_input)
@@ -117,6 +125,14 @@ func get_horizontal_speed() -> float:
 
 func get_facing_direction() -> Vector3:
 	return _facing_direction
+
+
+func face_toward(world_direction: Vector3) -> void:
+	var flat_direction := Vector3(world_direction.x, 0.0, world_direction.z)
+	if flat_direction.length_squared() < 0.0001:
+		return
+	_facing_direction = flat_direction.normalized()
+	_snap_visual_facing(_facing_direction)
 
 
 func _resolve_dependencies() -> void:

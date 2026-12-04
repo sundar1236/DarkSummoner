@@ -79,3 +79,15 @@
 
 ### Workflow
 Read `AGENTS.md`, `docs/PROJECT_RULES.md`, `docs/DECISIONS.md`, `docs/IMPLEMENTATION_STATUS.md`, this file and `docs/DEVELOPMENT_PLAN.md` before editing. ChatGPT is the primary source implementation owner when repository tools support the change. Antigravity owns Godot build/runtime/device/export verification and handles only work that requires capabilities beyond ChatGPT's available tools or is explicitly delegated. Do not create a branch, force-push, merge to `main`, or modify preserved legacy branches.
+
+
+## M2-001 — Combat and Enemies
+- Owner: ChatGPT (source implementation) → Antigravity (Godot verification)
+- Branch: `development/godot-4.7.2-foundation`
+- Base: `d5d73325b6a750dbe9f27f63df3489c0084cb5de`
+- Status: **Source implementation prepared and committed; Godot verification pending.**
+- Scope delivered: shared typed DamagePacket/HealthComponent; player health and death handling; nearest-valid-enemy targeting with range/line-of-sight filtering; automatic close-range greybox attacks; reusable melee enemy with IDLE/CHASE/TELEGRAPH/ATTACK/RECOVERY/DEAD states; one-shot attack activation; dodge protected-window integration; dedicated two-enemy M2 arena and debug overlay; health and scene-composition tests.
+- M1 regression arena remains present at `scenes/arenas/m1_test_arena.tscn`; M2 is the configured startup scene for this development milestone.
+- Verification by ChatGPT: source and scene wiring reviewed only. Godot import, parser/type checks, editor startup, automated execution, windowed runtime, Android and export verification have **not** been run here. Antigravity must run the exact Godot 4.7.2 verification suite and report evidence before M2 can be marked complete.
+- Known limitation: the automated M2 suite currently covers health contract and arena/component composition. Physics timing, target switching/occlusion, enemy state progression, exactly-once attack and dodge-boundary behaviour require Antigravity runtime tests and may need further automated assertions.
+- Handoff: pull the implementation commit on this branch, confirm clean working tree and exact HEAD, run M1 and M2 suites plus import/editor/windowed runtime checks, then return logs and observations. Do not change implementation unless a verified local-only blocker requires it.

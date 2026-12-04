@@ -1,6 +1,6 @@
 # M2-001 — Combat and Enemies Specification
 
-- Status: **Designed / ready for ChatGPT implementation**
+- Status: **Source implementation committed; Godot verification pending Antigravity**
 - Design and source implementation owner: ChatGPT (repository-accessible edits and source review).
 - Godot build, editor, runtime, device and release verification owner: Antigravity (only where tools/hardware are available). Antigravity also performs implementation work only when a required local/build capability is beyond ChatGPT's available tools, or when explicitly delegated.
 - Target branch: `development/godot-4.7.2-foundation`

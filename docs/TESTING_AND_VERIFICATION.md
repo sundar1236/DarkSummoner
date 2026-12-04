@@ -117,3 +117,22 @@ Performance targets are provisional until measured on real devices. Record frame
 - **Physical Android device:** Not tested (`Device-verified` = No; no device attached via `adb`). Touch controls, safe-area insets with real display cutouts, and Android orientation lock are verified via desktop simulation/headless+windowed event injection only.
 - **Physical gamepad hardware:** Not tested on physical hardware; left-stick input was verified via `InputEventJoypadMotion` injection against `InputMap`.
 - **Android APK / Gradle / Release validation:** Not performed (`Release-verified` = No); toolchain blockers documented under M0-001 remain unresolved.
+
+
+---
+
+## M2-001 — Combat and Enemies (2026-12-04 source handoff)
+
+- **Branch:** `development/godot-4.7.2-foundation`
+- **Implementation commit:** see branch history and M2 handoff in ACTIVE_TASK.md.
+- **Source review:** ChatGPT inspected M1 player/dodge/input/camera scripts, M1 scenes/tests, project settings and approved M2 specification before editing.
+- **Added automated test:** `tests/m2_combat_tests.gd` covers scene loading/composition, player/enemy group registration, health initialization, zero/negative damage rejection, positive damage, clamping, idempotent death and post-death damage rejection.
+- **Not executed in this environment:** Godot headless import, GDScript static/parser check, editor startup, M1/M2 test execution, windowed runtime, Android device test, APK/AAB export. No test pass is claimed for M2 yet.
+- **Required Antigravity commands (PowerShell; adjust executable path only):**
+  - `Godot_v4.7.2-stable_win64_console.exe --headless --path "F:\\test\\DarkSummoner" --import --quit`
+  - `Godot_v4.7.2-stable_win64_console.exe --headless --path "F:\\test\\DarkSummoner" --script "res://tests/m1_foundation_tests.gd"`
+  - `Godot_v4.7.2-stable_win64_console.exe --headless --path "F:\\test\\DarkSummoner" --script "res://tests/m2_combat_tests.gd"`
+  - `Godot_v4.7.2-stable_win64_console.exe --editor --quit --path "F:\\test\\DarkSummoner"`
+  - `Godot_v4.7.2-stable_win64.exe --path "F:\\test\\DarkSummoner" --quit-after 900`
+- **Outstanding runtime evidence:** nearest-target and target-loss switching; LOS occlusion; automatic attack cooldown and one-hit delivery; enemy chase/telegraph/attack/recovery; enemy death; dodge protected-window rejection and post-window acceptance; two-enemy stability; M1 regression. Capture logs/screenshots and exact assertions before promoting verification status.
+- **Platform limitations remain:** Android API 33+ physical device, Android export and Gradle toolchain remediation are not part of this M2 source commit and remain unverified.
