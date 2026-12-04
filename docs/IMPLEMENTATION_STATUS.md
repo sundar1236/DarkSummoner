@@ -106,7 +106,7 @@ M2-001 source implementation and desktop/device verification evidence are record
 
 ## M3-002 verification round 2 and fixes (2026-12-04)
 
-- Antigravity verified commit `730870d09411e007ff4a0264959c21a6e8875b` (reported exact HEAD: `730870d7d09411e007ff4a0264959c21a6e8875b`). Import and all three static checks passed with zero parser/type warnings.
+- Antigravity verified commit `730870d7d09411e007ff4a0264959c21a6e8875b`. Import and all three static checks passed with zero parser/type warnings.
 - M3-002 automated suite: 67 passed / 3 failed. The three failures shared one fixture defect: the synthetic HealthComponent child was not named, but the runtime resolves it by the node name `HealthComponent`.
 - M3-001 31/31, M2 17/17, M1 51/51, external M1/M2 probe 17/17 and Shadow Step collision/cooldown/energy probe 12/12 passed. Editor startup and M2 arena smoke also exited 0 with no parser/runtime errors.
 - Fixed the test fixture child name in `1934d8ce0e5f29bde63f52aa087b355c721f8941`.
