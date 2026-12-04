@@ -240,20 +240,18 @@ Antigravity verified exact HEAD 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7 on Godo
 - Owner: ChatGPT (source implementation, code review, automated test authoring and documentation); Antigravity (Godot 4.7.2 import/static/editor/runtime verification).
 - Branch: `development/godot-4.7.2-foundation`.
 - Base SHA: `dede514efc790656a75b2984da7c556b6ee2093b`.
-- Status: **In progress — shared combat-rule foundation started; complete node effects not yet implemented.**
+- Status: **All 36 node effects are committed in source; awaiting one design clarification and Godot verification.**
 - Scope: implement all 36 approved nodes for the selected occupation only; preserve sequential 1/2/2/4 costs and the 27-point tree; wire node-gated damage, range, radius, cooldown, energy, critical, healing, mitigation, finite ward/barrier, proc, control and decoy effects; add automated tests and update handoff/status docs.
 - Mandatory global caps: +30% mastery damage per ability; 20% combined cooldown efficiency; 15% mastery energy-cost reduction with round-up; 35% player incoming mitigation; 35% enemy outgoing reduction per attacker/target; 50% total critical chance with equipment contribution capped at 35%; Shadow Wall mastery barrier at most 20% max health.
 - Exclusions: no UI, save persistence, final balance pass, art/VFX/SFX, Android device or release claims.
 - Dependencies: M4-001A progression and M4-001B baseline are closed; use the approved matrix and DECISIONS.md as authority. No branch creation, force-push, legacy edits or main merge.
 - Acceptance: all 36 node effects work only when purchased; baseline ability functionality remains available without mastery; no cross-occupation effects; per-target/per-cast proc limits and boss resistance are tested; M1/M2/M3/M4 regression suites pass; exact Godot verification is recorded by Antigravity.
-- Current subtask: establish reusable combat-rule ceilings and damage ordering, then connect them to ability resource spending and enemy debuff calculations before wiring individual node effects.
+- Current subtask: resolve the baseline-versus-mastery gating conflict in approved matrix Section 8, then run final source review and Antigravity verification.
 
 
 ### M4 Soul Binder source integration — in progress
 
-- Shared combat-rule foundation committed in `240a3061cf5500191f2b8d022c8289553aedbc3a`; correction commit `980787bbcfb428a5f0732faa9a0e2fdcec2e8a8a`.
-- Soul Binder work wires Guardian Manifest ward lifecycle and duration, Soul Link healing, Shared Resolve/Soul Intercept mitigation, Resonant Bond, Spirit Call/Wraith Strike/Ancestral Ascendance modifiers, Focused Command cost reduction, Resonance Burst and Ancestral Chorus energy return.
-- This slice is still uncommitted and unverified pending source review and targeted tests.
+- Shared combat rules and all 12 Soul Binder node effects are committed. See `docs/M4_MASTERY_IMPLEMENTATION_HANDOFF.md` for source files, tests, global caps and verification instructions.
 
 
 ### Soul Binder mastery test handoff — 2026-12-04
@@ -267,11 +265,11 @@ Antigravity verified exact HEAD 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7 on Godo
 
 - Source wiring added for Shadow Step travel/return, Veil Dash, Unseen Passage, Marked Prey bonuses, Twin Execution/Final Severance damage, Weakness Exploit critical chance, Shadow Decoy, Veil Counter, Silent Field and Nightfall.
 - New suite: `tests/m4_shadow_assassin_mastery_tests.gd`.
-- Godot verification is pending; this source slice must not be treated as runtime-verified.
+- Source committed; Godot verification is pending.
 
 
 ### Shadow Mage mastery source and test handoff — 2026-12-04
 
 - Source wiring added for Shadow Bolt damage/range, Umbral Lance pierce, Void Burst splash, Eclipse Nova, Shadow Wall strength/duration, Phantom Spear retaliation and Binding Chains slow/pull/Null Zone/Abyssal Dominion.
 - New suite: `tests/m4_shadow_mage_mastery_tests.gd`.
-- Godot verification is pending; this suite and all existing regression suites must be run against the final integrated source HEAD.
+- Source committed; Godot verification is pending. Run this suite and all regressions against the latest handoff HEAD.
