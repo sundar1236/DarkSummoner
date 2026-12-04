@@ -337,3 +337,11 @@ Antigravity verified exact HEAD 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7 on Godo
 - Corrective commit `11b30df2c7f631ccac0adccfc139b3c05dd6baa2`: wire the mission reward transaction to the player's mastery runtime for complete rollback.
 - **Latest source HEAD:** `11b30df2c7f631ccac0adccfc139b3c05dd6baa2`.
 - Godot verification remains pending. Antigravity must test the exact latest HEAD, not an earlier commit.
+
+
+### Final source review corrections before verification — 2026-12-04
+
+- `7a000030ea140503f33df4de8047808ffa9d5887`: removed a duplicate local checkpoint definition binding found during read-back review.
+- `69a9b462da7c7034fdaf11ef244e3fcaef0cf2f5`: suppress occupation/mastery autosave callbacks while a campaign restore is in progress, preventing a partially restored state from being written.
+- **Latest verification target:** `69a9b462da7c7034fdaf11ef244e3fcaef0cf2f5`.
+- All M5 implementation and verification status remains pending Godot 4.7.2 testing by Antigravity.

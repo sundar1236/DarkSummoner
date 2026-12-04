@@ -236,3 +236,11 @@ M2-001 source implementation and desktop/device verification evidence are record
 - Latest source HEAD: `11b30df2c7f631ccac0adccfc139b3c05dd6baa2`.
 - Reward rollback now restores both progression XP/claim ledger and mastery points. Checkpoint activation requires a registered spawn marker. Save loading retries the backup when the primary save is malformed or fails payload validation.
 - Godot verification remains pending; no static/editor/runtime/device/release status is inferred.
+
+
+### Final source review corrections before verification — 2026-12-04
+
+- `7a000030ea140503f33df4de8047808ffa9d5887`: removed a duplicate local checkpoint definition binding found during read-back review.
+- `69a9b462da7c7034fdaf11ef244e3fcaef0cf2f5`: suppress occupation/mastery autosave callbacks while a campaign restore is in progress, preventing a partially restored state from being written.
+- **Latest verification target:** `69a9b462da7c7034fdaf11ef244e3fcaef0cf2f5`.
+- All M5 implementation and verification status remains pending Godot 4.7.2 testing by Antigravity.
