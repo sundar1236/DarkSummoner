@@ -195,3 +195,15 @@ M2-001 source implementation and desktop/device verification evidence are record
 - All 12 Shadow Mage node effects are wired in source alongside Soul Binder and Shadow Assassin. This includes the ranged spell pierce/splash effects, barrier and retaliation effects, and Binding Chains control enhancements.
 - New targeted suite: `tests/m4_shadow_mage_mastery_tests.gd`. It has not been run in Godot.
 - All 36 nodes are now represented in source; this remains **unverified** and is not a milestone closeout. Full regression, editor/runtime and behaviour-probe evidence are still required.
+
+
+### M4-001B full mastery integration — CLOSED (2026-12-04)
+
+- Exact verified branch/HEAD: `development/godot-4.7.2-foundation` / `80021003c853321fdb3a9caa89a69d23a05230d9`.
+- Godot 4.7.2.stable.official.ed1daf0bf on Windows 10.0.26300; NVIDIA GeForce GT 710; Vulkan 1.2.142 / Forward Mobile.
+- Headless import PASS; static checks 13/13; zero parser/type warnings.
+- Mastery suites 114/114; regression suites 239/239; combined 353/353 assertions passed.
+- Editor startup and windowed M2 arena smoke PASS; focused mastery runtime probe 69/69 PASS; zero warnings/errors.
+- Classification: **Static-checked, Editor-verified, Runtime-verified (Windows desktop)**.
+- Android physical-device and release/export verification are not claimed for M4-001B. Generated local `.gd.uid` files remain uncommitted.
+- Full verification evidence: `docs/M4_MASTERY_IMPLEMENTATION_HANDOFF.md`.
