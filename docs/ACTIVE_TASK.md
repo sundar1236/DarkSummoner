@@ -198,6 +198,17 @@ Read `AGENTS.md`, `docs/PROJECT_RULES.md`, `docs/DECISIONS.md`, `docs/IMPLEMENTA
 - Approval includes XP thresholds and chapter/optional XP budgets; mastery-point progression/respec rules; Soul Legacy proposal; four equipment slots; inventory, rarity and upgrade proposal; Ashen Marks/Echo Dust; guaranteed story equipment path and anti-grinding guardrails.
 - Remaining detailed design work: 36 individual mastery-node effects, final item catalogue/base stats, exact vendor prices and complete currency/material campaign totals.
 
+## M4-001B — Occupation Mastery Effect Design
+- Owner: ChatGPT (design/spec/docs); user (approval); Antigravity (later Godot verification).
+- Branch: `development/godot-4.7.2-foundation`.
+- Design document: [M4_MASTERY_EFFECT_MATRIX.md](M4_MASTERY_EFFECT_MATRIX.md).
+- Status: **Draft 0.1 complete — awaiting user approval. No mastery-effect source implementation authorised.**
+- Scope: define all 36 approved node names across the nine existing branches; specify effect values, triggers, stacking, caps, boss-control limits and baseline ability dependencies.
+- Locked structure: three branches × four sequential nodes per occupation; costs 1/2/2/4; 9 per branch; 27 for the full occupation tree. M4-001A provides one point per level (23 at Level 24; 28 at Level 29).
+- Design guardrails: abilities remain functional without mastery; no mastery node is a campaign gate; no cross-occupation purchases; explicit additive stacking; shared 20% cooldown-efficiency ceiling; no self-stacking barriers/control effects; bosses resist control; all occupations remain viable.
+- Acceptance: user explicitly approves the complete 36-node matrix and global rules before runtime implementation begins.
+- Next after approval: review baseline ability dependencies, then implement one complete mastery runtime/effect integration with automated tests in a separate commit. Antigravity verifies the exact commit.
+
 ## M4-001A — XP and Level-Up Contract
 - Owner: ChatGPT (implementation/source/tests/docs); Antigravity (Godot verification).
 - Branch: `development/godot-4.7.2-foundation`.
