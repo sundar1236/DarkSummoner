@@ -102,3 +102,13 @@ M2-001 source implementation and desktop/device verification evidence are record
 ### Follow-up correction
 - Review of the initial patch caught a malformed `id` dictionary entry after key quoting. All 12 kit entries now explicitly use `"id":` in commit `91b0d436b0d36dda3a7f6043f729ec999be39ee1`.
 - Latest source revision for Antigravity retest: `91b0d436b0d36dda3a7f6043f729ec999be39ee1`. No Godot verification is claimed.
+
+
+## M3-002 verification round 2 and fixes (2026-12-04)
+
+- Antigravity verified commit `730870d09411e007ff4a0264959c21a6e8875b` (reported exact HEAD: `730870d7d09411e007ff4a0264959c21a6e8875b`). Import and all three static checks passed with zero parser/type warnings.
+- M3-002 automated suite: 67 passed / 3 failed. The three failures shared one fixture defect: the synthetic HealthComponent child was not named, but the runtime resolves it by the node name `HealthComponent`.
+- M3-001 31/31, M2 17/17, M1 51/51, external M1/M2 probe 17/17 and Shadow Step collision/cooldown/energy probe 12/12 passed. Editor startup and M2 arena smoke also exited 0 with no parser/runtime errors.
+- Fixed the test fixture child name in `1934d8ce0e5f29bde63f52aa087b355c721f8941`.
+- Fixed Shadow Step wall-hit destination to retain the actor's current vertical coordinate in `b0dab17a686b574f0b3a9fb466c4f85de8533d6c`.
+- **Status: source corrected; M3-002 acceptance pending retest on latest revision.** Do not mark complete based on the prior 67/3 run.
