@@ -1,0 +1,2 @@
+# Antigravity Responsibilities
+Own local Godot editor work, implementation, imports and runtime/device tests. Read AGENTS.md and mandatory docs first. Work only on ACTIVE_TASK.md. Report exact versions, commands, test outcomes and blockers. Update status/handoff, commit and push before user switches back to ChatGPT. Never commit secrets, signing keys or credentials.
