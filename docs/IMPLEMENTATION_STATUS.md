@@ -31,7 +31,7 @@ Designed; Implemented; Static-checked; Editor-verified; Runtime-verified; Device
 - M3-001 source implementation is awaiting Godot verification; occupation-specific ability effects and UI remain unimplemented pending approved skill designs. M4 progression/equipment and M5 missions/save remain unimplemented.
 
 ## Current milestone state
-M2-001 — Combat and Enemies is complete for the current prototype scope, including repository-revision Android debug export and physical device install/launch verification. M3-001 — Occupation Selection and Ability Runtime Foundation is source-implemented; Antigravity verification is pending.
+M2-001 — Combat and Enemies is complete for the current prototype scope, including Android debug export and physical-device smoke verification. M3-001 and M3-002 are complete for their current Windows desktop prototype scopes; M3-002 Android device and release verification remain unverified.
 
 ## Ownership
 - ChatGPT: primary source implementation, source review, architecture decisions, repository documentation and commits/pushes where supported.
@@ -112,3 +112,15 @@ M2-001 source implementation and desktop/device verification evidence are record
 - Fixed the test fixture child name in `1934d8ce0e5f29bde63f52aa087b355c721f8941`.
 - Fixed Shadow Step wall-hit destination to retain the actor's current vertical coordinate in `b0dab17a686b574f0b3a9fb466c4f85de8533d6c`.
 - **Status: source corrected; M3-002 acceptance pending retest on latest revision.** Do not mark complete based on the prior 67/3 run.
+
+
+### M3-002 verification closeout (2026-12-04)
+- **Complete for desktop prototype scope** on verified HEAD `cf9ee235a63212b5716ac27a633de01eefa695a1` (before documentation-only closeout commits). Source fixes included: test fixture HealthComponent naming and Shadow Step Y preservation.
+- Godot 4.7.2.stable.official.ed1daf0bf / Windows 10.0.26300 / GeForce GT 710 / Vulkan 1.2.142 Forward Mobile.
+- Headless import and M3-002 static checks: PASS, exit 0, zero warnings/errors.
+- Suites: M3-002 70/70, M3-001 31/31, M2 17/17, M1 51/51; all zero failures, exit 0.
+- Shadow Step wall/height/energy/cooldown and real-enemy damage probe: 13/13, exit 0; player Y preserved at 0.000 and movement stopped before wall.
+- Editor startup and windowed M2 arena smoke: PASS, exit 0, zero warnings/errors. External M1/M2 behaviour probe: 17/17, exit 0.
+- Antigravity made no source modifications and committed nothing during verification. Fourteen generated local `.gd.uid` sidecars remain untracked and are not part of the source change.
+- **Classification:** Static-checked, Editor-verified, Runtime-verified (Windows desktop). M3-002 Android Device-verified = No; Release-verified = No. Android export/device and Gradle AAB/release signing were not rerun for this milestone.
+- Still outside scope: full summons/AI, real barrier/guard effects, enemy control AI, decoys/counters, mastery stat modifiers, touch UI, persistence, final balance and final presentation assets.
