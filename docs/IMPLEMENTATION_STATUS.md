@@ -207,3 +207,11 @@ M2-001 source implementation and desktop/device verification evidence are record
 - Classification: **Static-checked, Editor-verified, Runtime-verified (Windows desktop)**.
 - Android physical-device and release/export verification are not claimed for M4-001B. Generated local `.gd.uid` files remain uncommitted.
 - Full verification evidence: `docs/M4_MASTERY_IMPLEMENTATION_HANDOFF.md`.
+
+
+## M5-001 — Mission, Checkpoint and Campaign Save Foundation (design pending approval)
+
+- M4-001B full occupation mastery integration is closed for its Windows desktop verification scope: 353/353 automated assertions and a 69/69 focused runtime probe passed on the exact reported verification HEAD. Android device and release/export verification remain unclaimed.
+- The next roadmap milestone is M5 — Missions/Save. Draft task contract: [M5_MISSIONS_SAVE_SPEC.md](M5_MISSIONS_SAVE_SPEC.md).
+- The draft defines mission registry/lifecycle, event-driven objectives, first-clear XP transactions, checkpoint activation and versioned local save/load with atomic writes.
+- **No M5 gameplay source has been changed.** Five player-facing decisions remain open: save slot count, active-mission resume policy, checkpoint health restoration, death/objective reset behaviour, and manual-save availability. Implementation begins only after user approval.
