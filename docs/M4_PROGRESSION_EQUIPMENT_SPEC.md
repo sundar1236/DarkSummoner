@@ -1,6 +1,6 @@
 # M4 — Progression and Equipment Specification
 
-**Status:** Draft 0.2 — approved by user on 2026-12-04; M4-001A implementation active.  
+**Status:** Draft 0.2 — approved by user on 2026-12-04; M4-001A implementation and Windows desktop verification complete. M4-001B mastery-effect design is in review.  
 **Branch:** `development/godot-4.7.2-foundation`  
 **Design authority:** `docs/DECISIONS.md`  
 **Predecessor:** M3-002 (closed for Windows desktop prototype scope).
@@ -309,5 +309,11 @@ The user confirmed “all good” after reviewing Draft 0.2. Treat the Draft 0.2
 
 - Added a campaign XP/level component with the approved Level 1→30 thresholds, first-clear source claim protection, cumulative XP, overflow, cap handling and level-up signals.
 - Integrated level-up skill-point awards with the existing occupation mastery ledger. XP earned before the Chapter 2 occupation selection is banked; selecting an occupation must not reset those earned points.
-- Automated test authored at `tests/m4_001a_progression_tests.gd`. Godot import/static/runtime execution is pending Antigravity verification; no Godot pass is claimed here.
+- Automated test: `tests/m4_001a_progression_tests.gd`; Antigravity verified 38/38 tests on `d0380f6df96aa2e54be7b53b6713e0373912a728`. Headless import, changed-script static checks, M1–M3 regression suites, editor startup and windowed M2 arena smoke all passed. Android device/export and release verification remain unverified.
 - Persistence, mission-specific XP assignment and UI remain outside M4-001A.
+
+## 11. M4-001B mastery effect design
+
+- Design-only proposal is maintained in `docs/M4_MASTERY_EFFECT_MATRIX.md` (Draft 0.1; awaiting user approval).
+- The proposal covers all 36 nodes, per-node effect values and triggers, additive stacking/caps, boss-control limits and baseline ability dependencies.
+- No mastery effect source implementation is authorised until the user approves the complete matrix.
