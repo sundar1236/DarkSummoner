@@ -14,6 +14,7 @@ func configure(save_manager: SaveManager) -> void:
 
 func register_checkpoints(definitions: Array[CheckpointDefinition]) -> bool:
 	_definitions.clear()
+	_spawn_markers.clear()
 	for definition in definitions:
 		if definition == null or not definition.is_valid() or _definitions.has(definition.checkpoint_id):
 			_definitions.clear()

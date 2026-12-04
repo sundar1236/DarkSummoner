@@ -7,7 +7,7 @@ func _init() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
-	var runtime := root.get_node_or_null("CampaignRuntime")
+	var runtime := root.get_node_or_null("CampaignRuntime") as CampaignRuntimeController
 	_check(runtime != null, "CampaignRuntime autoload is present")
 	if runtime == null:
 		_finish()

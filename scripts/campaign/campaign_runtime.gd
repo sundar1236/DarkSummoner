@@ -1,3 +1,4 @@
+class_name CampaignRuntimeController
 extends Node
 ## Persistent campaign orchestration for save restore and checkpoint death recovery.
 ## Add checkpoint definitions here as new campaign scenes are authored.
