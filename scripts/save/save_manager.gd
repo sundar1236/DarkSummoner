@@ -13,6 +13,7 @@ var _mastery: OccupationAbilityRuntime
 var _missions: MissionManager
 var _checkpoints: CheckpointManager
 var _restore_applied := false
+var _is_restoring := false
 
 func configure(progression: CharacterProgression, occupation: OccupationController, mastery: OccupationAbilityRuntime, missions: MissionManager, checkpoints: CheckpointManager) -> void:
 	_progression = progression
@@ -26,10 +27,12 @@ func configure(progression: CharacterProgression, occupation: OccupationControll
 		_mastery.mastery_node_unlocked.connect(_on_mastery_node_unlocked)
 
 func _on_occupation_selected(_definition: OccupationDefinition) -> void:
-	save_campaign()
+	if not _is_restoring:
+		save_campaign()
 
 func _on_mastery_node_unlocked(_node_id: StringName, _branch: int, _node: int) -> void:
-	save_campaign()
+	if not _is_restoring:
+		save_campaign()
 
 func save_campaign() -> bool:
 	if not _ready_to_save():
@@ -76,15 +79,10 @@ func load_campaign() -> bool:
 		parsed = _read_save(save_path + BACKUP_SUFFIX)
 	if parsed.is_empty() or not _validate_payload(parsed):
 		return false
-	if not _progression.restore_campaign_state(parsed["progression"]):
-		return false
-	if not _occupation.restore_campaign_state(parsed["occupation"]):
-		return false
-	if not _mastery.restore_campaign_state(parsed["mastery"]):
-		return false
-	if not _missions.restore_campaign_state(parsed["missions"]):
-		return false
-	if not _checkpoints.restore_campaign_state(parsed["checkpoint"]):
+	_is_restoring = true
+	var restored := _progression.restore_campaign_state(parsed["progression"]) 		and _occupation.restore_campaign_state(parsed["occupation"]) 		and _mastery.restore_campaign_state(parsed["mastery"]) 		and _missions.restore_campaign_state(parsed["missions"]) 		and _checkpoints.restore_campaign_state(parsed["checkpoint"])
+	_is_restoring = false
+	if not restored:
 		return false
 	_restore_applied = true
 	return true
