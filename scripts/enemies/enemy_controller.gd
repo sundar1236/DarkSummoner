@@ -216,9 +216,19 @@ func _resolve_attack_once() -> void:
 	if is_instance_valid(target) and _distance_to_target() <= attack_range + 0.25:
 		var hp := target.get_node_or_null("HealthComponent") as HealthComponent
 		var dodge := target.get_node_or_null("DodgeController") as DodgeController
-		if hp != null and not hp.is_dead and (dodge == null or not dodge.is_protected_window_active()):
-			var outgoing_damage := attack_damage * (1.0 - get_outgoing_damage_reduction(target))
-			did_hit = hp.apply_damage(DamagePacket.new(outgoing_damage, DamagePacket.DamageType.PHYSICAL, self))
+		if hp != null and not hp.is_dead:
+			if dodge != null and dodge.is_protected_window_active():
+				var mastery_runtime := target.get_node_or_null("OccupationAbilityRuntime") as OccupationAbilityRuntime
+				if mastery_runtime != null:
+					mastery_runtime.grant_dodge_counter()
+			else:
+				var outgoing_reduction := get_outgoing_damage_reduction(target)
+				var mastery_runtime := target.get_node_or_null("OccupationAbilityRuntime") as OccupationAbilityRuntime
+				if mastery_runtime != null:
+					outgoing_reduction += mastery_runtime.get_incoming_damage_reduction(self)
+				outgoing_reduction = minf(outgoing_reduction, MasteryCombatRules.ENEMY_OUTGOING_REDUCTION_CAP)
+				var outgoing_damage := attack_damage * (1.0 - outgoing_reduction)
+				did_hit = hp.apply_damage(DamagePacket.new(outgoing_damage, DamagePacket.DamageType.PHYSICAL, self))
 	attack_resolved.emit(did_hit)
 func _distance_to_target() -> float:
 	return _distance_to(target) if is_instance_valid(target) else INF

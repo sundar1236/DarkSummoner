@@ -17,12 +17,14 @@ var cooldown_remaining: float = 0.0
 var _actor: CharacterBody3D
 var _health: HealthComponent
 var _dodge: DodgeController
+var _occupation_runtime: OccupationAbilityRuntime
 
 
 func _ready() -> void:
 	_actor = get_parent() as CharacterBody3D
 	_health = _actor.get_node_or_null("HealthComponent") as HealthComponent
 	_dodge = _actor.get_node_or_null("DodgeController") as DodgeController
+	_occupation_runtime = _actor.get_node_or_null("OccupationAbilityRuntime") as OccupationAbilityRuntime
 	if _health != null:
 		_health.died.connect(_on_actor_died)
 
@@ -105,12 +107,17 @@ func _execute_basic_attack() -> void:
 		attack_missed.emit(target)
 		return
 	var damage_amount := attack_damage
+	if _occupation_runtime != null:
+		damage_amount *= _occupation_runtime.get_basic_attack_damage_multiplier(target)
 	var state_runtime := _actor.get_node_or_null("AbilityStateRuntime") as AbilityStateRuntime
 	if state_runtime != null:
-		var chance := state_runtime.get_total_critical_chance(0.0, 0.0, 0.0)
-		damage_amount = state_runtime.calculate_critical_damage(attack_damage, chance, 1.5, randf())
+		var mastery_crit := _occupation_runtime.get_critical_chance_bonus(target) if _occupation_runtime != null else 0.0
+		var chance := state_runtime.get_total_critical_chance(0.0, 0.0, mastery_crit)
+		damage_amount = state_runtime.calculate_critical_damage(damage_amount, chance, 1.5, randf())
 	var packet := DamagePacket.new(damage_amount, DamagePacket.DamageType.PHYSICAL, _actor)
 	if health.apply_damage(packet):
+		if _occupation_runtime != null:
+			_occupation_runtime.on_basic_attack_hit(target)
 		attack_hit.emit(target, damage_amount)
 	else:
 		attack_missed.emit(target)

@@ -20,6 +20,8 @@ var _input_adapter: PlayerInputAdapter = null
 var _camera_rig: Node3D = null
 var _facing_direction: Vector3 = Vector3.FORWARD
 var _health_component: HealthComponent = null
+var _temporary_speed_multiplier := 1.0
+var _temporary_speed_remaining := 0.0
 
 
 func _ready() -> void:
@@ -32,6 +34,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_temporary_speed_remaining = maxf(_temporary_speed_remaining - delta, 0.0)
+	if _temporary_speed_remaining <= 0.0:
+		_temporary_speed_multiplier = 1.0
 	if _health_component != null and _health_component.is_dead:
 		velocity = Vector3.ZERO
 		_dodge_controller.step(delta)
@@ -53,7 +58,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = dodge_vel.x
 		velocity.z = dodge_vel.z
 	else:
-		var target_xz: Vector2 = Vector2(desired_dir.x, desired_dir.z) * move_speed
+		var target_xz: Vector2 = Vector2(desired_dir.x, desired_dir.z) * get_current_move_speed()
 		var current_xz: Vector2 = Vector2(velocity.x, velocity.z)
 		var rate: float = acceleration if desired_dir.length_squared() > 0.0001 else deceleration
 		var next_xz: Vector2 = current_xz.move_toward(target_xz, rate * delta)
@@ -117,6 +122,17 @@ func set_camera_rig(camera_rig: Node3D) -> void:
 
 func get_dodge_controller() -> DodgeController:
 	return _dodge_controller
+
+
+func apply_temporary_move_speed_multiplier(multiplier: float, duration: float) -> void:
+	if not is_finite(multiplier) or not is_finite(duration) or multiplier <= 1.0 or duration <= 0.0:
+		return
+	_temporary_speed_multiplier = maxf(_temporary_speed_multiplier, multiplier)
+	_temporary_speed_remaining = maxf(_temporary_speed_remaining, duration)
+
+
+func get_current_move_speed() -> float:
+	return move_speed * _temporary_speed_multiplier
 
 
 func get_horizontal_speed() -> float:

@@ -32,6 +32,8 @@ var _resonant_bond_remaining := 0.0
 var _resonant_bond_ready := false
 var _resonance_basic_hits := 0
 var _resonance_pulse_cooldown := 0.0
+var _veil_counter_remaining := 0.0
+var _veil_counter_cooldown := 0.0
 var _occupation_id := -1
 var _points := 0
 var _spent := 0
@@ -61,6 +63,8 @@ func _process(delta: float) -> void:
 	if _resonant_bond_remaining <= 0.0:
 		_resonant_bond_ready = false
 	_resonance_pulse_cooldown = maxf(_resonance_pulse_cooldown - delta, 0.0)
+	_veil_counter_remaining = maxf(_veil_counter_remaining - delta, 0.0)
+	_veil_counter_cooldown = maxf(_veil_counter_cooldown - delta, 0.0)
 
 
 func grant_skill_points(amount: int) -> bool:
@@ -103,6 +107,52 @@ func _on_guardian_manifest_changed(active: bool) -> void:
 		return
 	_health.set_damage_reduction(&"mastery_shared_resolve", 0.08 if active and is_mastery_unlocked(0, 1) else 0.0)
 	_health.set_damage_reduction(&"mastery_soul_intercept", 0.10 if active and is_mastery_unlocked(2, 1) else 0.0)
+
+func get_basic_attack_damage_multiplier(target: Node3D) -> float:
+	var bonus := 0.0
+	if _occupation_id == 1 and is_mastery_unlocked(1, 0) and _is_marked_target(target):
+		bonus += 0.08
+	if _occupation_id == 1 and is_mastery_unlocked(2, 1) and _veil_counter_remaining > 0.0:
+		bonus += 0.20
+	var contributions: Array[float] = [bonus]
+	return 1.0 + MasteryCombatRules.get_ability_mastery_damage_bonus(contributions)
+
+
+func on_basic_attack_hit(_target: Node3D) -> void:
+	if _occupation_id == 1 and is_mastery_unlocked(2, 1) and _veil_counter_remaining > 0.0:
+		_veil_counter_remaining = 0.0
+		_abilities.add_energy(5.0)
+
+
+func _is_marked_target(target: Node3D) -> bool:
+	return is_instance_valid(target) and target is EnemyController and (target as EnemyController).is_marked
+
+
+func get_critical_chance_bonus(target: Node3D) -> float:
+	if _occupation_id == 1 and is_mastery_unlocked(1, 2) and _is_marked_target(target):
+		return 0.10
+	return 0.0
+
+
+func grant_dodge_counter() -> void:
+	if _occupation_id != 1 or not is_mastery_unlocked(2, 1) or _veil_counter_cooldown > 0.0:
+		return
+	_veil_counter_remaining = 3.0
+	_veil_counter_cooldown = 4.0
+
+
+func get_incoming_damage_reduction(attacker: Node3D) -> float:
+	if _occupation_id != 1 or not is_mastery_unlocked(2, 2) or not is_instance_valid(attacker):
+		return 0.0
+	for candidate in get_tree().get_nodes_in_group("decoys"):
+		if not candidate is Node3D or not is_instance_valid(candidate):
+			continue
+		var decoy := candidate as Node3D
+		var distance := Vector2(attacker.global_position.x - decoy.global_position.x, attacker.global_position.z - decoy.global_position.z).length()
+		if distance <= 3.0:
+			return 0.05 if attacker is EnemyController and (attacker as EnemyController).is_boss else 0.10
+	return 0.0
+
 
 func get_mastery_branch_names() -> Array:
 	return BRANCHES[_occupation_id].duplicate() if _occupation_id >= 0 else []
@@ -185,7 +235,7 @@ func _on_basic_hit(_target: Node3D, _amount: float) -> void:
 func _on_activation(definition: AbilityDefinition, target: Node3D) -> void:
 	if target == null and _combat != null:
 		target = _combat.current_target
-	var effective := _make_effective_definition(definition)
+	var effective := _make_effective_definition(definition, target)
 	ability_effect_requested.emit(effective, target)
 	var affected := 0
 	match String(effective.effect_kind):
@@ -215,7 +265,7 @@ func _on_activation(definition: AbilityDefinition, target: Node3D) -> void:
 	ability_effect_resolved.emit(effective.ability_id, affected)
 
 
-func _make_effective_definition(definition: AbilityDefinition) -> AbilityDefinition:
+func _make_effective_definition(definition: AbilityDefinition, target: Node3D = null) -> AbilityDefinition:
 	var effective := definition.duplicate() as AbilityDefinition
 	if effective == null:
 		return definition
@@ -240,8 +290,25 @@ func _make_effective_definition(definition: AbilityDefinition) -> AbilityDefinit
 					effective.radius += 0.5
 				if is_mastery_unlocked(2, 3):
 					bonus += 0.15
-		var bonuses: Array[float] = [bonus]
-		effective.damage *= 1.0 + MasteryCombatRules.get_ability_mastery_damage_bonus(bonuses)
+	if _occupation_id == 1:
+		if is_mastery_unlocked(1, 0) and _is_marked_target(target):
+			bonus += 0.08
+		match effective.ability_id:
+			&"shadow_step":
+				if is_mastery_unlocked(0, 0):
+					effective.range_meters += 1.0
+			&"twin_execution":
+				if is_mastery_unlocked(1, 1) and _is_marked_target(target):
+					bonus += 0.15
+				if is_mastery_unlocked(1, 3) and _is_marked_target(target):
+					var target_health := target.get_node_or_null("HealthComponent") as HealthComponent
+					if target_health != null and target_health.current_health / target_health.max_health <= 0.25:
+						bonus += 0.20
+		var assassin_bonuses: Array[float] = [bonus]
+		effective.damage *= 1.0 + MasteryCombatRules.get_ability_mastery_damage_bonus(assassin_bonuses)
+	elif _occupation_id == 0:
+		var binder_bonuses: Array[float] = [bonus]
+		effective.damage *= 1.0 + MasteryCombatRules.get_ability_mastery_damage_bonus(binder_bonuses)
 	return effective
 
 
@@ -268,7 +335,11 @@ func _damage_group(target: Node3D, definition: AbilityDefinition, line_only: boo
 		else:
 			inside = inside and Vector2(enemy.global_position.x - centre.x, enemy.global_position.z - centre.z).length() <= definition.radius
 		if inside:
-			count += _damage(enemy, definition)
+			var hit_count := _damage(enemy, definition)
+			count += hit_count
+			if hit_count > 0 and _occupation_id == 1 and definition.ability_id == &"thousandfold_eclipse" and is_mastery_unlocked(2, 3) and enemy is EnemyController:
+				var controller := enemy as EnemyController
+				controller.apply_outgoing_damage_reduction(_actor, &"mastery_nightfall", 0.15 if not controller.is_boss else 0.075, 3.0 if not controller.is_boss else 1.5)
 	return count
 
 
@@ -280,7 +351,10 @@ func _step(target: Node3D, definition: AbilityDefinition) -> int:
 	if direction.length_squared() < 0.001:
 		return 0
 	direction = direction.normalized()
-	var destination := _actor.global_position + direction * minf(definition.range_meters, 5.0)
+	var maximum_step_distance := 5.0
+	if _occupation_id == 1 and is_mastery_unlocked(0, 0):
+		maximum_step_distance = 6.0
+	var destination := _actor.global_position + direction * minf(definition.range_meters, maximum_step_distance)
 	var query := PhysicsRayQueryParameters3D.create(_actor.global_position + Vector3.UP * 0.5, destination + Vector3.UP * 0.5, 1)
 	query.exclude = [_actor.get_rid()]
 	var hit := _actor.get_world_3d().direct_space_state.intersect_ray(query)
@@ -291,8 +365,12 @@ func _step(target: Node3D, definition: AbilityDefinition) -> int:
 	_actor.global_position = destination
 	if _state_runtime != null:
 		_state_runtime.record_shadow_step(origin, destination)
-		if _unlocked.has("2:0"):
+		if _occupation_id == 1 and is_mastery_unlocked(2, 0):
 			_state_runtime.spawn_shadow_decoy()
+	if _occupation_id == 1 and is_mastery_unlocked(2, 1) and _actor is PlayerController:
+		(_actor as PlayerController).apply_temporary_move_speed_multiplier(1.15, 2.0)
+	if _occupation_id == 1 and is_mastery_unlocked(0, 3) and _health != null:
+		_health.set_damage_reduction(&"mastery_unseen_passage", 0.15, 1.5)
 	return 1
 
 
