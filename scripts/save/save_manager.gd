@@ -20,6 +20,16 @@ func configure(progression: CharacterProgression, occupation: OccupationControll
 	_mastery = mastery
 	_missions = missions
 	_checkpoints = checkpoints
+	if not _occupation.occupation_selected.is_connected(_on_occupation_selected):
+		_occupation.occupation_selected.connect(_on_occupation_selected)
+	if not _mastery.mastery_node_unlocked.is_connected(_on_mastery_node_unlocked):
+		_mastery.mastery_node_unlocked.connect(_on_mastery_node_unlocked)
+
+func _on_occupation_selected(_definition: OccupationDefinition) -> void:
+	save_campaign()
+
+func _on_mastery_node_unlocked(_node_id: StringName, _branch: int, _node: int) -> void:
+	save_campaign()
 
 func save_campaign() -> bool:
 	if not _ready_to_save():
@@ -62,7 +72,7 @@ func load_campaign() -> bool:
 	if _restore_applied or not _ready_to_save():
 		return false
 	var parsed := _read_save(save_path)
-	if parsed.is_empty():
+	if parsed.is_empty() or not _validate_payload(parsed):
 		parsed = _read_save(save_path + BACKUP_SUFFIX)
 	if parsed.is_empty() or not _validate_payload(parsed):
 		return false

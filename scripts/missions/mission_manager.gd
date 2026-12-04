@@ -88,6 +88,7 @@ func complete_active_mission() -> bool:
 	var mission_id := _active_mission_id
 	var definition: MissionDefinition = _definitions[mission_id]
 	var xp_before := _progression.export_campaign_state()
+	var mastery_before := _mastery_state_snapshot()
 	var mission_before: Dictionary = _progress[mission_id].duplicate(true)
 	if definition.first_clear_xp > 0 and not _progression.claim_xp(StringName("mission:%s" % mission_id), definition.first_clear_xp):
 		return false
@@ -96,6 +97,7 @@ func complete_active_mission() -> bool:
 	_refresh_available_states()
 	if _save_manager != null and not _save_manager.save_campaign():
 		_progression.restore_campaign_state(xp_before)
+		_restore_mastery_snapshot(mastery_before)
 		_progress[mission_id] = mission_before
 		_active_mission_id = mission_id
 		_refresh_available_states()
@@ -108,12 +110,21 @@ func claim_discovery_reward(discovery_id: StringName, amount: int) -> bool:
 	if discovery_id == &"" or amount <= 0 or _progression == null:
 		return false
 	var before := _progression.export_campaign_state()
+	var mastery_before := _mastery_state_snapshot()
 	if not _progression.claim_xp(StringName("discovery:%s" % discovery_id), amount):
 		return false
 	if _save_manager != null and not _save_manager.save_campaign():
 		_progression.restore_campaign_state(before)
+		_restore_mastery_snapshot(mastery_before)
 		return false
 	return true
+
+func _mastery_state_snapshot() -> Dictionary:
+	return _mastery.export_campaign_state() if _mastery != null else {}
+
+func _restore_mastery_snapshot(data: Dictionary) -> void:
+	if _mastery != null and not data.is_empty():
+		_mastery.restore_campaign_state(data)
 
 func export_campaign_state() -> Dictionary:
 	var missions: Dictionary = {}

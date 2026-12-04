@@ -39,6 +39,10 @@ func resolve_last_spawn_transform() -> Transform3D:
 func activate_checkpoint(checkpoint_id: StringName) -> bool:
 	if not _definitions.has(checkpoint_id):
 		return false
+	var definition: CheckpointDefinition = _definitions[checkpoint_id]
+	var marker_key := String("%s:%s" % [checkpoint_id, definition.spawn_id])
+	if not _spawn_markers.has(marker_key) or not is_instance_valid(_spawn_markers[marker_key]):
+		return false
 	var previous := export_campaign_state()
 	var definition: CheckpointDefinition = _definitions[checkpoint_id]
 	last_checkpoint_id = checkpoint_id
