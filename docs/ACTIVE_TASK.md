@@ -191,14 +191,19 @@ Read `AGENTS.md`, `docs/PROJECT_RULES.md`, `docs/DECISIONS.md`, `docs/IMPLEMENTA
 ---
 
 ## M4-001 — Progression and Equipment Design Audit
-- Owner: ChatGPT (design audit, specification and documentation); user (design approval); Antigravity (later Godot verification after implementation).
+- Owner: ChatGPT (design/spec/docs); user (approval); Antigravity (later verification).
 - Branch: `development/godot-4.7.2-foundation`.
-- Base: `789f98ca69f8b944f50fd5ad08d4fbd8e6dbf8b9` (M3-002 documentation closeout).
-- Status: **In progress — design phase only. No M4 gameplay source changes are authorised yet.**
+- Status: **Complete — Draft 0.2 approved by the user on 2026-12-04.**
 - Spec: [M4_PROGRESSION_EQUIPMENT_SPEC.md](M4_PROGRESSION_EQUIPMENT_SPEC.md).
-- Scope: character XP/level curve and rewards; one skill point per level-up; occupation mastery progression; Soul Legacy; equipment slots/items/upgrades; mission, exploration and boss reward distribution.
-- Locked inputs: level cap 30; main-story XP 11,155 → Level 24; optional XP 4,875; full-campaign XP 16,030 → Level 29; 1 skill point per level-up; 3 mastery branches × 4 nodes with 1/2/2/4 costs; campaign completion must not require optional grinding.
-- Open inputs: exact per-level XP thresholds and per-mission allocations; Soul Legacy mechanics/values/caps; final equipment slot names and item taxonomy; rarity, attributes, upgrade costs/materials, drop rates, currencies and reward quantities; mastery node effects.
-- Constraints: four equipment slots are still a proposal in DECISIONS.md, not a final approved contract. Do not treat any open value as approved. Do not alter M3-002 prototype ability values as part of M4 design. Save persistence/checkpoint integration remains M5 unless separately approved.
-- Acceptance: produce a mathematically consistent complete progression/equipment/reward design preserving approved XP milestones and campaign viability; explicitly label all proposals; obtain user approval before gameplay implementation.
-- Next action: prepare the detailed M4 design proposal for review. No branch creation, force-push, merge to main, or legacy branch edits.
+- Approval includes XP thresholds and chapter/optional XP budgets; mastery-point progression/respec rules; Soul Legacy proposal; four equipment slots; inventory, rarity and upgrade proposal; Ashen Marks/Echo Dust; guaranteed story equipment path and anti-grinding guardrails.
+- Remaining detailed design work: 36 individual mastery-node effects, final item catalogue/base stats, exact vendor prices and complete currency/material campaign totals.
+
+## M4-001A — XP and Level-Up Contract
+- Owner: ChatGPT (implementation/source/tests/docs); Antigravity (Godot verification).
+- Branch: `development/godot-4.7.2-foundation`.
+- Base: latest approved documentation commit before implementation.
+- Status: **In progress — implementation and automated tests.**
+- Scope: approved Level 1→30 XP thresholds; cumulative XP and overflow; Level 30 cap; first-clear XP claim protection; one mastery point per level gained integrated with the existing `OccupationAbilityRuntime` ledger.
+- Exclusions: mission-specific XP allocation, save persistence (M5), UI, mastery-node effects, Soul Legacy runtime, equipment/inventory and economy runtime.
+- Acceptance: 11,155 XP → Level 24; 16,030 XP → Level 29; 1,200 additional XP → Level 30; correct overflow/point awards/cap/duplicate claim protection; existing M3 mastery purchase behavior remains intact.
+- Verification: Antigravity must run Godot import, static checks, M4 tests and M1–M3 regression suites on the exact implementation commit. ChatGPT does not claim local Godot verification.
