@@ -164,7 +164,7 @@ Read `AGENTS.md`, `docs/PROJECT_RULES.md`, `docs/DECISIONS.md`, `docs/IMPLEMENTA
 
 ## M3-002 corrective verification round 2 (2026-12-04)
 
-- Antigravity verified target HEAD `730870d7d09411e007ff4a0264959c21a6e8875b` on Godot 4.7.2.2? No: exact version `4.7.2.stable.official.ed1daf0bf`, Windows 10.0.26300, NVIDIA GeForce GT 710, Vulkan 1.2.142 / Forward Mobile.
+- Antigravity verified target HEAD `730870d7d09411e007ff4a0264959c21a6e8875b` on Godot `4.7.2.stable.official.ed1daf0bf`, Windows 10.0.26300, NVIDIA GeForce GT 710, Vulkan 1.2.142 / Forward Mobile.
 - Import and all three requested `--check-only` checks passed with exit 0 and no parser/type warnings.
 - M3-002 suite failed: 67 passed / 3 failed (exit 1). All three failures were synthetic test fixture setup: the child HealthComponent was unnamed, while runtime lookup expects the child name `HealthComponent`.
 - Regression suites passed: M3-001 31/31, M2 17/17, M1 51/51. Editor startup, windowed M2 arena smoke, external M1/M2 behaviour probe 17/17 and Shadow Step wall/cooldown/energy probe 12/12 all passed.
