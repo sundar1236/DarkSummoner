@@ -160,3 +160,15 @@ Read `AGENTS.md`, `docs/PROJECT_RULES.md`, `docs/DECISIONS.md`, `docs/IMPLEMENTA
 ### Follow-up correction
 - A source review of the first dictionary-key patch found that the `id` field label had been dropped from each dictionary literal. Corrected all 12 entries to use explicit `"id":` keys in commit `91b0d436b0d36dda3a7f6043f729ec999be39ee1`.
 - **Latest corrective source SHA:** `91b0d436b0d36dda3a7f6043f729ec999be39ee1`. This supersedes the earlier syntax-fix commit for retesting. Godot verification remains pending.
+
+
+## M3-002 corrective verification round 2 (2026-12-04)
+
+- Antigravity verified target HEAD `730870d7d09411e007ff4a0264959c21a6e8875b` on Godot 4.7.2.2? No: exact version `4.7.2.stable.official.ed1daf0bf`, Windows 10.0.26300, NVIDIA GeForce GT 710, Vulkan 1.2.142 / Forward Mobile.
+- Import and all three requested `--check-only` checks passed with exit 0 and no parser/type warnings.
+- M3-002 suite failed: 67 passed / 3 failed (exit 1). All three failures were synthetic test fixture setup: the child HealthComponent was unnamed, while runtime lookup expects the child name `HealthComponent`.
+- Regression suites passed: M3-001 31/31, M2 17/17, M1 51/51. Editor startup, windowed M2 arena smoke, external M1/M2 behaviour probe 17/17 and Shadow Step wall/cooldown/energy probe 12/12 all passed.
+- Shadow Step probe found a minor vertical hop on wall collision because the ray hit point's Y coordinate was copied to the actor destination. Corrected by preserving the actor's existing Y coordinate after horizontal collision adjustment.
+- Source corrections pushed: `1934d8ce0e5f29bde63f52aa087b355c721f8941` names the synthetic test child `HealthComponent`; `b0dab17a686b574f0b3a9fb466c4f85de8533d6c` preserves player height during Shadow Step wall collision.
+- Latest source revision: `b0dab17a686b574f0b3a9fb466c4f85de8533d6c`. **M3-002 remains open pending rerun of the M3-002 suite and regression/editor smoke checks on this exact revision.**
+- Godot generated 14 local `.gd.uid` sidecars during the reported verification. They were not source changes and must not be committed as part of this correction.
