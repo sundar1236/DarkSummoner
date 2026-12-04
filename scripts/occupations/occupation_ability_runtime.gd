@@ -356,11 +356,8 @@ func _make_effective_definition(definition: AbilityDefinition, target: Node3D = 
 					var target_health := target.get_node_or_null("HealthComponent") as HealthComponent
 					if target_health != null and target_health.current_health / target_health.max_health <= 0.25:
 						bonus += 0.20
-		var assassin_bonuses: Array[float] = [bonus]
-		effective.damage *= 1.0 + MasteryCombatRules.get_ability_mastery_damage_bonus(assassin_bonuses)
-	elif _occupation_id == 0:
-		var binder_bonuses: Array[float] = [bonus]
-		effective.damage *= 1.0 + MasteryCombatRules.get_ability_mastery_damage_bonus(binder_bonuses)
+	var mastery_bonuses: Array[float] = [bonus]
+	effective.damage *= 1.0 + MasteryCombatRules.get_ability_mastery_damage_bonus(mastery_bonuses)
 	return effective
 
 
