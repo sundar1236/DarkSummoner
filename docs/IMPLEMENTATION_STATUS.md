@@ -2,36 +2,33 @@
 Updated: 2026-12-04
 
 ## Current state
-Milestone M0 — Project Foundation (`M0-001`) complete on branch `development/godot-4.7.2-foundation`.
-Godot `4.7.2.stable.official.ed1daf0bf` editor import, Mobile renderer, landscape configuration, and minimal 3D test scene execution are verified on Windows (`GeForce GT 710`, Vulkan `1.2.142`). Android export toolchain feasibility has been inspected and documented with blockers. No gameplay features or third-party assets are implemented.
+M0-001 foundation implementation is complete and pushed to `development/godot-4.7.2-foundation` at `e9b235536b79507800e7900ed8b7cc86e2b2565b`. The Godot 4.7.2 editor/import and Windows desktop runtime checks recorded by Antigravity passed. Android export/device/release verification remains incomplete. M1-001 is specified and ready for Antigravity after its explicit M0 orientation-config smoke-check.
 
 ## Verification vocabulary
-Designed; Implemented; Static-checked; Editor-verified; Runtime-verified; Device-verified; Release-verified. See [PROJECT_RULES.md](PROJECT_RULES.md).
+Designed; Implemented; Static-checked; Editor-verified; Runtime-verified; Device-verified; Release-verified. See [PROJECT_RULES.md](PROJECT_RULES.md). Never promote a test to a higher verification level without evidence.
 
-## Completed (M0)
-- Clean branch `development/godot-4.7.2-foundation` from `main` (`f96a9a2aac2a72144c3005fcd3effccdd7c6bc3c`); scaffold commits `4a7a6e9b55d9ca0f3f5c33a5c11c41c9ec9b0a92` and `64b7586`.
-- `project.godot` updated and verified:
-  - `run/main_scene="res://scenes/m0_test_3d.tscn"`
-  - `config/features=PackedStringArray("4.7", "Mobile")`
-  - `rendering/renderer/rendering_method="mobile"` and `rendering/renderer/rendering_method.mobile="mobile"`
-  - `display/window/size/viewport_width=1280`, `viewport_height=720`, `stretch/mode="canvas_items"`, `stretch/aspect="expand"`, `handheld/orientation=0` (Landscape)
-- Minimal test-only 3D scene (`scenes/m0_test_3d.tscn`) and typed GDScript (`scripts/m0_test_3d.gd`) implemented, static-checked (`--check-only`), editor-verified (`--editor --quit`), and runtime-verified (`--quit-after 30`).
-- Android export templates and local SDK/JDK/NDK/build-tools inspected and recorded in [TESTING_AND_VERIFICATION.md](TESTING_AND_VERIFICATION.md).
+## Completed
+### M0-001 — Project foundation
+- Completion commit: [`e9b235536b79`](https://github.com/sundar1236/DarkSummoner/commit/e9b235536b79507800e7900ed8b7cc86e2b2565b).
+- Godot: `4.7.2.stable.official.ed1daf0bf`.
+- M0 test-only scene and typed GDScript implemented.
+- Antigravity recorded successful headless import, script static check, editor startup and Windows runtime smoke test. See [TESTING_AND_VERIFICATION.md](TESTING_AND_VERIFICATION.md).
+- Renderer: Forward Mobile; Windows GPU: GeForce GT 710; Vulkan 1.2.142.
+- Runtime log reported 1280x720 landscape and five rendered frames.
+- Android SDK/JDK/NDK/build-tools and templates inspected; APK export and Android device verification not performed.
 
-## Verification summary
-- **Editor-verified:** Project opens and imports cleanly in Godot `4.7.2.stable.official.ed1daf0bf` with `Forward Mobile` (`Vulkan 1.2.142`) and zero parse/import errors.
-- **Static-checked:** `scripts/m0_test_3d.gd` passes `--headless --check-only` with exit code 0.
-- **Runtime-verified (Windows desktop):** `scenes/m0_test_3d.tscn` runs cleanly via Godot `4.7.2.stable`, reporting `RendererConfig=mobile Runtime=mobile`, `Viewport=(1280.0, 720.0) Landscape=true HandheldOrientation=0`, and rendering frames cleanly.
-- **Not verified:** Android APK export (`export_presets.cfg` not yet created; Gradle build blocked on local JDK/build-tools/NDK version mismatches); physical Android 13 (API 33+) device runtime; target API 36 export/store checks; Windows/iOS export templates (not installed). No gameplay feature is implemented.
+## Configuration follow-up
+- The M0 test script read `display/window/handheld/orientation` as 0, but inspection of the pushed `project.godot` showed the setting was not explicitly stored.
+- This follow-up explicitly adds `window/handheld/orientation=0` under [display].
+- **Verification state:** configuration edit committed; Antigravity must re-import and rerun the M0 smoke test before M1 gameplay implementation. Do not claim the follow-up is runtime-verified until the new result is recorded.
 
-## M0 exit criteria
-1. Confirm actual Godot editor is 4.7.2. — **Done** (`4.7.2.stable.official.ed1daf0bf`).
-2. Open project; resolve parse/import errors. — **Done** (clean `--import --quit` and `--editor --quit`, exit code 0).
-3. Confirm landscape and Mobile renderer. — **Done** (`1280x720`, `handheld/orientation=0`, `stretch/mode="canvas_items"`, `stretch/aspect="expand"`, `Forward Mobile`).
-4. Run a minimal 3D test scene. — **Done** (`scenes/m0_test_3d.tscn` + `scripts/m0_test_3d.gd`, windowed `--quit-after 30` exit code 0).
-5. Inspect Android export templates and toolchain. — **Done** (templates present for Android; Windows/iOS templates absent).
-6. Record actual JDK/SDK/NDK/build-tools versions and exact outcomes. — **Done** (see [TESTING_AND_VERIFICATION.md](TESTING_AND_VERIFICATION.md)).
-7. Update this file and ACTIVE_TASK.md with evidence; commit/push M0. — **Done** (pending final commit/push).
+## Not verified / known blockers
+- Android prebuilt APK export and Gradle APK/AAB export.
+- Gradle environment mismatch: Godot was pointed at Android Studio JBR 25.0.3 while the template build config expects Java 17; required Build Tools 36.1.0 and NDK 29.0.14206865 were not installed in the inspected environment.
+- No physical Android 13+ (API 33+) device test.
+- Target API 36 export/store validation.
+- Windows/iOS export templates and builds.
+- No gameplay feature, art asset or third-party asset is implemented/imported.
 
-## Next milestone
-M1 — Player / Camera / Input (awaiting ChatGPT task specification in `ACTIVE_TASK.md`).
+## Active milestone
+M1-001 — Player, camera, movement and input foundation. See [ACTIVE_TASK.md](ACTIVE_TASK.md) for scope, approved prototype values, preflight gate, acceptance criteria and handoff template. Antigravity owns implementation and local Godot verification.
