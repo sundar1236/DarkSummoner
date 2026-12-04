@@ -97,3 +97,8 @@ M2-001 source implementation and desktop/device verification evidence are record
 - Expanded M3-002 assertions to check initial zero energy, energy gain from successful basic-hit signals, and occupation ability damage reaching enemy health.
 - Source commits: `d74e1ac6adc6fdb0952afcfea4e08c64a91c5ebb`, `0bf6c79e5eaceabdb8070ea981fdaae44455b96e`.
 - **Verification status remains pending** until Antigravity reruns the corrected revision. Shadow Step collision is still a required manual physics probe; guard/barrier/control abilities remain extension hooks, not complete gameplay effects.
+
+
+### Follow-up correction
+- Review of the initial patch caught a malformed `id` dictionary entry after key quoting. All 12 kit entries now explicitly use `"id":` in commit `91b0d436b0d36dda3a7f6043f729ec999be39ee1`.
+- Latest source revision for Antigravity retest: `91b0d436b0d36dda3a7f6043f729ec999be39ee1`. No Godot verification is claimed.
