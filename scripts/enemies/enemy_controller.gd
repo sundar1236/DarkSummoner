@@ -132,18 +132,19 @@ func _tick_effects(delta: float) -> void:
 	_mark_remaining = maxf(_mark_remaining - delta, 0.0)
 	is_marked = _mark_remaining > 0.0
 func _find_target() -> Node3D:
-	var best_decoy: Node3D
-	var best_decoy_distance := detection_radius
-	for candidate in get_tree().get_nodes_in_group("decoys"):
-		if not candidate is Node3D or not _is_valid_target(candidate as Node3D):
-			continue
-		var lure := candidate as Node3D
-		var distance := _distance_to(lure)
-		if distance <= best_decoy_distance:
-			best_decoy = lure
-			best_decoy_distance = distance
-	if best_decoy != null:
-		return best_decoy
+	if not is_boss:
+		var best_decoy: Node3D
+		var best_decoy_distance := detection_radius
+		for candidate in get_tree().get_nodes_in_group("decoys"):
+			if not candidate is Node3D or not _is_valid_target(candidate as Node3D):
+				continue
+			var lure := candidate as Node3D
+			var distance := _distance_to(lure)
+			if distance <= best_decoy_distance:
+				best_decoy = lure
+				best_decoy_distance = distance
+		if best_decoy != null:
+			return best_decoy
 	var best_player: Node3D
 	var best_player_distance := detection_radius
 	for candidate in get_tree().get_nodes_in_group("players"):

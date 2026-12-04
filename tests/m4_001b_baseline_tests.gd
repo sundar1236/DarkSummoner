@@ -76,7 +76,10 @@ func _run() -> void:
 	await process_frame
 	decoy.global_position = Vector3(0.0, 0.0, -1.0)
 	_assert(decoy.is_in_group("decoys"), "Decoy joins targeting group")
-	_assert(enemy._find_target() == decoy, "Enemy prioritises active decoy")
+	_assert(enemy._find_target() == decoy, "Ordinary enemy prioritises active decoy")
+	enemy.is_boss = true
+	_assert(enemy._find_target() == player, "Boss ignores decoy taunt and keeps player as target")
+	enemy.is_boss = false
 	_assert(decoy.get_node_or_null("HealthComponent") != null, "Decoy has finite health receiver")
 	decoy.queue_free()
 	enemy.queue_free()
