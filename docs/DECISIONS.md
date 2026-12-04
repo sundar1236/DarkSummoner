@@ -56,7 +56,7 @@ Chapter settings: Ch1 Ashenbrook; Ch2 Hollow Sanctum; Ch3 Veyr/Greyhaven; Ch4 As
 - Main story viable without grinding. Three active skills + one ultimate; basic attacks automatic.
 - Respec may cost in-game resources but cannot change occupation.
 - Soul Binder uses willing spirit cooperation, not enslavement. Distinguish Spirit Legacy passive contributions from limited Spirit Formation; no unlimited army.
-- Four gear slots and rarity tiers are proposals pending finalisation; exact stats/costs/drop rates Open.
+- User-approved M4 Draft 0.2 (2026-12-04): four equipment slots (Weapon, Armour, Focus, Relic); 60-entry equipment inventory; Common/Uncommon/Rare/Epic/Legendary tiers; no set bonuses in first pass; deterministic 0–5 upgrade ranks; Ashen Marks and Echo Dust economy direction. Exact item catalogue/base stats and vendor prices remain open.
 - Damage types: Physical, Shadow, Spirit and rare Pure.
 
 ## Platform baseline
@@ -67,3 +67,16 @@ Protagonist identity/history; predecessor identity/history; organisation founder
 
 ## Change control
 For any proposed change, record existing decision, proposed change, reason, impact and user approval. Do not implement unapproved changes.
+
+## M4 Draft 0.2 approval — 2026-12-04
+
+The user approved the complete M4 Draft 0.2 proposal. The following are implementation-authorised:
+- XP thresholds for Levels 1→30: 300, 317, 334, 350, 367, 384, 401, 418, 435, 451, 468, 485, 502, 519, 535, 552, 569, 586, 603, 620, 636, 653, 670, 850, 912, 975, 1,038, 1,100, 1,200 XP.
+- Main-story chapter XP: 850, 1,150, 1,250, 1,400, 1,500, 1,650, 1,655, 1,700 (total 11,155); optional XP: side missions/chains 2,400, exploration/memory sites 1,500, optional elites/challenges 975 (total 4,875).
+- Cumulative milestones: 11,155 XP → Level 24; 16,030 XP → Level 29; 1,200 additional XP → Level 30.
+- One mastery skill point per level gained; 23 points at Level 24 and 28 at Level 29; sequential node costs 1/2/2/4; respec cannot change occupation.
+- Soul Legacy proposal: 24 Legacy Fragments (12 mandatory, 12 optional), three themes × four ranks, two fragments per rank; exact effects/caps remain a separate balancing pass.
+- Equipment and economy proposal: Weapon/Armour/Focus/Relic; 60 equipment entries; five rarity tiers; deterministic upgrades; Ashen Marks and Echo Dust; guaranteed mandatory equipment progression; no optional grinding or random-drop dependency for campaign completion.
+- Main-story-only campaign viability remains mandatory.
+
+Still open and not implied approved: individual effects for all 36 mastery nodes, final item catalogue/base stats, exact vendor prices, and complete campaign currency/material totals.
