@@ -149,4 +149,24 @@ Antigravity reported on the initial M2 implementation commit:
 - Windowed M2 arena startup/runtime: PASS, exit 0, zero parser/runtime errors.
 - External read-only combat behaviour probe: PASS, 17 passed / 0 failed. Covered nearest-target selection, layer-1 occlusion, enemy state/telegraph progression, one resolution per attack, dodge protected and unprotected damage, enemy death, clean target switching, player death and movement/combat shutdown.
 
-ChatGPT corrected the automated test counter to use a mutable Dictionary capture. Re-run the M2 suite on this correction commit; no health-component source change was necessary. Android physical-device, APK/AAB export and signing remain not verified.
+ChatGPT corrected the automated test counter to use a mutable Dictionary capture. Re-run the M2 suite on this correction commit; no health-component source change was necessary.
+
+### M2 re-verification and physical Android device test (`696f80e43866a58924612eb65983adb7526f1bb6`, 2026-12-04)
+
+- **Godot Version:** `4.7.2.stable.official.ed1daf0bf`
+- **Desktop re-verification (Windows `10.0.26300`, `GeForce GT 710`, `Vulkan 1.2.142`):**
+  - `Godot_v4.7.2-stable_win64_console.exe --headless --path "F:\test\DarkSummoner" --script "res://tests/m2_combat_tests.gd" --check-only` → exit `0`. (**PASS**, Static-checked)
+  - `Godot_v4.7.2-stable_win64_console.exe --headless --path "F:\test\DarkSummoner" --script "res://tests/m2_combat_tests.gd"` → `[M2Tests] passed=17 failed=0`, exit `0`. Confirmed `[M2 PASS] Death state and signal occur once` and `[M2 PASS] Death signal remains idempotent`. (**PASS**, Runtime-verified headless)
+  - `Godot_v4.7.2-stable_win64_console.exe --headless --path "F:\test\DarkSummoner" --script "res://tests/m1_foundation_tests.gd"` → `[M1Tests] Summary: passed=51 failed=0`, exit `0`. (**PASS**, Regression-verified headless)
+- **Android prebuilt debug APK export & physical device test (temporary local `import_etc2_astc=true` and `export_presets.cfg`, reverted after test):**
+  - **Blocker discovered on unmodified repo:** `--export-debug "Android"` initially failed (`EXIT=1`) with `ETC2/ASTC texture compression is required for Android export` because `rendering/textures/vram_compression/import_etc2_astc=true` is not yet persisted in `project.godot` and no `export_presets.cfg` exists in the repo.
+  - **Debug APK export (with temporary `import_etc2_astc=true` + prebuilt preset `use_gradle_build=false`, `arm64-v8a`, `min_sdk=33`, `target_sdk=36`):**
+    - `Godot_v4.7.2-stable_win64_console.exe --headless --path "F:\test\DarkSummoner" --export-debug "Android" "F:\test\DarkSummoner\build\DarkSummoner-m2-debug.apk"` → exit `0` (`28,340,624` bytes, aligned and debug-signed via `build-tools/35.0.0/apksigner.bat` with fallback notice `Could not find version of build tools that matches Target SDK, using 35.0.0` and non-fatal `No project icon specified`).
+  - **Physical Android device:** `vivo I2202` (`13976209980009S`), Android `14` (API `34`), `arm64-v8a`, `Qualcomm - Adreno (TM) 650`.
+  - **Install & runtime observations:**
+    - `adb -s 13976209980009S install "F:\test\DarkSummoner\build\DarkSummoner-m2-debug.apk"` → `Success` (exit `0`).
+    - Launched `com.darksummoner.game/com.godot.game.GodotAppLauncher`; `logcat` reported `Godot Engine v4.7.2.stable.official.ed1daf0bf` and `Vulkan 1.1.128 - Forward Mobile - Using Device #0: Qualcomm - Adreno (TM) 650`.
+    - `dumpsys window displays` confirmed `cur=2400x1080 app=2318x1014` (20:9 landscape fullscreen).
+    - Screenshot verification confirmed M2 3D arena, directional shadows, player/enemy greybox capsules, left virtual joystick, right `DODGE` button inside safe areas, and live `M2DebugOverlay` (`Player HP: 30 / 100`, `Enemy: DEAD | HP: 0 / 60`).
+    - Suspend/resume (`KEYCODE_HOME` → relaunch) kept PID `23941` alive (one non-fatal `VK_ERROR_SURFACE_LOST_KHR` log during suspend). `dumpsys gfxinfo`: GPU frame percentiles `50th=2ms`, `90th=4ms`, `95th=5ms`, `99th=6ms` (33 frames sampled).
+- **Remaining limitations:** `Release-verified` = No (Gradle AAB build, release keystore signing, API 36 build-tools `36.1.0` / NDK `29.0.14206865` / JDK 17 alignment, and Store checks remain unverified); `import_etc2_astc=true`, `export_presets.cfg`, and app icon still need to be committed by ChatGPT.
