@@ -198,6 +198,7 @@ func _step(target: Node3D, definition: AbilityDefinition) -> int:
 	var hit := _actor.get_world_3d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty():
 		destination = hit.position - direction * 0.6
+		destination.y = _actor.global_position.y
 	_actor.global_position = destination
 	return 1
 
