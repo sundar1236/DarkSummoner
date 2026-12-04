@@ -3,6 +3,7 @@
 ## M0-001 — Verify and complete Godot project foundation
 - Owner: Antigravity (local editor/runtime work)
 - Branch: development/godot-4.7.2-foundation
+- Starting scaffold commit: 4a7a6e9b55d9ca0f3f5c33a5c11c41c9ec9b0a92
 - Status: Ready; runtime verification pending.
 
 ### Scope
