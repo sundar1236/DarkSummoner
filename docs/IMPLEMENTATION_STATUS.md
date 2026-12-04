@@ -2,33 +2,33 @@
 Updated: 2026-12-04
 
 ## Current state
-M0-001 foundation implementation is complete and pushed to `development/godot-4.7.2-foundation` at `e9b235536b79507800e7900ed8b7cc86e2b2565b`. The Godot 4.7.2 editor/import and Windows desktop runtime checks recorded by Antigravity passed. Android export/device/release verification remains incomplete. M1-001 is specified and ready for Antigravity after its explicit M0 orientation-config smoke-check.
+Milestone M1 (`M1-001` — Player, camera, movement and input foundation) is implemented and verified on Windows desktop (`4.7.2.stable.official.ed1daf0bf`, `Forward Mobile`, `Vulkan 1.2.142`) on branch `development/godot-4.7.2-foundation`. The M0 explicit orientation configuration follow-up (`ef0a06624bdd3eac30c1695408fc4cac4d1f6b36`) also passed local re-import, static check, editor startup, and M0 3D scene runtime verification prior to M1 work. Android APK export and physical Android device testing remain unverified.
 
 ## Verification vocabulary
 Designed; Implemented; Static-checked; Editor-verified; Runtime-verified; Device-verified; Release-verified. See [PROJECT_RULES.md](PROJECT_RULES.md). Never promote a test to a higher verification level without evidence.
 
 ## Completed
-### M0-001 — Project foundation
-- Completion commit: [`e9b235536b79`](https://github.com/sundar1236/DarkSummoner/commit/e9b235536b79507800e7900ed8b7cc86e2b2565b).
-- Godot: `4.7.2.stable.official.ed1daf0bf`.
-- M0 test-only scene and typed GDScript implemented.
-- Antigravity recorded successful headless import, script static check, editor startup and Windows runtime smoke test. See [TESTING_AND_VERIFICATION.md](TESTING_AND_VERIFICATION.md).
-- Renderer: Forward Mobile; Windows GPU: GeForce GT 710; Vulkan 1.2.142.
-- Runtime log reported 1280x720 landscape and five rendered frames.
-- Android SDK/JDK/NDK/build-tools and templates inspected; APK export and Android device verification not performed.
+### M0-001 — Project foundation (including explicit orientation follow-up)
+- Initial completion commit: [`e9b235536b79`](https://github.com/sundar1236/DarkSummoner/commit/e9b235536b79507800e7900ed8b7cc86e2b2565b); follow-up commit [`ef0a06624bdd`](https://github.com/sundar1236/DarkSummoner/commit/ef0a06624bdd3eac30c1695408fc4cac4d1f6b36).
+- Godot `4.7.2.stable.official.ed1daf0bf` headless import, static check, editor startup, and `scenes/m0_test_3d.tscn` runtime verification all passed with `window/handheld/orientation=0` explicitly persisted under `[display]` and `renderer/rendering_method="mobile"`.
+- Android SDK/JDK/NDK/build-tools and templates inspected; blockers recorded in [TESTING_AND_VERIFICATION.md](TESTING_AND_VERIFICATION.md).
 
-## Configuration follow-up
-- The M0 test script read `display/window/handheld/orientation` as 0, but inspection of the pushed `project.godot` showed the setting was not explicitly stored.
-- This follow-up explicitly adds `window/handheld/orientation=0` under [display].
-- **Verification state:** configuration edit committed; Antigravity must re-import and rerun the M0 smoke test before M1 gameplay implementation. Do not claim the follow-up is runtime-verified until the new result is recorded.
+### M1-001 — Player, camera, movement and input foundation
+- **project.godot:** Added InputMap actions (`move_left`, `move_right`, `move_up`, `move_down`, `dodge` for WASD/Arrows/Space and Gamepad Left Stick/South Button), 3D physics layers (`Environment`, `Player`), and `run/main_scene="res://scenes/arenas/m1_test_arena.tscn"`.
+- **Input adapter (`scripts/input/player_input_adapter.gd`):** Centralized normalized vector & edge-triggered dodge input across keyboard, gamepad, and virtual touch controls (`SOURCE_KEYBOARD`, `SOURCE_GAMEPAD`, `SOURCE_TOUCH`, `SOURCE_NONE`).
+- **Dodge state machine (`scripts/player/dodge_controller.gd`):** Isolated `READY`/`DODGING`/`COOLDOWN` state machine with `2.5m` travel, `0.30s` duration, `2.0s` cooldown, and `0.18s` protected-window timer and signals (no combat/damage system).
+- **Player controller (`scripts/player/player_controller.gd`, `scenes/player/player.tscn`):** Reusable `CharacterBody3D` greybox capsule controller with full 360-degree camera-relative movement (`5.0 m/s`), acceleration/deceleration, gravity/slope handling, facing rotation, and collision-safe dodge.
+- **Follow camera (`scripts/camera/follow_camera.gd`, `scenes/camera/follow_camera.tscn`):** Fixed-yaw (`0°`) angled top-down camera (`52.5°` pitch, `0.16s` exponential smoothing) with sphere-cast anti-clipping occlusion pull-in.
+- **Touch UI & Debug HUD (`scripts/ui/touch_controls.gd`, `scenes/ui/touch_controls.tscn`, `scripts/ui/m1_debug_overlay.gd`, `scenes/ui/m1_debug_overlay.tscn`):** Safe-area-aware landscape virtual joystick + dodge button (visible on Android / preview mode, hidden on desktop by default) and toggleable debug readout (`F3`, `F2` for desktop touch preview).
+- **Greybox arena & tests (`scenes/arenas/m1_test_arena.tscn`, `scripts/arenas/m1_test_arena.gd`, `tests/m1_foundation_tests.gd`):** Flat floor, perimeter walls, obstacles, `TallOcclusionWall`, `WestRamp` + `ElevatedPlatform`, and 51 automated assertions passing both headless and windowed (`Vulkan 1.2.142 - Forward Mobile`).
 
 ## Not verified / known blockers
-- Android prebuilt APK export and Gradle APK/AAB export.
-- Gradle environment mismatch: Godot was pointed at Android Studio JBR 25.0.3 while the template build config expects Java 17; required Build Tools 36.1.0 and NDK 29.0.14206865 were not installed in the inspected environment.
-- No physical Android 13+ (API 33+) device test.
-- Target API 36 export/store validation.
-- Windows/iOS export templates and builds.
-- No gameplay feature, art asset or third-party asset is implemented/imported.
+- Physical Android 13+ (API 33+) device runtime (`Device-verified` = No; no device attached).
+- Android prebuilt APK export and Gradle APK/AAB export (`Release-verified` = No).
+- Gradle environment mismatch: Godot `editor_settings-4.7.tres` points at Android Studio JBR 25.0.3 while template `config.gradle` expects Java 17; Build Tools 36.1.0 and NDK 29.0.14206865 are not installed locally.
+- Physical gamepad hardware not tested directly (verified via simulated `InputEventJoypadMotion` events).
+- Target API 36 store validation and Windows/iOS export templates/builds.
+- No combat, enemy, progression, save, or third-party assets are implemented.
 
-## Active milestone
-M1-001 — Player, camera, movement and input foundation. See [ACTIVE_TASK.md](ACTIVE_TASK.md) for scope, approved prototype values, preflight gate, acceptance criteria and handoff template. Antigravity owns implementation and local Godot verification.
+## Next milestone
+M2 — Combat / Enemies (awaiting ChatGPT task specification in [ACTIVE_TASK.md](ACTIVE_TASK.md)).

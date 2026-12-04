@@ -13,28 +13,29 @@ Performance targets are provisional until measured on real devices. Record frame
 
 - **Branch:** `development/godot-4.7.2-foundation`
 - **Completion commit:** `e9b235536b79507800e7900ed8b7cc86e2b2565b`
+- **Follow-up commit verified:** `ef0a06624bdd3eac30c1695408fc4cac4d1f6b36`
 - **Godot Version:** `4.7.2.stable.official.ed1daf0bf` (`Godot_v4.7.2-stable_win64_console.exe` / `Godot_v4.7.2-stable_win64.exe`)
 - **Host OS / GPU / Graphics API:** Windows (`10.0.26300`), `NVIDIA - GeForce GT 710`, `Vulkan 1.2.142` (`Forward Mobile`)
 
 ### Executed checks recorded by Antigravity
 
 1. **T-M0-001 — Headless project import**
-   - **Command:** `Godot_v4.7.2-stable_win64_console.exe --headless --path "F:\\test\\DarkSummoner" --import --quit`
+   - **Command:** `Godot_v4.7.2-stable_win64_console.exe --headless --path "F:\test\DarkSummoner" --import --quit`
    - **Actual:** Resource scan completed; exit code `0`, zero errors/warnings.
    - **Status:** **PASS** (Editor/Import-verified).
 
 2. **T-M0-002 — GDScript static check**
-   - **Command:** `Godot_v4.7.2-stable_win64_console.exe --headless --path "F:\\test\\DarkSummoner" --script "res://scripts/m0_test_3d.gd" --check-only`
+   - **Command:** `Godot_v4.7.2-stable_win64_console.exe --headless --path "F:\test\DarkSummoner" --script "res://scripts/m0_test_3d.gd" --check-only`
    - **Actual:** Exit code `0`, zero parser/type errors.
    - **Status:** **PASS** (Static-checked).
 
 3. **T-M0-003 — Editor startup verification**
-   - **Command:** `Godot_v4.7.2-stable_win64_console.exe --editor --quit --path "F:\\test\\DarkSummoner"`
+   - **Command:** `Godot_v4.7.2-stable_win64_console.exe --editor --quit --path "F:\test\DarkSummoner"`
    - **Actual:** Godot `4.7.2.stable.official.ed1daf0bf`, Vulkan 1.2.142 / Forward Mobile; exit code `0`.
    - **Status:** **PASS** (Editor-verified).
 
 4. **T-M0-004 — Minimal 3D test scene runtime execution**
-   - **Command:** `Godot_v4.7.2-stable_win64_console.exe --path "F:\\test\\DarkSummoner" --quit-after 30`
+   - **Command:** `Godot_v4.7.2-stable_win64_console.exe --path "F:\test\DarkSummoner" --quit-after 30`
    - **Actual:** Exit code `0`; runtime reported `RendererConfig=mobile Runtime=mobile`, adapter `GeForce GT 710`, viewport `1280x720`, `Landscape=true HandheldOrientation=0`, and `RenderedFrames=5`.
    - **Status:** **PASS** (Runtime-verified on Windows desktop).
    - **Limitation:** Not an Android GPU/device test.
@@ -43,24 +44,76 @@ Performance targets are provisional until measured on real devices. Record frame
    - **Observed:** Android templates present; Windows/iOS templates absent. SDK platforms 34/35/36; Build Tools 35.0.0; NDK 28.2.13676358; CMake 3.22.1; adb 37.0.0. System JDK 17.0.10+7-LTS; Godot Java path pointed to Android Studio JBR 25.0.3.
    - **Godot android_source.zip expectations:** Gradle 8.11.1, AGP 8.6.1, compile/target SDK 36, Build Tools 36.1.0, NDK 29.0.14206865, Java 17.
    - **Status:** **PASS (inspection only)**; export/device blockers remain. No export preset, APK export, physical Android device or release keystore validation.
-   
-### M0 explicit orientation configuration follow-up
-- The pushed M0 commit's `project.godot` did not explicitly include the handheld orientation setting, despite the runtime script reading the default value as 0.
-- Follow-up adds `window/handheld/orientation=0` under `[display]` to persist the approved landscape setting.
-- **Status:** Committed as a configuration hardening change; **local Godot re-import/editor/runtime verification is pending**. Antigravity must run the M0 preflight in `ACTIVE_TASK.md` and append exact outcomes before implementing M1 gameplay. Do not treat the earlier default-value log as proof that this new persisted setting was tested.
+
+### M0 explicit orientation configuration follow-up (`ef0a06624bdd3eac30c1695408fc4cac4d1f6b36`)
+- Verified `project.godot` contains `window/handheld/orientation=0` under `[display]` and `renderer/rendering_method="mobile"` under `[rendering]`.
+- Re-executed on Godot `4.7.2.stable.official.ed1daf0bf` (Windows `10.0.26300`, `GeForce GT 710`, `Vulkan 1.2.142`):
+  - **T-M0-006 (Headless import):** `Godot_v4.7.2-stable_win64_console.exe --headless --path "F:\test\DarkSummoner" --import --quit` → `[ DONE ]`, exit code `0`, zero errors. (**PASS**)
+  - **T-M0-007 (Static check):** `Godot_v4.7.2-stable_win64_console.exe --headless --path "F:\test\DarkSummoner" --script "res://scripts/m0_test_3d.gd" --check-only` → exit code `0`, zero errors. (**PASS**)
+  - **T-M0-008 (Editor startup):** `Godot_v4.7.2-stable_win64_console.exe --editor --quit --path "F:\test\DarkSummoner"` → `Vulkan 1.2.142 - Forward Mobile - Using Device #0: NVIDIA - GeForce GT 710`, exit code `0`. (**PASS**)
+  - **T-M0-009 (M0 3D runtime):** `Godot_v4.7.2-stable_win64_console.exe --path "F:\test\DarkSummoner" --quit-after 30` → exit code `0`; `[M0Test3D] Engine=4.7.2-stable (official)`, `RendererConfig=mobile Runtime=mobile`, `Adapter=GeForce GT 710 API=1.2.142`, `Viewport=(1280.0, 720.0) Landscape=true HandheldOrientation=0`, `RenderedFrames=5`. (**PASS**)
+- **Limitation:** Verified on Windows desktop Vulkan (`GeForce GT 710`); Android runtime orientation lock requires physical Android device testing (not performed).
 
 ---
 
-## M1-001 — Player, camera, movement and input foundation
+## M1-001 — Player, camera, movement and input foundation (2026-12-04)
 
-- **Status:** Specification prepared; implementation not started.
-- **Owner:** Antigravity.
-- **Required preflight:** Re-import and rerun M0 smoke test after explicit orientation config change.
-- **Required test coverage:**
-  1. Player scene and controller instantiate without parser/resource/runtime errors.
-  2. Keyboard, gamepad (if available) and touch input share the same normalized camera-relative movement behaviour.
-  3. 360-degree movement, normalized diagonals, acceleration/deceleration, gravity and collision.
-  4. Angled follow camera framing, smoothing and obstacle clipping checks.
-  5. Dodge start, collision-safe travel, duration, cooldown and protected-window state.
-  6. Landscape touch controls, safe-area layout and desktop visibility rules.
-- **Required evidence:** Exact Godot version, host/device, commands, output, pass/fail and limitations. Android device verification must remain marked not tested unless performed on a physical device.
+- **Branch:** `development/godot-4.7.2-foundation`
+- **Base SHA:** `ef0a06624bdd3eac30c1695408fc4cac4d1f6b36`
+- **Godot Version:** `4.7.2.stable.official.ed1daf0bf` (`Godot_v4.7.2-stable_win64_console.exe`)
+- **Host OS / GPU / Graphics API:** Windows (`10.0.26300`), `NVIDIA - GeForce GT 710`, `Vulkan 1.2.142` (`Forward Mobile`)
+
+### Executed checks
+
+1. **T-M1-001 — Headless project import & class registration**
+   - **Command:** `Godot_v4.7.2-stable_win64_console.exe --headless --path "F:\test\DarkSummoner" --import --quit`
+   - **Actual:** `first_scan_filesystem` and `loading_editor_layout` completed `[ DONE ]`, exit code `0`. Registered global classes `FollowCamera`, `PlayerInputAdapter`, `DodgeController`, `PlayerController`, `TouchControls`.
+   - **Status:** **PASS** (Editor/Import-verified).
+
+2. **T-M1-002 — Typed GDScript static checks**
+   - **Command:** `--headless --path "F:\test\DarkSummoner" --script <script> --check-only` for:
+     - `res://scripts/m0_test_3d.gd`
+     - `res://scripts/input/player_input_adapter.gd`
+     - `res://scripts/player/dodge_controller.gd`
+     - `res://scripts/player/player_controller.gd`
+     - `res://scripts/camera/follow_camera.gd`
+     - `res://scripts/ui/touch_controls.gd`
+     - `res://scripts/ui/m1_debug_overlay.gd`
+     - `res://scripts/arenas/m1_test_arena.gd`
+     - `res://tests/m1_foundation_tests.gd`
+   - **Actual:** All 9 scripts exited with code `0`, zero parser/type errors.
+   - **Status:** **PASS** (Static-checked).
+
+3. **T-M1-003 — Editor startup verification**
+   - **Command:** `Godot_v4.7.2-stable_win64_console.exe --editor --quit --path "F:\test\DarkSummoner"`
+   - **Actual:** `Vulkan 1.2.142 - Forward Mobile - Using Device #0: NVIDIA - GeForce GT 710`, exit code `0`, zero errors.
+   - **Status:** **PASS** (Editor-verified).
+
+4. **T-M1-004 — M1 integration suite (headless)**
+   - **Command:** `Godot_v4.7.2-stable_win64_console.exe --headless --path "F:\test\DarkSummoner" --script "res://tests/m1_foundation_tests.gd"`
+   - **Actual:** `[M1Tests] Summary: passed=51 failed=0`, exit code `0`.
+   - **Status:** **PASS** (Headless runtime-verified).
+
+5. **T-M1-005 — M1 integration suite (windowed Vulkan Forward Mobile)**
+   - **Command:** `Godot_v4.7.2-stable_win64_console.exe --path "F:\test\DarkSummoner" --script "res://tests/m1_foundation_tests.gd"`
+   - **Actual:** `Vulkan 1.2.142 - Forward Mobile - Using Device #0: NVIDIA - GeForce GT 710`; `[M1Tests] Summary: passed=51 failed=0`, exit code `0`. Verified:
+     - `m1_test_arena.tscn` instantiation, node wiring, InputMap (`move_left`, `move_right`, `move_up`, `move_down`, `dodge`).
+     - Desktop `TouchControls` hidden by default; test preview shows left joystick and right dodge button in safe landscape layout; `Input.parse_input_event` `InputEventScreenTouch`/`InputEventScreenDrag` drives normalized `SOURCE_TOUCH` movement and simultaneous multi-touch dodge.
+     - Simulated `InputEventKey` (WASD) and `InputEventJoypadMotion` (left stick) drive `SOURCE_KEYBOARD` and `SOURCE_GAMEPAD` normalized movement.
+     - Camera pitch `52.5°`, fixed yaw `0.0°`, smooth time `0.16s`, and `TallOcclusionWall` anti-clipping pull-in (`dist=4.99m < 11.5m`).
+     - 360-degree camera-relative direction, diagonal speed capped at `5.000 m/s`, predictable deceleration to `0.0000 m/s`, `ObstaclePillarNW` collision (`z=-3.599`), and `WestRamp` traversal onto `ElevatedPlatform` (`y=1.500`, `is_on_floor() == true`).
+     - Dodge state machine: starts only when `READY`, `2.500m` unobstructed travel in `0.30s`, `0.18s` protected-window timer/signals, `2.0s` cooldown transition and recovery, and collision-safe stop at `WallNorth` (`z=-19.600`).
+   - **Status:** **PASS** (Runtime-verified on Windows desktop).
+
+6. **T-M1-006 — Main arena & M0 scene windowed smoke runs**
+   - **Commands:**
+     - `Godot_v4.7.2-stable_win64_console.exe --path "F:\test\DarkSummoner" --quit-after 30` (default `m1_test_arena.tscn`)
+     - `Godot_v4.7.2-stable_win64_console.exe --path "F:\test\DarkSummoner" --quit-after 30 -- --touch-ui` (touch preview mode)
+     - `Godot_v4.7.2-stable_win64_console.exe --path "F:\test\DarkSummoner" --scene "res://scenes/m0_test_3d.tscn" --quit-after 30` (M0 regression check)
+   - **Actual:** All three commands rendered on `Vulkan 1.2.142 - Forward Mobile` (`GeForce GT 710`) and exited `0` with zero errors.
+   - **Status:** **PASS** (Runtime-verified on Windows desktop).
+
+### Limitations & Not Tested
+- **Physical Android device:** Not tested (`Device-verified` = No; no device attached via `adb`). Touch controls, safe-area insets with real display cutouts, and Android orientation lock are verified via desktop simulation/headless+windowed event injection only.
+- **Physical gamepad hardware:** Not tested on physical hardware; left-stick input was verified via `InputEventJoypadMotion` injection against `InputMap`.
+- **Android APK / Gradle / Release validation:** Not performed (`Release-verified` = No); toolchain blockers documented under M0-001 remain unresolved.

@@ -3,76 +3,64 @@
 ## M0-001 — Verify and complete Godot project foundation
 - Owner: Antigravity (completed)
 - Branch: `development/godot-4.7.2-foundation`
-- Completion commit: `e9b235536b79507800e7900ed8b7cc86e2b2565b`
-- Status: **Completed** — Godot 4.7.2 editor/import and Windows desktop runtime checks passed; Android toolchain inspected, with export/device blockers documented.
-
-### Completion evidence
-- Godot: `4.7.2.stable.official.ed1daf0bf`.
-- Headless import, script static check, editor startup and minimal 3D scene runtime all exited with code 0. Full commands and observations are in [TESTING_AND_VERIFICATION.md](TESTING_AND_VERIFICATION.md).
-- Windows runtime: Forward Mobile, Vulkan 1.2.142 on GeForce GT 710, 1280x720 landscape viewport, five rendered frames.
-- Android APK export, Android device runtime, release validation, and Windows/iOS export remain unverified. The local Gradle toolchain mismatches are recorded in the test report.
-- The M0 commit's test script read the default handheld orientation as 0 (landscape), but the committed `project.godot` did not explicitly persist that setting. This follow-up adds the explicit setting; Antigravity must re-import and rerun the smoke test before gameplay implementation. Do not describe this follow-up as locally runtime-verified until that check is recorded.
+- Completion commits: `e9b235536b79507800e7900ed8b7cc86e2b2565b`, follow-up verified on `ef0a06624bdd3eac30c1695408fc4cac4d1f6b36`
+- Status: **Completed** — Initial foundation and explicit `window/handheld/orientation=0` follow-up verified on Godot `4.7.2.stable.official.ed1daf0bf` (Windows desktop).
 
 ## M1-001 — Player, camera, movement and input foundation
-- Owner: Antigravity (implementation and local Godot verification)
+- Owner: Antigravity (completed) → Handoff to ChatGPT for M2 definition
 - Design/spec owner: ChatGPT
 - Branch: `development/godot-4.7.2-foundation`
-- Status: **Ready for implementation after the M0 configuration smoke-check below.**
-- Scope: build the reusable player locomotion, angled top-down camera and cross-platform input foundation in a greybox test arena. One coherent feature, one commit, then push and report the SHA.
+- Base commit: `ef0a06624bdd3eac30c1695408fc4cac4d1f6b36`
+- Status: **Complete** (Static-checked, Editor-verified, and Runtime-verified on Windows desktop `Vulkan 1.2.142 - Forward Mobile`; Android device & APK export not tested).
 
 ### Preflight gate — M0 configuration follow-up
-- [ ] Pull this branch and confirm `project.godot` contains `window/handheld/orientation=0`.
-- [ ] Run Godot 4.7.2 headless import and editor startup; confirm no parse/import errors.
-- [ ] Run the M0 test scene and confirm the runtime log still reports landscape and the Mobile renderer.
-- [ ] Append the exact command, Godot version, result and limitations to [TESTING_AND_VERIFICATION.md](TESTING_AND_VERIFICATION.md).
-- If the explicit orientation setting is rejected or behaves differently in Godot 4.7.2, stop and report the actual editor setting/key; do not silently remove or replace it.
+- [x] Pull this branch and confirm `project.godot` contains `window/handheld/orientation=0`.
+- [x] Run Godot 4.7.2 headless import and editor startup; confirm no parse/import errors.
+- [x] Run the M0 test scene and confirm the runtime log still reports landscape and the Mobile renderer (`RendererConfig=mobile Runtime=mobile`, `Viewport=(1280.0, 720.0) Landscape=true HandheldOrientation=0`, `RenderedFrames=5`).
+- [x] Append the exact command, Godot version, result and limitations to [TESTING_AND_VERIFICATION.md](TESTING_AND_VERIFICATION.md).
 
 ### Approved design constraints
 - One playable protagonist; 3D `CharacterBody3D` controller with a capsule greybox until the art pipeline is proven.
 - Full 360-degree movement, camera-relative: input up moves toward the camera's forward ground-plane direction; diagonal input is normalized; no grid or lane movement.
-- Fixed-yaw angled top-down camera, target pitch 50–55 degrees (use 52.5 degrees initially), follow smoothing target 0.12–0.20 seconds (use 0.16 seconds initially). Keep the player readable and avoid camera clipping through test geometry.
-- Initial movement speed target: 5.0 m/s. Treat movement/camera tuning values as prototype values, not final balance.
-- Controls must work with keyboard, gamepad left stick and Android touch. Desktop keyboard default: WASD; dodge: Space. Gamepad: left stick; dodge: south face button. Do not require a connected controller.
-- Android touch: left virtual joystick for movement and a distinct right-side dodge button. Touch UI must respect safe areas and adapt to landscape aspect ratios. Hide touch-only controls on desktop.
-- Dodge prototype: 2.5 m intended travel, 0.30 s duration, 2.0 s cooldown and 0.18 s protected-window timer. These are provisional prototype values. Implement movement/cooldown/state only; do not build damage, hitbox, enemy or combat systems in M1.
-- Input actions must be centralized in Input Map / a documented input adapter, not hard-coded separately throughout player logic.
-- Use typed GDScript, stable node paths/IDs, reusable scenes and clear separation between input collection, movement, dodge state and camera follow.
-- No external assets. Use primitive greybox meshes/materials only.
-
-### In scope
-1. Player scene and controller with acceleration/deceleration, normalized camera-relative movement, gravity/floor handling and collision-aware movement.
-2. Follow camera with approved angled view, smoothing and stable framing; no orbit controls unless required for a documented accessibility reason.
-3. Input mapping/adapter for keyboard, gamepad and touch.
-4. Dodge state machine, cooldown feedback/state and protected-window timer (no combat integration).
-5. A dedicated M1 test arena and a small debug readout or test hooks sufficient to verify speed, input source, dodge state and cooldown.
-6. Update implementation status, testing report and handoff; commit and push the complete M1 unit.
-
-### Out of scope
-- Basic attacks, targeting, skills, ultimate, health/damage, enemy AI, hit reactions, animation assets, occupation abilities, progression, missions, save system, production environment art, multiplayer and monetization.
-- Android APK/release/device claims unless an actual export/install/runtime test is performed and recorded.
+- Fixed-yaw angled top-down camera, target pitch 50–55 degrees (52.5 degrees), follow smoothing target 0.12–0.20 seconds (0.16 seconds). Keep the player readable and avoid camera clipping through test geometry.
+- Initial movement speed target: 5.0 m/s. Prototype values only.
+- Controls work with keyboard (WASD/Arrows + Space), gamepad (left stick + south face button), and Android touch (left virtual joystick + right dodge button, hidden on desktop by default).
+- Dodge prototype: 2.5 m intended travel, 0.30 s duration, 2.0 s cooldown, 0.18 s protected-window timer (movement/cooldown/state only; no combat/damage).
+- Centralized InputMap + `PlayerInputAdapter`, typed GDScript, separated input/movement/dodge/camera, primitive greybox meshes/materials only.
 
 ### Acceptance criteria
-- [ ] M0 preflight gate passes and is documented.
-- [ ] Player scene instantiates and runs in Godot 4.7.2 with no parser, resource or runtime errors.
-- [ ] WASD, gamepad left stick (when available) and Android touch joystick all produce the same normalized camera-relative movement contract.
-- [ ] Movement is 360-degree, diagonal speed is normalized, and the player cannot move through static collision geometry.
-- [ ] Player stops predictably on input release; acceleration/deceleration are tunable exported values.
-- [ ] Camera maintains the target angled view, follows smoothly without jitter, and does not clip through the simple test arena.
-- [ ] Dodge starts only when available, moves the player collision-safely, ends after its configured duration, starts cooldown, and becomes available again after cooldown.
-- [ ] Dodge protected-window timer is exposed as a clear state/signal for future combat integration; no damage immunity claim is made before a damage system exists.
-- [ ] Touch controls are visible and usable in the Android-oriented layout, respect safe areas, and are hidden in desktop mode.
-- [ ] Test arena includes flat ground, ramps/obstacles and boundaries sufficient to exercise movement/collision/camera.
-- [ ] Static checks, editor startup and runtime smoke test pass; exact commands, results, platform and limitations are recorded.
-- [ ] No third-party assets or licences are introduced.
-- [ ] One complete M1 commit is pushed to this branch; SHA and changed-file summary are recorded below.
+- [x] M0 preflight gate passes and is documented.
+- [x] Player scene instantiates and runs in Godot 4.7.2 with no parser, resource or runtime errors.
+- [x] WASD, gamepad left stick (tested via simulated `InputEventJoypadMotion`), and Android touch joystick (tested via simulated `InputEventScreenTouch`/`InputEventScreenDrag`) all produce the same normalized camera-relative movement contract.
+- [x] Movement is 360-degree, diagonal speed is normalized (`5.000 m/s`), and the player cannot move through static collision geometry.
+- [x] Player stops predictably on input release (`0.0000 m/s`); acceleration/deceleration are tunable exported values.
+- [x] Camera maintains the target angled view (`-52.5°` pitch, `0.0°` yaw), follows smoothly (`0.16s`), and pulls closer via sphere-cast occlusion check to prevent clipping through test geometry (`TallOcclusionWall` dist `4.99m < 11.5m`).
+- [x] Dodge starts only when available, moves the player collision-safely (`2.500m` unobstructed; stops at `WallNorth`), ends after `0.30s`, starts `2.0s` cooldown, and becomes available again after cooldown.
+- [x] Dodge protected-window timer (`0.18s`) is exposed via `is_protected_window_active()`, `get_protected_window_remaining()`, `protected_window_started`, and `protected_window_ended`; no combat/damage system implemented.
+- [x] Touch controls are visible and usable in Android/preview layout, respect safe areas, and are hidden in desktop mode by default.
+- [x] Test arena (`scenes/arenas/m1_test_arena.tscn`) includes flat ground, ramp (`WestRamp` + `ElevatedPlatform`), obstacles, `TallOcclusionWall`, and boundary walls.
+- [x] Static checks, editor startup, headless + windowed automated suite (`51/51` pass), and windowed scene smoke runs pass; exact commands, results, platform and limitations recorded in [TESTING_AND_VERIFICATION.md](TESTING_AND_VERIFICATION.md).
+- [x] No third-party assets or licences are introduced.
+- [x] One complete M1 commit prepared for push to `development/godot-4.7.2-foundation` (final commit SHA reported in user relay message).
 
 ### Implementation handoff (Antigravity fills after completion)
-- Commit SHA:
+- Commit SHA: Reported in final handoff message after push (base `ef0a06624bdd3eac30c1695408fc4cac4d1f6b36`)
 - Changed files:
-- Godot version / host:
+  - `project.godot`
+  - `scenes/player/player.tscn`, `scenes/camera/follow_camera.tscn`, `scenes/ui/touch_controls.tscn`, `scenes/ui/m1_debug_overlay.tscn`, `scenes/arenas/m1_test_arena.tscn`
+  - `scripts/input/player_input_adapter.gd` (+ `.uid`), `scripts/player/dodge_controller.gd` (+ `.uid`), `scripts/player/player_controller.gd` (+ `.uid`), `scripts/camera/follow_camera.gd` (+ `.uid`), `scripts/ui/touch_controls.gd` (+ `.uid`), `scripts/ui/m1_debug_overlay.gd` (+ `.uid`), `scripts/arenas/m1_test_arena.gd` (+ `.uid`)
+  - `tests/m1_foundation_tests.gd` (+ `.uid`)
+  - `docs/TESTING_AND_VERIFICATION.md`, `docs/IMPLEMENTATION_STATUS.md`, `docs/ACTIVE_TASK.md`
+- Godot version / host: `4.7.2.stable.official.ed1daf0bf` on Windows `10.0.26300`, `NVIDIA - GeForce GT 710`, `Vulkan 1.2.142` (`Forward Mobile`)
 - Tests and exact outcomes:
+  - `T-M0-006..009`: M0 orientation follow-up import, static check, editor startup, and 3D scene runtime all passed (exit `0`).
+  - `T-M1-001..003`: Headless import, 9 GDScript `--check-only` checks, and `--editor --quit` passed (exit `0`).
+  - `T-M1-004` & `T-M1-005`: `tests/m1_foundation_tests.gd` passed `51/51` both headless and windowed (`Vulkan 1.2.142 - Forward Mobile`).
+  - `T-M1-006`: Windowed `--quit-after 30` runs passed for `m1_test_arena.tscn` (desktop + `-- --touch-ui`) and `m0_test_3d.tscn`.
 - Known issues / limitations:
-- Next recommended task:
+  - No physical Android device attached (`Device-verified` = No); Android APK/Gradle export unverified (`Release-verified` = No; Gradle JBR 25 vs JDK 17, Build Tools 36.1.0, and NDK 29.0.14206865 blockers documented in M0).
+  - No physical gamepad hardware tested (gamepad verified via `InputEventJoypadMotion` injection).
+- Next recommended task: **M2-001 — Combat / Enemies** (shared combat architecture, targeting/auto-basic-attack loop, damage/hitboxes integrating M1's `DodgeController` protected window, and greybox target/enemy test in `m1_test_arena` or dedicated combat arena per `docs/DEVELOPMENT_PLAN.md`).
 
 ### Workflow
 Read `AGENTS.md`, `docs/PROJECT_RULES.md`, `docs/DECISIONS.md`, `docs/IMPLEMENTATION_STATUS.md`, this file and `docs/DEVELOPMENT_PLAN.md` before editing. Antigravity is the sole implementation writer for M1. ChatGPT may review the pushed result after the handoff. Do not create a branch, force-push, merge to `main`, or modify preserved legacy branches.
