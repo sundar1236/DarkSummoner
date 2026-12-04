@@ -1,43 +1,67 @@
 class_name HealthComponent
 extends Node
-## Reusable health receiver. All health mutation flows through apply_damage().
-
+## Reusable health receiver with finite, replace-on-recast barrier absorption.
 signal health_changed(current: float, maximum: float, amount_lost: float)
 signal died(source: Node)
-
+signal barrier_changed(current: float, maximum: float, seconds_remaining: float)
 @export_range(1.0, 10000.0, 1.0) var max_health: float = 100.0
-
 var current_health: float
 var is_dead: bool = false
-
-
+var barrier_health: float = 0.0
+var barrier_maximum: float = 0.0
+var barrier_seconds_remaining: float = 0.0
 func _ready() -> void:
 	current_health = max_health
-
-
+func _process(delta: float) -> void:
+	if delta <= 0.0 or barrier_seconds_remaining <= 0.0:
+		return
+	barrier_seconds_remaining = maxf(barrier_seconds_remaining - delta, 0.0)
+	if barrier_seconds_remaining <= 0.0:
+		clear_barrier()
+	else:
+		barrier_changed.emit(barrier_health, barrier_maximum, barrier_seconds_remaining)
 func apply_damage(packet: DamagePacket) -> bool:
 	if is_dead or packet == null or not is_finite(packet.amount) or packet.amount <= 0.0:
 		return false
-	var previous: float = current_health
-	current_health = maxf(current_health - packet.amount, 0.0)
-	var lost: float = previous - current_health
-	if lost <= 0.0:
-		return false
-	health_changed.emit(current_health, max_health, lost)
-	if current_health <= 0.0:
+	var remaining_damage := packet.amount
+	if barrier_health > 0.0:
+		var absorbed := minf(barrier_health, remaining_damage)
+		barrier_health = maxf(barrier_health - absorbed, 0.0)
+		remaining_damage = maxf(remaining_damage - absorbed, 0.0)
+		barrier_changed.emit(barrier_health, barrier_maximum, barrier_seconds_remaining)
+	var previous := current_health
+	if remaining_damage > 0.0:
+		current_health = maxf(current_health - remaining_damage, 0.0)
+	var lost := previous - current_health
+	if lost > 0.0:
+		health_changed.emit(current_health, max_health, lost)
+	if current_health <= 0.0 and not is_dead:
 		is_dead = true
+		clear_barrier()
 		died.emit(packet.source)
+	return lost > 0.0 or remaining_damage < packet.amount
+func set_barrier(amount: float, duration: float) -> bool:
+	if is_dead or not is_finite(amount) or not is_finite(duration) or amount <= 0.0 or duration <= 0.0:
+		return false
+	barrier_maximum = amount
+	barrier_health = amount
+	barrier_seconds_remaining = duration
+	barrier_changed.emit(barrier_health, barrier_maximum, barrier_seconds_remaining)
 	return true
-
-
+func clear_barrier() -> void:
+	if barrier_health <= 0.0 and barrier_seconds_remaining <= 0.0:
+		return
+	barrier_health = 0.0
+	barrier_maximum = 0.0
+	barrier_seconds_remaining = 0.0
+	barrier_changed.emit(0.0, 0.0, 0.0)
 func heal(amount: float) -> float:
 	if is_dead or not is_finite(amount) or amount <= 0.0:
 		return 0.0
-	var previous: float = current_health
+	var previous := current_health
 	current_health = minf(current_health + amount, max_health)
 	return current_health - previous
-
-
 func reset_health() -> void:
 	is_dead = false
 	current_health = max_health
+	clear_barrier()

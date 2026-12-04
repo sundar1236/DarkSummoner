@@ -1,0 +1,29 @@
+# M4-001B Baseline Ability-State Implementation
+
+**Status:** Source implementation committed; Godot verification pending.  
+**Branch:** development/godot-4.7.2-foundation
+
+## Delivered in this slice
+
+- AbilityStateRuntime wired into the player scene.
+- Guardian Manifest active window and Spirit pulse.
+- Shadow Wall finite barrier, consumed before health and replaced on recast.
+- Binding Chains baseline Shadow damage and root.
+- Marked Prey target mark state and expiry.
+- Enemy hooks for root, slow, mark and collision-aware pull; boss control strength/duration is reduced.
+- Damageable ShadowDecoy with expiry and enemy target priority.
+- Shadow Step origin/destination tracking and timed collision-safe return primitive; return is gated by Phantom Return.
+- Critical chance calculation with 35% equipment contribution cap and 50% total cap; basic-attack pipeline calls the calculator (current inputs are zero pending equipment/base-stat systems).
+- Automated baseline test suite: tests/m4_001b_baseline_tests.gd.
+
+## Prototype-only values
+
+Guardian Manifest: 3s duration, 8 Spirit damage, 3m pulse radius. Shadow Wall: 10% max-health barrier for 4s. Binding Chains: 10 Shadow damage, 3m radius, 1s root (boss root duration halved). Marked Prey: 5s mark. Shadow Step: 2s return window. These are implementation defaults for testability, not final balance approval.
+
+## Mastery gates
+
+Shadow Decoy spawn requires Veil Techniques node 1. Shadow Step return requires Shadow Movement node 3. Slow and pull hooks exist but are not activated by baseline Binding Chains. No mastery damage, cooldown or energy modifiers are active.
+
+## Antigravity verification required
+
+Run Godot 4.7.2 headless import; --check-only for AbilityStateRuntime, ShadowDecoy, HealthComponent, EnemyController, OccupationAbilityRuntime, PlayerCombatController and the new test; run M4 baseline, M4-001A, M3-002, M3-001, M2 and M1 suites; start editor; run M2 arena smoke; probe barrier absorption/recast/expiry, Guardian pulse, Binding root, mark expiry, decoy prioritisation/expiry, boss control resistance and Shadow Step return collision. Record exact HEAD, commands, results and generated .uid sidecars. No Android or release claim follows from desktop checks.

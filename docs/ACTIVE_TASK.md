@@ -202,11 +202,11 @@ Read `AGENTS.md`, `docs/PROJECT_RULES.md`, `docs/DECISIONS.md`, `docs/IMPLEMENTA
 - Owner: ChatGPT (source implementation, tests, review and docs); Antigravity (Godot import/static/editor/runtime/device verification).
 - Branch: `development/godot-4.7.2-foundation`.
 - Design document: [M4_MASTERY_EFFECT_MATRIX.md](M4_MASTERY_EFFECT_MATRIX.md).
-- Status: **36-node design approved on 2026-12-04; baseline ability behaviours are the first implementation prerequisite. No mastery modifiers are enabled yet.**
+- Status: **36-node design approved; baseline ability-state source slice committed and awaiting Godot verification. Mastery modifiers remain disabled pending baseline verification.**
 - Approved scope: all 36 node values/triggers, additive effect rules, 35% player incoming-damage-reduction cap, separate 35% enemy outgoing-damage-reduction cap, 50% total combat critical-chance cap (equipment contribution capped at 35%), 20% cooldown-efficiency cap, 15% mastery energy-cost reduction cap, finite non-stacking barriers/wards, and boss-control limits.
 - Locked structure: three branches × four sequential nodes per occupation; costs 1/2/2/4; 9 per branch; 27 for the full occupation tree. M4-001A provides one point per level (23 at Level 24; 28 at Level 29).
 - Implementation rule: baseline abilities remain functional without mastery. No mastery node is a campaign gate, no cross-occupation purchases, and all occupations remain viable.
-- First implementation slice: complete and test baseline ability behaviour for Guardian Manifest/ward, Shadow Wall/barrier, Binding Chains restraint/slow/pull, Shadow Decoy targeting/expiry, critical-hit and mark state, and Shadow Step return/post-step windows. These are base-kit behaviours and must work with zero mastery points.
+- Baseline source slice: AbilityStateRuntime, finite HealthComponent barriers, EnemyController mark/root/slow/pull hooks, damageable ShadowDecoy targeting, Guardian Manifest pulse, Shadow Wall barrier, Binding Chains damage/restraint, Marked Prey state, critical-chance caps and Shadow Step return-window/collision-safe return hooks. Decoy/return/slow/pull enhancements remain gated by their corresponding purchased mastery nodes; hooks are available independently.
 - Following slice: integrate all 36 mastery effects against those tested baseline hooks, including deterministic stat aggregation and node-trigger limits. Do not partially enable nodes whose prerequisite behaviour is missing.
 - Verification: Antigravity runs Godot 4.7.2 import/static/editor/runtime tests on the exact commit. ChatGPT does not claim local Godot verification.
 

@@ -104,9 +104,14 @@ func _execute_basic_attack() -> void:
 	if health == null or health.is_dead or _distance_to(target) > attack_range or not _has_line_of_sight(target):
 		attack_missed.emit(target)
 		return
-	var packet := DamagePacket.new(attack_damage, DamagePacket.DamageType.PHYSICAL, _actor)
+	var damage_amount := attack_damage
+	var state_runtime := _actor.get_node_or_null("AbilityStateRuntime") as AbilityStateRuntime
+	if state_runtime != null:
+		var chance := state_runtime.get_total_critical_chance(0.0, 0.0, 0.0)
+		damage_amount = state_runtime.calculate_critical_damage(attack_damage, chance, 1.5, randf())
+	var packet := DamagePacket.new(damage_amount, DamagePacket.DamageType.PHYSICAL, _actor)
 	if health.apply_damage(packet):
-		attack_hit.emit(target, attack_damage)
+		attack_hit.emit(target, damage_amount)
 	else:
 		attack_missed.emit(target)
 

@@ -25,6 +25,7 @@ var _actor: CharacterBody3D
 var _occupation: OccupationController
 var _abilities: AbilityController
 var _combat: PlayerCombatController
+var _state_runtime: AbilityStateRuntime
 var _occupation_id := -1
 var _points := 0
 var _spent := 0
@@ -38,6 +39,7 @@ func _ready() -> void:
 	_occupation = _actor.get_node_or_null("OccupationController") as OccupationController
 	_abilities = _actor.get_node_or_null("AbilityController") as AbilityController
 	_combat = _actor.get_node_or_null("PlayerCombatController") as PlayerCombatController
+	_state_runtime = _actor.get_node_or_null("AbilityStateRuntime") as AbilityStateRuntime
 	if _occupation != null:
 		_occupation.occupation_selected.connect(_on_occupation_selected)
 	if _combat != null:
@@ -145,14 +147,19 @@ func _on_activation(definition: AbilityDefinition, target: Node3D) -> void:
 	var affected := 0
 	match String(definition.effect_kind):
 		"single":
+			if definition.ability_id == &"marked_prey" and _state_runtime != null:
+				_state_runtime.apply_marked_prey(target)
 			affected = _damage(target, definition)
 		"area", "line":
 			affected = _damage_group(target, definition, definition.effect_kind == &"line")
 		"step":
 			affected = _step(target, definition)
-		"guard", "barrier", "control":
-			# Explicit extension hook; full defence/control state systems are later work.
-			affected = 1 if is_instance_valid(target) else 0
+		"guard":
+			affected = 1 if _state_runtime != null and _state_runtime.activate_guardian_manifest() else 0
+		"barrier":
+			affected = 1 if _state_runtime != null and _state_runtime.activate_shadow_wall() else 0
+		"control":
+			affected = _state_runtime.activate_binding_chains(definition, target) if _state_runtime != null else 0
 	ability_effect_resolved.emit(definition.ability_id, affected)
 
 
@@ -198,7 +205,12 @@ func _step(target: Node3D, definition: AbilityDefinition) -> int:
 	if not hit.is_empty():
 		destination = hit.position - direction * 0.6
 		destination.y = _actor.global_position.y
+	var origin := _actor.global_position
 	_actor.global_position = destination
+	if _state_runtime != null:
+		_state_runtime.record_shadow_step(origin, destination)
+		if _unlocked.has("2:0"):
+			_state_runtime.spawn_shadow_decoy()
 	return 1
 
 
@@ -207,3 +219,9 @@ func _valid_enemy(target: Node3D) -> bool:
 		return false
 	var hp := target.get_node_or_null("HealthComponent") as HealthComponent
 	return hp != null and not hp.is_dead
+
+
+func try_return_shadow_step() -> bool:
+	if not _unlocked.has("0:2") or _state_runtime == null:
+		return false
+	return _state_runtime.try_return_shadow_step()

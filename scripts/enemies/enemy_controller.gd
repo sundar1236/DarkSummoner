@@ -1,30 +1,29 @@
 class_name EnemyController
 extends CharacterBody3D
-## Reusable neutral melee enemy with a readable wind-up and a single hit event.
-
+## Reusable melee enemy with decoy prioritisation and timed control/mark state hooks.
 signal state_changed(previous_state: int, new_state: int)
 signal attack_telegraphed(target: Node3D)
 signal attack_resolved(hit: bool)
 signal enemy_died
-
 enum State { IDLE, CHASE, TELEGRAPH, ATTACK, RECOVERY, DEAD }
-
 @export_range(1.0, 20.0, 0.1) var detection_radius: float = 9.0
 @export_range(0.5, 4.0, 0.1) var attack_range: float = 1.8
 @export_range(0.5, 5.0, 0.1) var chase_speed: float = 3.2
 @export_range(0.1, 3.0, 0.05) var telegraph_duration: float = 0.75
 @export_range(0.1, 2.0, 0.05) var recovery_duration: float = 0.8
 @export_range(0.1, 100.0, 0.5) var attack_damage: float = 10.0
-
+@export var is_boss: bool = false
 var state: State = State.IDLE
-var target: CharacterBody3D
+var target: Node3D
+var is_marked := false
 var _health: HealthComponent
-var _timer: float = 0.0
-var _attack_consumed: bool = false
-
+var _timer := 0.0
+var _attack_consumed := false
+var _root_remaining := 0.0
+var _slow_remaining := 0.0
+var _slow_multiplier := 1.0
+var _mark_remaining := 0.0
 @onready var _telegraph: MeshInstance3D = get_node_or_null("Telegraph") as MeshInstance3D
-
-
 func _ready() -> void:
 	add_to_group("enemies")
 	_health = get_node_or_null("HealthComponent") as HealthComponent
@@ -32,30 +31,28 @@ func _ready() -> void:
 		_health.died.connect(_on_died)
 	if _telegraph != null:
 		_telegraph.visible = false
-
-
 func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
 		return
-	if target != null and is_instance_valid(target):
-		var target_health := target.get_node_or_null("HealthComponent") as HealthComponent
-		if target_health == null or target_health.is_dead:
-			target = null
-	if target == null or not is_instance_valid(target) or target.is_queued_for_deletion():
-		target = _find_player()
+	_tick_effects(delta)
+	if target != null and not _is_valid_target(target):
+		target = null
+	var preferred := _find_target()
+	if preferred != null and (target == null or (preferred.is_in_group("decoys") and not target.is_in_group("decoys"))):
+		target = preferred
+	elif target == null:
+		target = preferred
 	if target == null:
 		_transition(State.IDLE)
 		velocity.x = move_toward(velocity.x, 0.0, chase_speed * delta)
 		velocity.z = move_toward(velocity.z, 0.0, chase_speed * delta)
 		move_and_slide()
 		return
-
-	var distance: float = _distance_to_target()
+	var distance := _distance_to_target()
 	if distance > detection_radius and state != State.TELEGRAPH and state != State.ATTACK and state != State.RECOVERY:
 		target = null
 		_transition(State.IDLE)
 		return
-
 	match state:
 		State.IDLE, State.CHASE:
 			if distance <= attack_range:
@@ -63,10 +60,14 @@ func _physics_process(delta: float) -> void:
 			else:
 				_transition(State.CHASE)
 				_face_target()
-				var direction: Vector3 = target.global_position - global_position
-				direction.y = 0.0
-				velocity.x = direction.normalized().x * chase_speed
-				velocity.z = direction.normalized().z * chase_speed
+				if _root_remaining > 0.0:
+					velocity.x = 0.0
+					velocity.z = 0.0
+				else:
+					var direction := target.global_position - global_position
+					direction.y = 0.0
+					velocity.x = direction.normalized().x * chase_speed * _slow_multiplier
+					velocity.z = direction.normalized().z * chase_speed * _slow_multiplier
 				velocity.y -= 24.0 * delta
 				move_and_slide()
 		State.TELEGRAPH:
@@ -87,26 +88,78 @@ func _physics_process(delta: float) -> void:
 			_timer -= delta
 			if _timer <= 0.0:
 				_transition(State.CHASE)
-
-
-func _find_player() -> CharacterBody3D:
-	var players: Array[Node] = get_tree().get_nodes_in_group("players")
-	var best: CharacterBody3D
-	var best_distance: float = detection_radius
-	for candidate in players:
-		if not candidate is CharacterBody3D:
+func apply_root(duration: float) -> void:
+	if not is_finite(duration) or duration <= 0.0 or state == State.DEAD:
+		return
+	_root_remaining = maxf(_root_remaining, duration * (0.5 if is_boss else 1.0))
+func apply_slow(multiplier: float, duration: float) -> void:
+	if not is_finite(multiplier) or not is_finite(duration) or duration <= 0.0 or state == State.DEAD:
+		return
+	var adjusted := clampf(multiplier, 0.05, 1.0)
+	if is_boss:
+		adjusted = lerpf(1.0, adjusted, 0.5)
+	_slow_multiplier = minf(_slow_multiplier, adjusted)
+	_slow_remaining = maxf(_slow_remaining, duration * (0.5 if is_boss else 1.0))
+func apply_pull_toward(point: Vector3, maximum_distance: float) -> float:
+	if state == State.DEAD or not is_finite(maximum_distance) or maximum_distance <= 0.0:
+		return 0.0
+	var direction := point - global_position
+	direction.y = 0.0
+	if direction.length_squared() < 0.0001:
+		return 0.0
+	var allowed := minf(direction.length(), minf(maximum_distance, 0.5 if is_boss else maximum_distance))
+	direction = direction.normalized()
+	var destination := global_position + direction * allowed
+	var query := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.5, destination + Vector3.UP * 0.5, 1)
+	query.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty():
+		destination = hit.position - direction * 0.5
+		destination.y = global_position.y
+	var moved := Vector2(destination.x - global_position.x, destination.z - global_position.z).length()
+	global_position = destination
+	return moved
+func apply_mark(duration: float) -> void:
+	if not is_finite(duration) or duration <= 0.0 or state == State.DEAD:
+		return
+	_mark_remaining = maxf(_mark_remaining, duration)
+	is_marked = true
+func _tick_effects(delta: float) -> void:
+	_root_remaining = maxf(_root_remaining - delta, 0.0)
+	_slow_remaining = maxf(_slow_remaining - delta, 0.0)
+	if _slow_remaining <= 0.0:
+		_slow_multiplier = 1.0
+	_mark_remaining = maxf(_mark_remaining - delta, 0.0)
+	is_marked = _mark_remaining > 0.0
+func _find_target() -> Node3D:
+	var best_decoy: Node3D
+	var best_decoy_distance := detection_radius
+	for candidate in get_tree().get_nodes_in_group("decoys"):
+		if not candidate is Node3D or not _is_valid_target(candidate as Node3D):
 			continue
-		var actor := candidate as CharacterBody3D
-		var health := actor.get_node_or_null("HealthComponent") as HealthComponent
-		if health == null or health.is_dead:
+		var lure := candidate as Node3D
+		var distance := _distance_to(lure)
+		if distance <= best_decoy_distance:
+			best_decoy = lure
+			best_decoy_distance = distance
+	if best_decoy != null:
+		return best_decoy
+	var best_player: Node3D
+	var best_player_distance := detection_radius
+	for candidate in get_tree().get_nodes_in_group("players"):
+		if not candidate is Node3D or not _is_valid_target(candidate as Node3D):
 			continue
-		var distance := _distance_to(actor)
-		if distance <= best_distance:
-			best = actor
-			best_distance = distance
-	return best
-
-
+		var player := candidate as Node3D
+		var distance := _distance_to(player)
+		if distance < best_player_distance:
+			best_player = player
+			best_player_distance = distance
+	return best_player
+func _is_valid_target(candidate: Node3D) -> bool:
+	if not is_instance_valid(candidate) or candidate.is_queued_for_deletion() or not candidate.is_inside_tree():
+		return false
+	var hp := candidate.get_node_or_null("HealthComponent") as HealthComponent
+	return hp != null and not hp.is_dead and _distance_to(candidate) <= detection_radius
 func _begin_telegraph() -> void:
 	_transition(State.TELEGRAPH)
 	_timer = telegraph_duration
@@ -114,45 +167,34 @@ func _begin_telegraph() -> void:
 	if _telegraph != null:
 		_telegraph.visible = true
 	attack_telegraphed.emit(target)
-
-
 func _resolve_attack_once() -> void:
 	if _attack_consumed:
 		return
 	_attack_consumed = true
 	if _telegraph != null:
 		_telegraph.visible = false
-	var did_hit: bool = false
+	var did_hit := false
 	if is_instance_valid(target) and _distance_to_target() <= attack_range + 0.25:
-		var health := target.get_node_or_null("HealthComponent") as HealthComponent
+		var hp := target.get_node_or_null("HealthComponent") as HealthComponent
 		var dodge := target.get_node_or_null("DodgeController") as DodgeController
-		if health != null and not health.is_dead:
-			if dodge == null or not dodge.is_protected_window_active():
-				did_hit = health.apply_damage(DamagePacket.new(attack_damage, DamagePacket.DamageType.PHYSICAL, self))
+		if hp != null and not hp.is_dead and (dodge == null or not dodge.is_protected_window_active()):
+			did_hit = hp.apply_damage(DamagePacket.new(attack_damage, DamagePacket.DamageType.PHYSICAL, self))
 	attack_resolved.emit(did_hit)
-
-
 func _distance_to_target() -> float:
-	return Vector2(target.global_position.x - global_position.x, target.global_position.z - global_position.z).length()
-
-
+	return _distance_to(target) if is_instance_valid(target) else INF
 func _face_target() -> void:
 	if not is_instance_valid(target):
 		return
-	var direction: Vector3 = target.global_position - global_position
+	var direction := target.global_position - global_position
 	direction.y = 0.0
 	if direction.length_squared() > 0.001:
 		rotation.y = atan2(-direction.x, -direction.z)
-
-
 func _transition(next_state: State) -> void:
 	if state == next_state:
 		return
-	var previous: State = state
+	var previous := state
 	state = next_state
 	state_changed.emit(previous, state)
-
-
 func _on_died(_source: Node) -> void:
 	_transition(State.DEAD)
 	velocity = Vector3.ZERO
@@ -162,11 +204,7 @@ func _on_died(_source: Node) -> void:
 	collision_layer = 0
 	collision_mask = 0
 	enemy_died.emit()
-
-
 func get_state_name() -> String:
 	return State.keys()[state]
-
-
 func _distance_to(actor: Node3D) -> float:
 	return Vector2(actor.global_position.x - global_position.x, actor.global_position.z - global_position.z).length()
