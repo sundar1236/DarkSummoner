@@ -234,3 +234,16 @@ Antigravity verified exact HEAD 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7 on Godo
 - Result: `[M4-001B baseline] passed=32 failed=0`; exit code 0; zero warnings/errors. The SceneTree transform warning was resolved by assigning local `position` before adding the enemy to the tree.
 - Antigravity made zero source edits. The baseline is formally closed for its tested Windows desktop scope. Android device and release verification are not implied.
 - Next active task: complete M4-001B 36-node mastery integration, including all missing unmastered baseline prerequisites, all 36 gated modifiers/procs, automated coverage and documentation. The approved matrix and cross-system interpretations in `docs/M4_MASTERY_EFFECT_MATRIX.md` and `docs/DECISIONS.md` are authoritative.
+
+
+## M4-001B — 36-node Mastery Integration
+- Owner: ChatGPT (source implementation, code review, automated test authoring and documentation); Antigravity (Godot 4.7.2 import/static/editor/runtime verification).
+- Branch: `development/godot-4.7.2-foundation`.
+- Base SHA: `dede514efc790656a75b2984da7c556b6ee2093b`.
+- Status: **In progress — shared combat-rule foundation started; complete node effects not yet implemented.**
+- Scope: implement all 36 approved nodes for the selected occupation only; preserve sequential 1/2/2/4 costs and the 27-point tree; wire node-gated damage, range, radius, cooldown, energy, critical, healing, mitigation, finite ward/barrier, proc, control and decoy effects; add automated tests and update handoff/status docs.
+- Mandatory global caps: +30% mastery damage per ability; 20% combined cooldown efficiency; 15% mastery energy-cost reduction with round-up; 35% player incoming mitigation; 35% enemy outgoing reduction per attacker/target; 50% total critical chance with equipment contribution capped at 35%; Shadow Wall mastery barrier at most 20% max health.
+- Exclusions: no UI, save persistence, final balance pass, art/VFX/SFX, Android device or release claims.
+- Dependencies: M4-001A progression and M4-001B baseline are closed; use the approved matrix and DECISIONS.md as authority. No branch creation, force-push, legacy edits or main merge.
+- Acceptance: all 36 node effects work only when purchased; baseline ability functionality remains available without mastery; no cross-occupation effects; per-target/per-cast proc limits and boss resistance are tested; M1/M2/M3/M4 regression suites pass; exact Godot verification is recorded by Antigravity.
+- Current subtask: establish reusable combat-rule ceilings and damage ordering, then connect them to ability resource spending and enemy debuff calculations before wiring individual node effects.

@@ -23,6 +23,7 @@ var _root_remaining := 0.0
 var _slow_remaining := 0.0
 var _slow_multiplier := 1.0
 var _mark_remaining := 0.0
+var _outgoing_reduction_by_target: Dictionary = {}
 @onready var _telegraph: MeshInstance3D = get_node_or_null("Telegraph") as MeshInstance3D
 func _ready() -> void:
 	add_to_group("enemies")
@@ -119,12 +120,49 @@ func apply_pull_toward(point: Vector3, maximum_distance: float) -> float:
 	var moved := Vector2(destination.x - global_position.x, destination.z - global_position.z).length()
 	global_position = destination
 	return moved
+## Adds a timed outgoing-damage debuff for one target. Reapplication refreshes
+## the stronger remaining contribution; different sources add up to 35%.
+func apply_outgoing_damage_reduction(target_actor: Node3D, source_id: StringName, fraction: float, duration: float) -> void:
+	if not is_instance_valid(target_actor) or source_id == &"" or not is_finite(fraction) or not is_finite(duration) or fraction <= 0.0 or duration <= 0.0 or state == State.DEAD:
+		return
+	var target_id := target_actor.get_instance_id()
+	var contributions: Dictionary = _outgoing_reduction_by_target.get(target_id, {})
+	var previous: Dictionary = contributions.get(source_id, {})
+	var previous_fraction := float(previous.get("fraction", 0.0))
+	var previous_remaining := float(previous.get("remaining", 0.0))
+	contributions[source_id] = {"fraction": maxf(previous_fraction, clampf(fraction, 0.0, 1.0)), "remaining": maxf(previous_remaining, duration)}
+	_outgoing_reduction_by_target[target_id] = contributions
+
+
+func get_outgoing_damage_reduction(target_actor: Node3D) -> float:
+	if not is_instance_valid(target_actor):
+		return 0.0
+	var contributions: Dictionary = _outgoing_reduction_by_target.get(target_actor.get_instance_id(), {})
+	var total := 0.0
+	for entry in contributions.values():
+		total += maxf(float(entry.get("fraction", 0.0)), 0.0)
+	return minf(total, MasteryCombatRules.ENEMY_OUTGOING_REDUCTION_CAP)
+
+
 func apply_mark(duration: float) -> void:
 	if not is_finite(duration) or duration <= 0.0 or state == State.DEAD:
 		return
 	_mark_remaining = maxf(_mark_remaining, duration)
 	is_marked = true
 func _tick_effects(delta: float) -> void:
+	for target_id in _outgoing_reduction_by_target.keys():
+		var contributions: Dictionary = _outgoing_reduction_by_target[target_id]
+		for source_id in contributions.keys():
+			var entry: Dictionary = contributions[source_id]
+			entry["remaining"] = maxf(float(entry.get("remaining", 0.0)) - delta, 0.0)
+			if float(entry["remaining"]) <= 0.0:
+				contributions.erase(source_id)
+			else:
+				contributions[source_id] = entry
+		if contributions.is_empty():
+			_outgoing_reduction_by_target.erase(target_id)
+		else:
+			_outgoing_reduction_by_target[target_id] = contributions
 	_root_remaining = maxf(_root_remaining - delta, 0.0)
 	_slow_remaining = maxf(_slow_remaining - delta, 0.0)
 	if _slow_remaining <= 0.0:
@@ -179,7 +217,8 @@ func _resolve_attack_once() -> void:
 		var hp := target.get_node_or_null("HealthComponent") as HealthComponent
 		var dodge := target.get_node_or_null("DodgeController") as DodgeController
 		if hp != null and not hp.is_dead and (dodge == null or not dodge.is_protected_window_active()):
-			did_hit = hp.apply_damage(DamagePacket.new(attack_damage, DamagePacket.DamageType.PHYSICAL, self))
+			var outgoing_damage := attack_damage * (1.0 - get_outgoing_damage_reduction(target))
+			did_hit = hp.apply_damage(DamagePacket.new(outgoing_damage, DamagePacket.DamageType.PHYSICAL, self))
 	attack_resolved.emit(did_hit)
 func _distance_to_target() -> float:
 	return _distance_to(target) if is_instance_valid(target) else INF

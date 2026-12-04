@@ -412,3 +412,10 @@ ChatGPT corrected the automated test counter to use a mutable Dictionary capture
 - Result: `[M4-001B baseline] passed=32 failed=0`; exit code `0`; no warnings or errors.
 - The test fixture's SceneTree transform warning is confirmed resolved. Antigravity reports zero source edits and no commit during this verification run.
 - Scope classification: the final baseline suite is headless-verified on Windows. The earlier M4-001B verification at `982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7` additionally recorded import/static/editor/windowed/runtime-probe results; the final test-only correction was specifically rerun as above. No new Android device or release verification is claimed.
+
+
+## M4 mastery shared combat-rule tests — added, Godot verification pending
+
+- New suite: `tests/m4_mastery_combat_rules_tests.gd`.
+- Coverage: player/enemy mitigation ceilings, equipment and total critical caps, additive per-ability mastery damage cap, combined cooldown ceiling, energy reduction cap and round-up, HealthComponent mitigation-before-barrier ordering, and named-source replacement semantics.
+- No test execution is claimed by ChatGPT. Antigravity must run the new suite after pulling the implementation commit and report exact output/exit code.

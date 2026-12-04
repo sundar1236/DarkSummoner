@@ -140,7 +140,7 @@ func spawn_shadow_decoy() -> ShadowDecoy:
 	return decoy
 
 func get_total_critical_chance(base_chance: float, equipment_chance: float, mastery_bonus: float) -> float:
-	return minf(clampf(base_chance, 0.0, 1.0) + clampf(equipment_chance, 0.0, 0.35) + clampf(mastery_bonus, 0.0, 1.0), 0.50)
+	return MasteryCombatRules.get_total_critical_chance(base_chance, equipment_chance, mastery_bonus)
 
 func calculate_critical_damage(base_damage: float, chance: float, multiplier: float, roll: float) -> float:
 	if not is_finite(base_damage) or base_damage <= 0.0:

@@ -161,3 +161,11 @@ M2-001 source implementation and desktop/device verification evidence are record
 - The previously reported SceneTree transform warning is resolved in the committed test fixture by setting local position before `add_child()`.
 - This closeout does not claim mastery modifiers implemented, Android device verification or release verification.
 - **Next:** M4-001B full 36-node mastery integration. Remaining baseline gaps identified during source audit must be completed before enabling mastery bonuses: Guardian Manifest ward lifecycle; baseline Binding Chains slow/pull/control expiry; marked-target damage and critical integration; collision-safe post-step/return and decoy effects. Then implement and test all approved node effects and global caps.
+
+
+### M4-001B mastery integration — in progress
+
+- M4-001B unmastered ability-state baseline is formally closed on `18f309f54b713500f916fac622d463945fcad3a9` (32/32, exit 0, zero warnings/errors). Documentation closeout is committed in `dede514efc790656a75b2984da7c556b6ee2093b`.
+- The approved 36-node matrix is the design authority. No individual node effect is claimed implemented by this status entry.
+- Shared combat-rule foundation is being added first: additive/capped mitigation, finite barrier ordering, critical chance, ability mastery damage cap, cooldown ceiling and energy rounding. Next: node-gated effects and baseline ability lifecycle integration.
+- Godot import, static, editor, runtime, device and release verification for this new integration remain pending Antigravity.

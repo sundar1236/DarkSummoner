@@ -10,6 +10,7 @@ var is_dead: bool = false
 var barrier_health: float = 0.0
 var barrier_maximum: float = 0.0
 var barrier_seconds_remaining: float = 0.0
+var _damage_reduction_sources: Dictionary = {}
 func _ready() -> void:
 	current_health = max_health
 func _process(delta: float) -> void:
@@ -23,7 +24,7 @@ func _process(delta: float) -> void:
 func apply_damage(packet: DamagePacket) -> bool:
 	if is_dead or packet == null or not is_finite(packet.amount) or packet.amount <= 0.0:
 		return false
-	var remaining_damage := packet.amount
+	var remaining_damage := packet.amount * (1.0 - get_total_damage_reduction())
 	if barrier_health > 0.0:
 		var absorbed := minf(barrier_health, remaining_damage)
 		barrier_health = maxf(barrier_health - absorbed, 0.0)
@@ -40,6 +41,26 @@ func apply_damage(packet: DamagePacket) -> bool:
 		clear_barrier()
 		died.emit(packet.source)
 	return lost > 0.0 or remaining_damage < packet.amount
+## Adds or replaces one named percentage-mitigation contribution. Contributions add
+## together and are clamped to the approved 35% player-wide ceiling.
+func set_damage_reduction(source_id: StringName, fraction: float) -> void:
+	if source_id == &"" or not is_finite(fraction) or fraction <= 0.0:
+		_damage_reduction_sources.erase(source_id)
+		return
+	_damage_reduction_sources[source_id] = clampf(fraction, 0.0, 1.0)
+
+
+func clear_damage_reduction(source_id: StringName) -> void:
+	_damage_reduction_sources.erase(source_id)
+
+
+func get_total_damage_reduction() -> float:
+	var total := 0.0
+	for contribution in _damage_reduction_sources.values():
+		total += maxf(float(contribution), 0.0)
+	return minf(total, MasteryCombatRules.PLAYER_DAMAGE_REDUCTION_CAP)
+
+
 func set_barrier(amount: float, duration: float) -> bool:
 	if is_dead or not is_finite(amount) or not is_finite(duration) or amount <= 0.0 or duration <= 0.0:
 		return false
