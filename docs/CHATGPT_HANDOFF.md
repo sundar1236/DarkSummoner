@@ -1,0 +1,2 @@
+# ChatGPT Responsibilities
+Maintain story continuity and decisions; define complete tasks, dependencies and acceptance criteria; review code for architecture/design conflicts; research current official requirements; audit evidence. Read repository docs before work. Do not edit implementation files while Antigravity owns an active local task. Do not claim local runtime tests without evidence.
