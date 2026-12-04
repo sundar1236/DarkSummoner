@@ -1,5 +1,5 @@
 extends SceneTree
-## M5-002 integration test for checkpoint death recovery and objective retention.
+## M5-002 integration test for same-scene recovery, cross-scene routing and objective retention.
 var passed := 0
 var failed := 0
 
@@ -40,20 +40,46 @@ func _run() -> void:
 	_check(marker != null, "Authored checkpoint spawn marker is present")
 	_check(runtime.get_mission_manager().start_mission(&"m5_recovery_fixture"), "Fixture mission starts")
 	runtime.get_mission_manager().record_objective_event(MissionObjectiveDefinition.ObjectiveType.DEFEAT_ENEMY, &"test_enemy", 2)
-	var saved_objective_count := runtime.get_mission_manager().get_objective_progress(&"m5_recovery_fixture", &"defeat_test_enemy")
-	_check(saved_objective_count == 2, "In-progress objective count is established before death")
+	var objective_count := runtime.get_mission_manager().get_objective_progress(&"m5_recovery_fixture", &"defeat_test_enemy")
+	_check(objective_count == 2, "In-progress objective count is established before death")
 	var marker_transform := marker.global_transform
 	player.global_position = marker.global_position + Vector3(6.0, 0.0, 4.0)
 	health.current_health = 0.0
 	health.is_dead = true
 	health.died.emit(null)
+	for frame in range(4):
+		await process_frame
+	_check(not health.is_dead, "Same-scene recovery clears the dead state")
+	_check(is_equal_approx(health.current_health, health.max_health), "Same-scene recovery restores full health")
+	_check(player.global_position.distance_to(marker_transform.origin) < 0.05, "Same-scene recovery returns to the authored spawn")
+	_check(runtime.get_mission_manager().get_objective_progress(&"m5_recovery_fixture", &"defeat_test_enemy") == objective_count, "Same-scene death preserves objective progress")
+
+	var fixture_error := change_scene_to_file("res://scenes/arenas/m5_recovery_fixture.tscn")
+	_check(fixture_error == OK, "Secondary gameplay fixture scene transition starts")
+	await scene_changed
 	await process_frame
-	await process_frame
-	await process_frame
-	_check(not health.is_dead, "Checkpoint recovery clears the dead state")
-	_check(is_equal_approx(health.current_health, health.max_health), "Checkpoint recovery restores full health")
-	_check(player.global_position.distance_to(marker_transform.origin) < 0.05, "Player returns to the authored checkpoint transform")
-	_check(runtime.get_mission_manager().get_objective_progress(&"m5_recovery_fixture", &"defeat_test_enemy") == saved_objective_count, "Death recovery preserves in-progress objective progress")
+	var fixture_player := current_scene.get_node_or_null("Player") as PlayerController
+	_check(fixture_player != null, "Secondary scene binds a fresh player instance")
+	if fixture_player == null:
+		_finish()
+		return
+	var fixture_health := fixture_player.get_node("HealthComponent") as HealthComponent
+	fixture_player.global_position += Vector3(5.0, 0.0, 3.0)
+	fixture_health.current_health = 0.0
+	fixture_health.is_dead = true
+	fixture_health.died.emit(null)
+	for frame in range(10):
+		await process_frame
+	_check(current_scene != null and current_scene.scene_file_path == "res://scenes/arenas/m2_combat_arena.tscn", "Death in another scene routes back to the saved checkpoint scene")
+	var recovered_player := current_scene.get_node_or_null("Player") as PlayerController
+	_check(recovered_player != null, "Checkpoint scene creates a replacement player")
+	if recovered_player != null:
+		var recovered_health := recovered_player.get_node("HealthComponent") as HealthComponent
+		var recovered_marker := current_scene.get_node("CheckpointStart") as CheckpointSpawnMarker
+		_check(not recovered_health.is_dead, "Cross-scene recovery clears the dead state")
+		_check(is_equal_approx(recovered_health.current_health, recovered_health.max_health), "Cross-scene recovery restores full health")
+		_check(recovered_player.global_position.distance_to(recovered_marker.global_position) < 0.05, "Cross-scene recovery applies the saved spawn transform")
+	_check(runtime.get_mission_manager().get_objective_progress(&"m5_recovery_fixture", &"defeat_test_enemy") == objective_count, "Cross-scene death preserves active objective progress")
 	for suffix in ["", ".bak", ".tmp"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://m5_002_recovery_test.json" + suffix))
 	_finish()
