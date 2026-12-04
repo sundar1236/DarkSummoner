@@ -273,3 +273,16 @@ Antigravity verified exact HEAD 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7 on Godo
 - Source wiring added for Shadow Bolt damage/range, Umbral Lance pierce, Void Burst splash, Eclipse Nova, Shadow Wall strength/duration, Phantom Spear retaliation and Binding Chains slow/pull/Null Zone/Abyssal Dominion.
 - New suite: `tests/m4_shadow_mage_mastery_tests.gd`.
 - Source committed; Godot verification is pending. Run this suite and all regressions against the latest handoff HEAD.
+
+
+### M4-001B verification correction handoff — 2026-12-04
+
+- First full mastery verification on source SHA `1307807efba8b810f519a69b7216b0e35d00867f`: import and nine production static checks passed; Soul Binder 36/36 passed; shared rules 12/14, Shadow Assassin 28/29, and Shadow Mage parse failed due to test-only defects. All six existing regression suites passed (239 assertions total); editor startup, M2 arena smoke and focused read-only probes passed.
+- ChatGPT committed test-only corrections:
+  - `2c0a65a8841a96bb3db709952ece30d7ed6e5b3b` — corrected shared mitigation test HP expectations.
+  - `85b0f3fee9c2197b9e68388c211bd1fb24ce90da` — use a fresh living enemy for the Nightfall test.
+  - `a151525379a56ddd042064ff62a976daf3352b3a` — fix Mage GDScript statement line breaks and initialize damage-test enemies to 100 HP.
+- No gameplay source, scene fixture, or approved mastery design values were modified.
+- **Current status: corrective test commits pushed; M4-001B remains OPEN pending Antigravity rerun.** Run all four mastery suites plus all regressions, import/static checks, editor startup, windowed arena smoke and focused runtime probes on the latest branch HEAD. Record exact counts and distinguish static/runtime evidence. Do not close M4-001B until all four new mastery suites pass.
+- Full evidence and correction details: [M4_MASTERY_IMPLEMENTATION_HANDOFF.md](M4_MASTERY_IMPLEMENTATION_HANDOFF.md).
+- Android device and release verification remain unclaimed.
