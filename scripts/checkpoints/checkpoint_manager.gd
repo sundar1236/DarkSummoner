@@ -44,7 +44,6 @@ func activate_checkpoint(checkpoint_id: StringName) -> bool:
 	if not _spawn_markers.has(marker_key) or not is_instance_valid(_spawn_markers[marker_key]):
 		return false
 	var previous := export_campaign_state()
-	var definition: CheckpointDefinition = _definitions[checkpoint_id]
 	last_checkpoint_id = checkpoint_id
 	last_scene_path = definition.scene_path
 	last_spawn_id = definition.spawn_id
