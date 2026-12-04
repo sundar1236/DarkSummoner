@@ -1,6 +1,6 @@
 # M4 — Progression and Equipment Specification
 
-**Status:** Draft 0.1 — design audit started; not approved for gameplay implementation.  
+**Status:** Draft 0.2 — complete proposal prepared; awaiting user approval; not approved for gameplay implementation.  
 **Branch:** `development/godot-4.7.2-foundation`  
 **Design authority:** `docs/DECISIONS.md`  
 **Predecessor:** M3-002 (closed for Windows desktop prototype scope).
