@@ -229,3 +229,10 @@ M2-001 source implementation and desktop/device verification evidence are record
 - User-approved defaults: single autosave slot; checkpoint resume; full health on recovery; preserve objectives after death; autosave only.
 - **Verification status:** source committed; Godot 4.7.2 import, parser/static checks, M5 and M1–M4 suites, editor startup and runtime smoke are pending Antigravity. Android/device and release verification are not claimed.
 - **Integration not yet complete:** the future world/player layer must invoke the stored checkpoint spawn transform, restore full health and route death to checkpoint while retaining saved objective state.
+
+
+### M5-001 source corrective notes
+
+- Latest source HEAD: `11b30df2c7f631ccac0adccfc139b3c05dd6baa2`.
+- Reward rollback now restores both progression XP/claim ledger and mastery points. Checkpoint activation requires a registered spawn marker. Save loading retries the backup when the primary save is malformed or fails payload validation.
+- Godot verification remains pending; no static/editor/runtime/device/release status is inferred.

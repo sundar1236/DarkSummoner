@@ -476,3 +476,10 @@ ChatGPT corrected the automated test counter to use a mutable Dictionary capture
 - Run editor startup and windowed M2 arena smoke. Report exact commands, exit codes, test counts, warnings/errors and working-tree changes.
 - Verify Windows temporary-file replacement, backup restoration and cleanup of the injected `user://m5_test_campaign.json` files.
 - This is a source handoff only. No Godot, Android-device or release verification is claimed by ChatGPT.
+
+
+## M5-001 corrective verification target
+
+- **Exact latest HEAD:** `11b30df2c7f631ccac0adccfc139b3c05dd6baa2`.
+- Include verification of reward rollback, registered spawn-marker gating, invalid-primary/valid-backup recovery, unsupported schema rejection and test save cleanup.
+- Do not use the initial source SHA `a1a8ad5118cd0b25801c9befd599c1601a31f4bf` as the final verification target.

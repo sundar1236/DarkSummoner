@@ -328,3 +328,12 @@ Antigravity verified exact HEAD 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7 on Godo
 - **Implemented source:** typed mission/objective/checkpoint definitions; registry validation and prerequisite-cycle checks; event-driven objective tracking; first-clear and discovery XP claim integration; checkpoint identity and spawn-marker resolution; versioned JSON save, temporary replacement and backup recovery; progression/occupation/mastery persistence contracts; focused M5 test suite.
 - **Status:** source committed; Godot import/static/editor/runtime verification pending Antigravity.
 - **Integration boundary:** world-level death/scene-transition and full-health restoration still require player/world orchestration. Checkpoint scene/spawn identity and marker transform resolution are available to that integration. Do not mark the full M5 acceptance gate complete until these behaviours are wired and verified.
+
+
+### M5-001 source corrective closeout — 2026-12-04
+
+- Initial source commit: `a1a8ad5118cd0b25801c9befd599c1601a31f4bf`.
+- Corrective commit `39beb06206a6127b1c3fe047238055566919b5db`: snapshot and restore mastery points together with XP when a mission/discovery reward save transaction fails; require a registered checkpoint spawn marker before activation; attempt the backup save when the primary file is invalid.
+- Corrective commit `11b30df2c7f631ccac0adccfc139b3c05dd6baa2`: wire the mission reward transaction to the player's mastery runtime for complete rollback.
+- **Latest source HEAD:** `11b30df2c7f631ccac0adccfc139b3c05dd6baa2`.
+- Godot verification remains pending. Antigravity must test the exact latest HEAD, not an earlier commit.
