@@ -319,3 +319,12 @@ Antigravity verified exact HEAD 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7 on Godo
 - **Exclusions:** mission/journal/results UI, authored full campaign mission catalogue, Ashenbrook vertical slice, equipment/economy/Soul Legacy runtime grants, cloud sync, online services and release claims.
 - **Approval gate:** one vs multiple save slots; active-mission resume behaviour; checkpoint health restoration; death/objective reset policy; autosave-only vs manual save. See Section 8 of the spec. No gameplay source changes until these are resolved.
 - **Owner after approval:** ChatGPT source implementation/tests/docs; Antigravity Godot verification on exact pushed commit.
+
+
+## M5-001 approval and source handoff — 2026-12-04
+
+- **Player-facing decisions approved:** one automatic campaign slot; active mission resumes at last activated checkpoint with progress from the latest save; full health on checkpoint recovery; death preserves in-progress objectives; autosave only with no manual save/load UI.
+- **Source commit:** `a1a8ad5118cd0b25801c9befd599c1601a31f4bf`.
+- **Implemented source:** typed mission/objective/checkpoint definitions; registry validation and prerequisite-cycle checks; event-driven objective tracking; first-clear and discovery XP claim integration; checkpoint identity and spawn-marker resolution; versioned JSON save, temporary replacement and backup recovery; progression/occupation/mastery persistence contracts; focused M5 test suite.
+- **Status:** source committed; Godot import/static/editor/runtime verification pending Antigravity.
+- **Integration boundary:** world-level death/scene-transition and full-health restoration still require player/world orchestration. Checkpoint scene/spawn identity and marker transform resolution are available to that integration. Do not mark the full M5 acceptance gate complete until these behaviours are wired and verified.

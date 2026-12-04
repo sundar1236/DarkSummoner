@@ -4,6 +4,9 @@ Updated: 2026-12-04
 ## Current state
 M2-001 — Combat and Enemies is complete for its current prototype scope, including Android debug-device smoke verification. M3-001 and M3-002 are complete for their current Windows desktop prototype scopes; M3-002 passed 70/70 tests, M3-001 31/31, M2 17/17, M1 51/51, the Shadow Step wall-height probe 13/13, editor/arena smoke checks and the external M1/M2 probe 17/17. M3-002 Android device verification and release/Gradle AAB verification remain incomplete. M4-001 — Progression and Equipment Design Audit has started; no M4 gameplay implementation is approved or committed.
 
+## Current state
+M0–M3 foundations are complete for their documented prototype scopes. M4-001A XP progression and M4-001B occupation mastery are implemented and desktop-verified as recorded below. M5-001 mission/checkpoint/save source is committed on the active branch; Godot verification and world-level death/respawn integration remain pending.
+
 ## Verification vocabulary
 Designed; Implemented; Static-checked; Editor-verified; Runtime-verified; Device-verified; Release-verified. See [PROJECT_RULES.md](PROJECT_RULES.md). Never promote a test to a higher verification level without evidence.
 
@@ -215,3 +218,14 @@ M2-001 source implementation and desktop/device verification evidence are record
 - The next roadmap milestone is M5 — Missions/Save. Draft task contract: [M5_MISSIONS_SAVE_SPEC.md](M5_MISSIONS_SAVE_SPEC.md).
 - The draft defines mission registry/lifecycle, event-driven objectives, first-clear XP transactions, checkpoint activation and versioned local save/load with atomic writes.
 - **No M5 gameplay source has been changed.** Five player-facing decisions remain open: save slot count, active-mission resume policy, checkpoint health restoration, death/objective reset behaviour, and manual-save availability. Implementation begins only after user approval.
+
+
+## M5-001 source handoff — 2026-12-04
+
+- Source commit: `a1a8ad5118cd0b25801c9befd599c1601a31f4bf`.
+- New scripts: `mission_objective_definition.gd`, `mission_definition.gd`, `mission_manager.gd`, `checkpoint_definition.gd`, `checkpoint_manager.gd`, `save_manager.gd`.
+- Updated persistence contracts: `character_progression.gd`, `occupation_controller.gd`, `occupation_ability_runtime.gd`.
+- Test suite: `tests/m5_001_missions_save_tests.gd`.
+- User-approved defaults: single autosave slot; checkpoint resume; full health on recovery; preserve objectives after death; autosave only.
+- **Verification status:** source committed; Godot 4.7.2 import, parser/static checks, M5 and M1–M4 suites, editor startup and runtime smoke are pending Antigravity. Android/device and release verification are not claimed.
+- **Integration not yet complete:** the future world/player layer must invoke the stored checkpoint spawn transform, restore full health and route death to checkpoint while retaining saved objective state.
