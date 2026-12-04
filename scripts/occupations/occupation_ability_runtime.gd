@@ -93,7 +93,7 @@ func _on_occupation_selected(definition: OccupationDefinition) -> void:
 	_points = 0
 	_spent = 0
 	_unlocked.clear()
-	_abilities.set_energy(MAX_ENERGY, MAX_ENERGY)
+	_abilities.set_energy(0.0, MAX_ENERGY)
 	_abilities.configure_loadout(_make_kit(_occupation_id))
 	_abilities.activation_requested.connect(_on_activation)
 
@@ -140,6 +140,8 @@ func _on_basic_hit(_target: Node3D, _amount: float) -> void:
 
 
 func _on_activation(definition: AbilityDefinition, target: Node3D) -> void:
+	if target == null and _combat != null:
+		target = _combat.current_target
 	ability_effect_requested.emit(definition, target)
 	var affected := 0
 	match String(definition.effect_kind):
