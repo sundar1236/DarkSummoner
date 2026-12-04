@@ -32,3 +32,4 @@ Run Godot 4.7.2 headless import; --check-only for AbilityStateRuntime, ShadowDec
 ## Follow-up correction — boss taunt immunity
 
 Commit bdd8ec679f48991e76aed82656d96d1907ddd98b ensures boss enemies ignore decoy targets. The baseline test now checks ordinary-enemy decoy priority and boss immunity. This correction has not yet been Godot-verified.
+undefined

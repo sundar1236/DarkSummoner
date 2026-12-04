@@ -403,3 +403,12 @@ ChatGPT corrected the automated test counter to use a mutable Dictionary capture
 - Commit following this report changes the test fixture assignment from enemy.global_position to enemy.position before add_child(). This removes the known out-of-tree transform warning without changing production gameplay code or the tested placement.
 - Re-run the M4-001B baseline suite after this correction. The other five suites and full verification remain accepted at the exact HEAD above; if the correction commit is retested, report its exact HEAD and M4-001B result.
 - Classification: M4-001B baseline source is Static-checked, Editor-verified and Runtime-verified on Windows desktop at the verified HEAD. Android device/export and release verification are not claimed.
+
+
+## M4-001B baseline final verification closeout — 2026-12-04
+
+- Exact branch/HEAD: `development/godot-4.7.2-foundation` / `18f309f54b713500f916fac622d463945fcad3a9`.
+- Godot command: `Godot_v4.7.2-stable_win64_console.exe --headless --path "F:\\test\\DarkSummoner" --script "res://tests/m4_001b_baseline_tests.gd"`.
+- Result: `[M4-001B baseline] passed=32 failed=0`; exit code `0`; no warnings or errors.
+- The test fixture's SceneTree transform warning is confirmed resolved. Antigravity reports zero source edits and no commit during this verification run.
+- Scope classification: the final baseline suite is headless-verified on Windows. The earlier M4-001B verification at `982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7` additionally recorded import/static/editor/windowed/runtime-probe results; the final test-only correction was specifically rerun as above. No new Android device or release verification is claimed.

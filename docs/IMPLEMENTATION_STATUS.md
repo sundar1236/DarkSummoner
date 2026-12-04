@@ -153,3 +153,11 @@ M2-001 source implementation and desktop/device verification evidence are record
 ### M4-001B baseline verification status
 
 **Desktop verification passed** at 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7: headless import; seven static checks; six suites (239/239); runtime probe (24/24); editor startup; M2 arena smoke. One non-fatal test fixture transform warning is being removed with a test-only correction. Android and release verification are not claimed.
+
+
+### M4-001B baseline ability-state closeout — 2026-12-04
+
+- **Baseline status: Complete for the verified Windows desktop prototype scope.** Final exact-HEAD rerun on `18f309f54b713500f916fac622d463945fcad3a9`: M4-001B suite 32/32, exit 0, zero warnings/errors. No Antigravity source edits.
+- The previously reported SceneTree transform warning is resolved in the committed test fixture by setting local position before `add_child()`.
+- This closeout does not claim mastery modifiers implemented, Android device verification or release verification.
+- **Next:** M4-001B full 36-node mastery integration. Remaining baseline gaps identified during source audit must be completed before enabling mastery bonuses: Guardian Manifest ward lifecycle; baseline Binding Chains slow/pull/control expiry; marked-target damage and critical integration; collision-safe post-step/return and decoy effects. Then implement and test all approved node effects and global caps.

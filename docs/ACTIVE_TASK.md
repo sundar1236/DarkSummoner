@@ -225,3 +225,12 @@ Read `AGENTS.md`, `docs/PROJECT_RULES.md`, `docs/DECISIONS.md`, `docs/IMPLEMENTA
 ## M4-001B baseline verification closeout and warning cleanup
 
 Antigravity verified exact HEAD 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7 on Godot 4.7.2. Headless import, seven static checks, editor startup and M2 arena smoke passed. Test suites: M4-001B 32/32, M4-001A 38/38, M3-002 70/70, M3-001 31/31, M2 17/17, M1 51/51 (239 total, zero failures). Read-only runtime probe 24/24. The only log issue was a non-fatal out-of-tree transform access in the M4-001B test fixture; corrected to assign local position before add_child. Production source is unchanged by this warning cleanup. See docs/TESTING_AND_VERIFICATION.md and docs/M4_001B_BASELINE_IMPLEMENTATION.md.
+
+
+### M4-001B baseline verification closeout — 2026-12-04
+
+- Final clean rerun verified by Antigravity on exact HEAD `18f309f54b713500f916fac622d463945fcad3a9`, branch `development/godot-4.7.2-foundation`.
+- Command: `Godot_v4.7.2-stable_win64_console.exe --headless --path "F:\\test\\DarkSummoner" --script "res://tests/m4_001b_baseline_tests.gd"`.
+- Result: `[M4-001B baseline] passed=32 failed=0`; exit code 0; zero warnings/errors. The SceneTree transform warning was resolved by assigning local `position` before adding the enemy to the tree.
+- Antigravity made zero source edits. The baseline is formally closed for its tested Windows desktop scope. Android device and release verification are not implied.
+- Next active task: complete M4-001B 36-node mastery integration, including all missing unmastered baseline prerequisites, all 36 gated modifiers/procs, automated coverage and documentation. The approved matrix and cross-system interpretations in `docs/M4_MASTERY_EFFECT_MATRIX.md` and `docs/DECISIONS.md` are authoritative.
