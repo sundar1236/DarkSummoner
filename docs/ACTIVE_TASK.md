@@ -108,3 +108,14 @@ Read `AGENTS.md`, `docs/PROJECT_RULES.md`, `docs/DECISIONS.md`, `docs/IMPLEMENTA
 - **Re-verification completed on:** `bc6605579cc57578383ea0e7f96daeaa0a6c48a1`. Antigravity confirmed exact branch HEAD, clean working tree, persisted setting, headless import PASS (exit 0), and Android debug export PASS (exit 0) using a temporary local `export_presets.cfg` that was deleted after export.
 - **Device re-verification:** Exported `DarkSummoner-bc66055-debug.apk` (28,340,624 bytes; debug-signed; v2/v3 signatures verified) installed and launched on `vivo I2202` / Android 14 API 34. App remained alive; landscape fullscreen and Adreno 650 / Vulkan Forward Mobile reported; zero runtime errors/crashes reported.
 - **Remaining:** Release AAB, Gradle toolchain, release signing and store validation remain unverified. Do not label this release verification.
+
+
+## M3-001 — Occupation Selection and Ability Runtime Foundation
+- Owner: ChatGPT (source implementation, review, tests and docs); Antigravity (Godot import, parser, editor, runtime and device verification).
+- Branch: `development/godot-4.7.2-foundation`
+- Base SHA: `0eaf1122ee97eac0c2138e9b8b060319fc81cc4e`
+- Scope: implement the approved three-occupation definitions and mastery-branch labels; enforce Chapter 2-gated, one-time occupation selection per campaign; add a reusable four-slot ability loadout/activation contract with per-slot cooldown and configurable energy; add automated tests and update handoff/status docs.
+- Exclusions: no final occupation skill names/effects, damage/balance values, energy generation rules, mastery node effects/progression, skill-point awards, UI selection flow, touch ability buttons, respec, save persistence or campaign chapter progression. These require separate approved designs or M4/M5 systems.
+- Acceptance: three valid occupation definitions; each exposes its approved three mastery branches; selection is unavailable until explicitly unlocked, succeeds once and cannot be switched in a campaign; loadout rejects invalid/duplicate slots atomically; ability activation respects actor death, dodge, per-slot cooldown and configured energy; no ability effect is invented or applied by the shared controller.
+- Verification requested: headless import, static checks for all new scripts, M1/M2 regression suites, M3 test suite, editor startup and M2 arena smoke test. Physical Android test is not required for this framework-only change; no device verification claim until tested.
+- Task status: source implemented; Antigravity verification pending.

@@ -59,3 +59,13 @@ M2-001 source implementation and desktop/device verification evidence are record
 - **Pending:** Repeat headless import and clean-repository Android debug export after pulling this source change. A local export preset may still be required; no preset or signing material is committed.
 - **Release-verified: No.** Gradle AAB/release signing and store validation remain blocked by JDK 17 vs Studio JBR 25, missing Android Build Tools `36.1.0`, missing NDK `29.0.14206865`, and no release keystore.
 - Placeholder app icon deferred; no production branding asset has been approved for this purpose.
+
+
+## M3-001 — Occupation Selection and Ability Runtime Foundation
+- Added three data resources for Soul Binder, Shadow Assassin and Shadow Mage, each with the three approved mastery branch labels.
+- Added `OccupationController`: selection is explicitly unlocked by the Chapter 2 flow, can be made once, and cannot be switched during the campaign. Save persistence and chapter progression are not part of this task.
+- Added `AbilityDefinition` and `AbilityController`: four slots (three active and one ultimate), atomic loadout validation, per-slot cooldowns, configurable energy capacity/current energy, and activation request signal. The controller does not invent or apply occupation-specific effects.
+- Wired both controllers into the reusable Player scene without changing M2 auto-basic-attacks or dodge behaviour.
+- Added `tests/m3_occupation_tests.gd` for occupation availability/locking, mastery branch structure, loadout validation, cooldown, energy, dodge and death gating.
+- **Status:** Implemented; source-reviewed. Godot import/static/editor/runtime verification pending Antigravity. No runtime/device/release verification is claimed for M3.
+- **Design boundary:** Individual skill names/effects, exclusive innate talent final names, mastery node effects, energy generation, balance, and touch ability UI remain unapproved/open. Implement only after their designs are approved.

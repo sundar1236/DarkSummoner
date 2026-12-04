@@ -205,3 +205,18 @@ ChatGPT corrected the automated test counter to use a mutable Dictionary capture
 - **Launch/runtime:** `com.darksummoner.game/com.godot.game.GodotAppLauncher` launched; process PID `3137` remained alive. Window manager confirmed landscape fullscreen `2400x1080` (app `2318x1014`). Logs reported Godot `4.7.2.stable.official.ed1daf0bf`, Vulkan `1.1.128 - Forward Mobile`, Qualcomm Adreno 650; zero runtime errors or crashes were reported.
 - **Classification:** **Device-verified** for debug APK installation, launch and the reported smoke-test scope. **Debug export-verified** for the repository revision plus temporary local preset workflow. The preset is not committed; release status is unaffected.
 - **Still not release-verified:** Gradle AAB build, JDK 17 / Studio JBR 25 alignment, Build Tools `36.1.0`, NDK `29.0.14206865`, release keystore/signing and store validation.
+
+
+## M3-001 — Occupation Selection and Ability Runtime Foundation (2026-12-04 source handoff)
+
+- **Branch:** `development/godot-4.7.2-foundation`
+- **Base SHA:** `0eaf1122ee97eac0c2138e9b8b060319fc81cc4e`
+- **Added tests:** `tests/m3_occupation_tests.gd` covers three occupation resources and branch labels, Chapter 2 unlock gating, one-time occupation lock, ability loadout validation, per-slot cooldown, configurable energy costs, dodge/death activation gates and atomic rejection of duplicate slots.
+- **Required Antigravity checks:**
+  1. Pull exact commit after ChatGPT pushes it; confirm clean working tree.
+  2. Run headless import: `Godot_v4.7.2-stable_win64_console.exe --headless --path "F:\\test\\DarkSummoner" --import --quit`.
+  3. Run `tests/m3_occupation_tests.gd`, `tests/m2_combat_tests.gd` and `tests/m1_foundation_tests.gd` headlessly; report exact counts and exit codes.
+  4. Run `--check-only` for all new scripts, editor startup, and M2 arena smoke test.
+  5. Confirm no M2 combat/dodge regression. Do not modify source; return evidence to ChatGPT.
+- **Not claimed by ChatGPT:** Godot parser/import, editor, runtime, Android device or release verification. Those remain pending Antigravity.
+- **Explicit exclusions:** Occupation-specific skill effects, mastery node effects, skill-point progression, energy gain rules, final ability balance, UI/touch buttons, save persistence and release export.
