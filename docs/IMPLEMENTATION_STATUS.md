@@ -2,7 +2,7 @@
 Updated: 2026-12-04
 
 ## Current state
-M2 (`M2-001` — Combat and Enemies) is implemented, statically checked and runtime-verified on Windows, with Antigravity-reported physical Android 14 / API 34 debug-APK device verification on `vivo I2202`. The Android ETC2/ASTC import prerequisite is now persisted in `project.godot`; clean-repository export re-verification is pending. Release/Gradle AAB verification remains incomplete.
+M2 (`M2-001` — Combat and Enemies) is implemented, statically checked and runtime-verified on Windows, and device-verified on physical Android 14 / API 34 `vivo I2202`. On branch HEAD `bc6605579cc57578383ea0e7f96daeaa0a6c48a1`, Antigravity confirmed headless import and Android debug export both pass using a temporary local export preset; the APK installed and launched on device. Release/Gradle AAB verification remains incomplete.
 
 ## Verification vocabulary
 Designed; Implemented; Static-checked; Editor-verified; Runtime-verified; Device-verified; Release-verified. See [PROJECT_RULES.md](PROJECT_RULES.md). Never promote a test to a higher verification level without evidence.
@@ -23,7 +23,7 @@ Designed; Implemented; Static-checked; Editor-verified; Runtime-verified; Device
 - **Greybox arena & tests (`scenes/arenas/m1_test_arena.tscn`, `scripts/arenas/m1_test_arena.gd`, `tests/m1_foundation_tests.gd`):** Flat floor, perimeter walls, obstacles, `TallOcclusionWall`, `WestRamp` + `ElevatedPlatform`, and 51 automated assertions passing both headless and windowed (`Vulkan 1.2.142 - Forward Mobile`).
 
 ## Not verified / known blockers
-- Clean-checkout Android debug APK export has not yet been repeated after persisting `textures/vram_compression/import_etc2_astc=true`; a local-only `export_presets.cfg` may still be required.
+- A repository-pulled Android debug export has now passed after persisting `textures/vram_compression/import_etc2_astc=true`, using a temporary local `export_presets.cfg` that was deleted after export. A committed export preset is not required for the recorded successful workflow.
 - Gradle APK/AAB release export, release-keystore signing, and target API 36 store validation remain unverified (`Release-verified` = No).
 - Local Gradle toolchain blockers reported by Antigravity: Android Studio JBR 25.0.3 vs required Java 17; Build Tools `36.1.0` and NDK `29.0.14206865` are not installed.
 - Physical gamepad hardware has not been tested directly (verified via simulated `InputEventJoypadMotion` events).
@@ -50,7 +50,7 @@ M2-001 source implementation and desktop/device verification evidence are record
 - Added a dedicated M2 arena with two enemies, touch controls and combat debug HUD; M1 arena remains available for regression. M2 arena is configured as startup scene.
 - Added M2 health-contract and scene-composition tests. Antigravity's external read-only combat behaviour probe also passed 17/17 assertions; see TESTING_AND_VERIFICATION.md.
 - No third-party assets, final art, occupation abilities, loot or progression were added.
-- **Verification status:** Implemented and verified on `696f80e43866a58924612eb65983adb7526f1bb6` — M2 automated suite PASS (`17/17`), M1 regression PASS (`51/51`), external combat behaviour probe PASS (`17/17`), and physical Android 14 device debug APK smoke-test PASS on `vivo I2202` (`Adreno 650`, `Vulkan 1.1.128 - Forward Mobile`, `2400x1080` landscape) using temporary local `import_etc2_astc=true` and `export_presets.cfg` (reverted after test). Release/Gradle export (`Release-verified` = No) and persisted repo Android export settings remain pending.
+- **Verification status:** M2 automated suite PASS (`17/17`), M1 regression PASS (`51/51`), external combat behaviour probe PASS (`17/17`), Windows editor/runtime checks PASS, and Android device verification PASS on physical `vivo I2202` (Android 14 / API 34). Latest Android export re-verification is recorded against `bc6605579cc57578383ea0e7f96daeaa0a6c48a1`: headless import PASS (exit 0), debug export PASS (exit 0), APK install/launch PASS, zero runtime errors/crashes reported. Release/Gradle AAB and store verification remain pending.
 
 
 ## M2 Android export configuration follow-up (2026-12-04)

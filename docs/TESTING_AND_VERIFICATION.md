@@ -189,3 +189,19 @@ ChatGPT corrected the automated test counter to use a mutable Dictionary capture
 - Re-pull the source follow-up and run Godot headless import.
 - Retry Android `--export-debug` from a clean checkout. A local-only export preset may still be needed; record exact settings and result.
 - **Release-verified: No.** Gradle AAB/release keystore/store validation remains blocked by Studio JBR 25 vs required JDK 17, missing Build Tools `36.1.0`, missing NDK `29.0.14206865`, and no release keystore.
+
+
+## M2 Android debug export re-verification (2026-12-04)
+
+- **Verified branch / HEAD:** `development/godot-4.7.2-foundation` / `bc6605579cc57578383ea0e7f96daeaa0a6c48a1`.
+- **Working tree:** Antigravity reports `git diff` empty; no source code modifications were made during verification.
+- **Project setting:** Confirmed `[rendering]` → `textures/vram_compression/import_etc2_astc=true` in `project.godot`.
+- **Headless import command:** `Godot_v4.7.2-stable_win64_console.exe --headless --path "F:\\test\\DarkSummoner" --import --quit` → exit code `0`.
+- **Android debug export command:** `Godot_v4.7.2-stable_win64_console.exe --headless --path "F:\\test\\DarkSummoner" --export-debug "Android" "F:\\test\\DarkSummoner\\build\\DarkSummoner-bc66055-debug.apk"` → exit code `0`.
+- **Export configuration:** Temporary local `export_presets.cfg` used for export and deleted afterward; no secrets committed. ETC2/ASTC blocker confirmed resolved. Non-fatal warning: no project icon specified.
+- **APK:** `DarkSummoner-bc66055-debug.apk`, `28,340,624` bytes, debug-signed using Android Build Tools `35.0.0`; `apksigner` verified v2/v3 signatures with one signer.
+- **Physical device:** `vivo I2202` (`13976209980009S`), Android 14 / API 34, Qualcomm Adreno 650.
+- **Install:** Uninstall returned `Success`; `adb install` returned `Success` (exit `0`).
+- **Launch/runtime:** `com.darksummoner.game/com.godot.game.GodotAppLauncher` launched; process PID `3137` remained alive. Window manager confirmed landscape fullscreen `2400x1080` (app `2318x1014`). Logs reported Godot `4.7.2.stable.official.ed1daf0bf`, Vulkan `1.1.128 - Forward Mobile`, Qualcomm Adreno 650; zero runtime errors or crashes were reported.
+- **Classification:** **Device-verified** for debug APK installation, launch and the reported smoke-test scope. **Debug export-verified** for the repository revision plus temporary local preset workflow. The preset is not committed; release status is unaffected.
+- **Still not release-verified:** Gradle AAB build, JDK 17 / Studio JBR 25 alignment, Build Tools `36.1.0`, NDK `29.0.14206865`, release keystore/signing and store validation.
