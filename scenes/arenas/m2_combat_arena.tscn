@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/input/player_input_adapter.gd" id="5_input"]
 [ext_resource type="Script" path="res://scripts/arenas/m2_combat_arena.gd" id="6_arena"]
 [ext_resource type="Script" path="res://scripts/ui/m2_debug_overlay.gd" id="7_debug"]
+[ext_resource type="Script" path="res://scripts/campaign/checkpoint_spawn_marker.gd" id="8_checkpoint_marker"]
 
 [sub_resource type="BoxShape3D" id="FloorShape"]
 size = Vector3(40, 1, 40)
@@ -47,6 +48,11 @@ shape = SubResource("FloorShape")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Floor"]
 mesh = SubResource("FloorMesh")
 surface_material_override/0 = SubResource("FloorMaterial")
+
+[node name="CheckpointStart" type="Marker3D" parent="."]
+script = ExtResource("8_checkpoint_marker")
+checkpoint_id = &"m2_arena_start"
+spawn_id = &"start"
 
 [node name="EnemyA" parent="." instance=ExtResource("4_enemy")]
 position = Vector3(0, 0, -5)

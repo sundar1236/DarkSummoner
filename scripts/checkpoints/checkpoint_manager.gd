@@ -30,6 +30,10 @@ func register_spawn_marker(checkpoint_id: StringName, spawn_id: StringName, mark
 	_spawn_markers[String("%s:%s" % [checkpoint_id, spawn_id])] = marker
 	return true
 
+func has_last_spawn_marker() -> bool:
+	var key := String("%s:%s" % [last_checkpoint_id, last_spawn_id])
+	return _spawn_markers.has(key) and is_instance_valid(_spawn_markers[key])
+
 func resolve_last_spawn_transform() -> Transform3D:
 	var key := String("%s:%s" % [last_checkpoint_id, last_spawn_id])
 	if not _spawn_markers.has(key) or not is_instance_valid(_spawn_markers[key]):

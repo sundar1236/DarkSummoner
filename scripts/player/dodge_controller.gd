@@ -97,6 +97,17 @@ func step(delta: float) -> void:
 			pass
 
 
+## Clears transient dodge/cooldown state when a dead player is restored at a checkpoint.
+func reset_state() -> void:
+	if is_protected_window_active():
+		protected_window_ended.emit()
+	if _state == State.DODGING:
+		dodge_ended.emit()
+	_state = State.READY
+	_dodge_time_remaining = 0.0
+	_cooldown_remaining = 0.0
+	_protected_window_remaining = 0.0
+
 func is_dodge_available() -> bool:
 	return _state == State.READY
 

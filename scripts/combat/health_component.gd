@@ -104,3 +104,4 @@ func reset_health() -> void:
 	is_dead = false
 	current_health = max_health
 	clear_barrier()
+	health_changed.emit(current_health, max_health, 0.0)

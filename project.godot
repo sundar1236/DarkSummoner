@@ -15,6 +15,10 @@ config/description="A 3D dark-fantasy campaign action RPG."
 run/main_scene="res://scenes/arenas/m2_combat_arena.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 
+[autoload]
+
+CampaignRuntime="*res://scripts/campaign/campaign_runtime.gd"
+
 [display]
 
 window/size/viewport_width=1280
