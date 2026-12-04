@@ -1,6 +1,6 @@
 # M4 — Progression and Equipment Specification
 
-**Status:** Draft 0.2 — approved by user on 2026-12-04; M4-001A implementation and Windows desktop verification complete. M4-001B mastery-effect design is in review.  
+**Status:** Draft 0.2 — approved by user on 2026-12-04; M4-001A implementation and Windows desktop verification complete. M4-001B 36-node mastery-effect design approved; baseline behaviour implementation pending.  
 **Branch:** `development/godot-4.7.2-foundation`  
 **Design authority:** `docs/DECISIONS.md`  
 **Predecessor:** M3-002 (closed for Windows desktop prototype scope).
@@ -317,3 +317,23 @@ The user confirmed “all good” after reviewing Draft 0.2. Treat the Draft 0.2
 - Design-only proposal is maintained in `docs/M4_MASTERY_EFFECT_MATRIX.md` (Draft 0.1; awaiting user approval).
 - The proposal covers all 36 nodes, per-node effect values and triggers, additive stacking/caps, boss-control limits and baseline ability dependencies.
 - No mastery effect source implementation is authorised until the user approves the complete matrix.
+
+
+## 12. M4-001B mastery effect approval and implementation contract
+
+The user approved the complete 36-node matrix on 2026-12-04. The authoritative node values and triggers are in [M4_MASTERY_EFFECT_MATRIX.md](M4_MASTERY_EFFECT_MATRIX.md).
+
+Approved global interpretations:
+- All player incoming percentage damage reduction shares a 35% additive cap across equipment, Soul Legacy, mastery and temporary defensive abilities. Shared Resolve, Soul Intercept and Unseen Passage contribute to this same pool.
+- Percentage mitigation is resolved before finite ward/barrier absorption; finite pools do not count toward the percentage cap and never stack with themselves.
+- Enemy outgoing-damage reductions use a separate additive 35% cap per attacker/target pair.
+- Total combat critical chance is capped at 50%; equipment-derived contribution is capped at 35 percentage points.
+- The 20% total cooldown-efficiency cap, 15% mastery energy-cost-reduction cap, and +30% mastery damage cap per ability remain in force.
+
+Implementation order:
+1. Implement and test all required unmastered baseline ability behaviours.
+2. Integrate the 36 mastery modifiers and proc rules against those baseline behaviours.
+3. Run the full M1–M4 regression set, editor startup and arena smoke on the exact implementation commit.
+4. Keep Android device and release verification separately labelled; do not infer them from desktop tests.
+
+No mastery runtime effect is considered implemented until its prerequisite base ability works without the corresponding mastery purchase.

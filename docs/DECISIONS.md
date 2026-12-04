@@ -80,3 +80,18 @@ The user approved the complete M4 Draft 0.2 proposal. The following are implemen
 - Main-story-only campaign viability remains mandatory.
 
 Still open and not implied approved: individual effects for all 36 mastery nodes, final item catalogue/base stats, exact vendor prices, and complete campaign currency/material totals.
+
+
+## M4-001B mastery effect approval — 2026-12-04
+
+The user approved the complete 36-node Occupation Mastery Effect Matrix by saying “proceed”. The matrix at `docs/M4_MASTERY_EFFECT_MATRIX.md` is the implementation authority for all node names, branch placement, values, triggers and point costs.
+
+Approved cross-system combat interpretations:
+- Player incoming percentage damage reduction is one additive pool shared by equipment, Soul Legacy, mastery and temporary defensive abilities, capped at 35% total. Shared Resolve, Soul Intercept and Unseen Passage all contribute; they do not multiply.
+- Resolve percentage mitigation first, then apply any finite ward/barrier absorption to the remaining damage, then health. Finite pools do not count toward the percentage cap and never stack with themselves.
+- Enemy outgoing-damage reductions share a separate additive 35% cap per attacker/target pair.
+- Total combat critical chance is capped at 50%; equipment-derived critical chance is capped at 35 percentage points.
+- Keep the approved +30% mastery damage cap per ability, 20% total cooldown-efficiency ceiling and 15% mastery energy-cost-reduction ceiling.
+- Boss-control resistance and all matrix proc limits are mandatory.
+
+Implementation order is mandatory: first implement and test unmastered baseline behaviour for Guardian Manifest/ward, Shadow Wall/barrier, Binding Chains restraint/slow/pull, Shadow Decoy targeting/expiry, critical/mark state and Shadow Step return/post-step effects. Then integrate the complete 36-node mastery effect system. These baseline behaviours are not mastery unlocks. No UI, save persistence, final balance or platform verification is implied by design approval.

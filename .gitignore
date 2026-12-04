@@ -1,9 +1,0 @@
-.godot/
-.import/
-.export/
-build/
-dist/
-*.tmp
-*.log
-.DS_Store
-Thumbs.db

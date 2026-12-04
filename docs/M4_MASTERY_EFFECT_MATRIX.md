@@ -1,6 +1,6 @@
 # M4-001B — Occupation Mastery Effect Matrix
 
-**Status:** Draft 0.1 — design proposal; awaiting user approval.  
+**Status:** Approved design baseline — user approved on 2026-12-04; runtime implementation pending.  
 **Branch:** `development/godot-4.7.2-foundation`  
 **Design baseline:** Approved M4 Draft 0.2, M3 occupation kits/mastery ledger, and verified M4-001A progression.  
 **Scope:** Define the gameplay effect and tuning contract for all 36 occupation mastery nodes. This document is design authority only after explicit user approval; it does not authorise runtime implementation yet.
@@ -27,6 +27,23 @@
 8. **No hidden global bonuses:** Effects apply only to the named ability, named target condition or named defensive window. They do not silently increase all damage, all attack speed or all survivability.
 9. **Baseline first:** Guardian Manifest, Shadow Wall, Binding Chains, decoy behaviour, critical hits and control effects must have functional unmastered baseline implementations before their mastery bonuses are enabled. A mastery node may enhance, never supply a mandatory core ability function.
 10. **Balance target:** Occupations must remain comparably viable. Soul Binder emphasises sustain, coordinated spirit pressure and protection; Shadow Assassin emphasises precision, repositioning and punish windows; Shadow Mage emphasises ranged shaping, constructs and controlled space.
+
+
+
+## 2.1 Approved cross-system combat guardrails — 2026-12-04
+
+The user approved the complete 36-node matrix by saying “proceed”. The following interpretations resolve the matrix's previously open stacking references without changing any node's identity or proposed value:
+
+- **Player damage reduction:** one additive pool shared by equipment, Soul Legacy, mastery and temporary defensive abilities; the combined reduction is capped at **35%**. Shared Resolve (8%), Soul Intercept (10%) and Unseen Passage (15%) contribute to this same cap. They do not multiply one another. If multiple sources are active, add their percentages and clamp the final total to 35%.
+- **Soul Intercept ordering:** calculate the capped percentage mitigation first; Soul Intercept is included in that percentage pool, not applied as a second uncapped reduction layer. Any remaining damage is then absorbed by an active finite ward/barrier, then applied to health. Ward/barrier pools are finite health-based absorption and do not count as percentage damage reduction.
+- **Enemy outgoing-damage reduction:** effects such as Silent Field, Nightfall/Dread and Null Zone share a separate **35% outgoing-damage-reduction cap per attacker/target pair**. Their values add, do not multiply; boss-halving is applied to each effect before the cap. This is distinct from the player's incoming-damage-reduction pool.
+- **Critical chance:** equipment-derived critical chance remains capped at **35 percentage points**. Total combat critical chance from base, equipment and mastery is capped at **50%**. Weakness Exploit adds 10 percentage points only while its marked-target condition is valid.
+- **Cooldown and energy:** the approved 20% total cooldown-efficiency ceiling and 15% mastery energy-cost-reduction ceiling remain unchanged. Round final energy costs up to a whole point after applying reductions.
+- **Damage bonuses:** bonuses for one ability add together and are clamped to the matrix's +30% mastery-only cap for that ability. Conditional marked-target/low-health bonuses remain conditional and are included in that cap.
+- **Finite barriers and wards:** a recast replaces the active pool and refreshes its timer; it never adds to an existing pool. Shadow Wall's mastery branch maximum is 20% max health. Eternal Pact's ward is a separate 12% max-health pool tied to Guardian Manifest duration.
+- **Boss controls:** boss/major-boss mitigation of control values is applied before any duration/strength cap; bosses cannot be taunted by Shadow Decoy or permanently displaced/locked.
+
+These are approved implementation interpretations for M4-001B. They do not finalise equipment item stats, Soul Legacy effects, or global enemy balance.
 
 ## 3. Soul Binder
 
@@ -162,11 +179,8 @@ Out of scope for this design:
 - final equipment/Soul Legacy modifiers or complete enemy/boss balance;
 - claiming any of these effects are implemented or Godot-verified.
 
-## 9. Approval checklist
+## 9. Approval record — 2026-12-04
 
-- [ ] Approve the 36 node effects and values as a complete matrix.
-- [ ] Approve global stacking, proc, boss-control and cap rules.
-- [ ] Approve baseline ability dependencies as implementation prerequisites rather than mastery unlocks.
-- [ ] Identify any nodes that should be revised before runtime implementation.
+The user approved the complete 36-node matrix and global effect rules by saying “proceed”. The cross-system interpretations in Section 2.1 are now part of the approved implementation contract. The baseline ability dependencies in Section 8 are prerequisites, not mastery unlocks.
 
-**Current status:** Draft 0.1 is a concrete proposal for review. Do not implement mastery effects until the user explicitly approves this matrix.
+**Current status:** Approved design; runtime implementation pending. No mastery effects are yet claimed as implemented or Godot-verified.
