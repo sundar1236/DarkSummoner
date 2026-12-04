@@ -1,8 +1,9 @@
 # M5-002 — Checkpoint Death Recovery and Scene Routing
 
-**Status:** Source implementation prepared; Godot 4.7.2 verification pending Antigravity.  
+**Status:** Source implementation committed; Godot 4.7.2 verification pending Antigravity.  
 **Branch:** `development/godot-4.7.2-foundation`  
 **Base:** `fa83a992446df0946a68860e1e131cc5ecf73bfa`  
+**Latest source correction:** `dd899c1398f47e90e4984a0a51d27ca2b3bb7c1b`  
 **Scope:** Connect the existing M5 mission/save/checkpoint foundation to the live player scene lifecycle without changing the approved recovery rules.
 
 ## Approved behaviour
@@ -22,7 +23,8 @@
 - CampaignRuntime binds the active Player's progression, occupation, mastery and health components; loads once; and keeps manager state alive across scene transitions.
 - Player death routes to the saved checkpoint scene when needed, then applies the registered spawn transform, clears velocity/dodge state and calls HealthComponent.reset_health().
 - Invalid existing save data blocks automatic new-campaign overwrite.
-- Added `tests/m5_002_checkpoint_recovery_tests.gd` to exercise death recovery, full-health restoration, spawn placement and objective retention.
+- Added `tests/m5_002_checkpoint_recovery_tests.gd` and `scenes/arenas/m5_recovery_fixture.tscn` to exercise same-scene recovery, cross-scene return, full-health restoration, spawn placement and objective retention.
+- Typed the autoload controller as `CampaignRuntimeController` for safe test access and clear stale spawn-marker references whenever a scene's checkpoint registry is refreshed.
 
 ## Verification required
 
