@@ -40,8 +40,8 @@ func _run() -> void:
 	var enemy_health := enemy.get_node("HealthComponent") as HealthComponent
 	state.apply_marked_prey(enemy)
 	enemy_health.apply_damage(DamagePacket.new(75.0))
-	var twin := runtime._make_effective_definition(abilities.get_ability(2), enemy)
-	_assert(is_equal_approx(twin.damage, 41.6), "Marked Twin Execution + Final Severance share the 30% damage cap")
+	var twin_multiplier := runtime.get_ability_damage_multiplier(&"twin_execution", enemy)
+	_assert(is_equal_approx(twin_multiplier, 1.30), "Marked Twin Execution + Final Severance share the 30% damage cap")
 	_assert(is_equal_approx(runtime.get_basic_attack_damage_multiplier(enemy), 1.08), "Marked Prey adds 8% basic-attack damage")
 	_assert(is_equal_approx(runtime.get_critical_chance_bonus(enemy), 0.10), "Weakness Exploit adds ten critical percentage points")
 	runtime.grant_dodge_counter()

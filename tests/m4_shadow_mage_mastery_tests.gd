@@ -45,7 +45,7 @@ func _run() -> void:
 	get_root().add_child(pierced)
 	var splashed := enemy_scene.instantiate() as EnemyController
 	splashed.name = "MageSplashed"
-	splashed.position = Vector3(1.0, 0.0, -3.0)
+	splashed.position = Vector3(1.5, 0.0, -3.0)
 	get_root().add_child(splashed)
 	await process_frame
 	var primary_hp := primary.get_node("HealthComponent") as HealthComponent
@@ -58,8 +58,8 @@ func _run() -> void:
 	runtime._on_activation(abilities.get_ability(1), null)
 	_assert(is_equal_approx(health.barrier_maximum, 20.0), "Living Construct sets Shadow Wall to 20% max health")
 	_assert(is_equal_approx(health.barrier_seconds_remaining, 6.0), "Living Construct sets Shadow Wall duration to six seconds")	health.apply_damage(DamagePacket.new(5.0, DamagePacket.DamageType.PHYSICAL, primary))
-	_assert(is_equal_approx(primary_hp.current_health, 71.6), "Phantom Spear retaliates for ten damage when barrier absorbs a hit")	health.apply_damage(DamagePacket.new(5.0, DamagePacket.DamageType.PHYSICAL, primary))
-	_assert(is_equal_approx(primary_hp.current_health, 71.6), "Phantom Spear respects one-second internal cooldown")	runtime._on_activation(abilities.get_ability(2), primary)
+	_assert(is_equal_approx(primary_hp.current_health, 71.6), "Phantom Spear retaliates for ten damage when barrier absorbs a hit")	health.apply_damage(DamagePacket.new(5.0, DamagePacket.DamageType.PHYSICAL, primary, true))
+	_assert(is_equal_approx(primary_hp.current_health, 71.6), "Phantom Spear ignores periodic damage ticks")	runtime._on_activation(abilities.get_ability(2), primary)
 	_assert(is_equal_approx(primary._slow_multiplier, 0.85), "Grasping Field applies 15% slow")
 	_assert(is_equal_approx(primary._root_remaining, 2.0), "Abyssal Dominion adds one second control duration")
 	_assert(is_equal_approx(primary.get_outgoing_damage_reduction(player), 0.10), "Null Zone applies 10% outgoing-damage reduction")

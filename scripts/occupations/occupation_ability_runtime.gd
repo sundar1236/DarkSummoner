@@ -112,8 +112,8 @@ func _on_guardian_manifest_changed(active: bool) -> void:
 	_health.set_damage_reduction(&"mastery_shared_resolve", 0.08 if active and is_mastery_unlocked(0, 1) else 0.0)
 	_health.set_damage_reduction(&"mastery_soul_intercept", 0.10 if active and is_mastery_unlocked(2, 1) else 0.0)
 
-func _on_barrier_absorbed(amount: float, source: Node) -> void:
-	if _occupation_id != 2 or not is_mastery_unlocked(1, 2) or amount <= 0.0 or _barrier_spear_cooldown > 0.0:
+func _on_barrier_absorbed(amount: float, source: Node, is_periodic: bool) -> void:
+	if is_periodic or _occupation_id != 2 or not is_mastery_unlocked(1, 2) or amount <= 0.0 or _barrier_spear_cooldown > 0.0:
 		return
 	if not source is EnemyController or not is_instance_valid(source):
 		return
@@ -123,6 +123,23 @@ func _on_barrier_absorbed(amount: float, source: Node) -> void:
 		return
 	hp.apply_damage(DamagePacket.new(10.0, DamagePacket.DamageType.SHADOW, _actor))
 	_barrier_spear_cooldown = 1.0
+
+
+func get_ability_damage_multiplier(ability_id: StringName, target: Node3D) -> float:
+	if _occupation_id != 1:
+		return 1.0
+	var bonus := 0.0
+	if is_mastery_unlocked(1, 0) and _is_marked_target(target):
+		bonus += 0.08
+	if ability_id == &"twin_execution" and _is_marked_target(target):
+		if is_mastery_unlocked(1, 1):
+			bonus += 0.15
+		if is_mastery_unlocked(1, 3):
+			var target_health := target.get_node_or_null("HealthComponent") as HealthComponent
+			if target_health != null and target_health.current_health / target_health.max_health <= 0.25:
+				bonus += 0.20
+	var contributions: Array[float] = [bonus]
+	return 1.0 + MasteryCombatRules.get_ability_mastery_damage_bonus(contributions)
 
 
 func get_basic_attack_damage_multiplier(target: Node3D) -> float:
@@ -365,7 +382,8 @@ func _damage(target: Node3D, definition: AbilityDefinition) -> int:
 	if not _valid_enemy(target):
 		return 0
 	var hp := target.get_node_or_null("HealthComponent") as HealthComponent
-	return 1 if hp.apply_damage(DamagePacket.new(definition.damage, DamagePacket.DamageType.SHADOW, _actor)) else 0
+	var damage_amount := definition.damage * get_ability_damage_multiplier(definition.ability_id, target)
+	return 1 if hp.apply_damage(DamagePacket.new(damage_amount, DamagePacket.DamageType.SHADOW, _actor)) else 0
 
 
 func _damage_group(target: Node3D, definition: AbilityDefinition, line_only: bool) -> int:
