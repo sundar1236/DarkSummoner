@@ -131,6 +131,14 @@ M2-001 source implementation and desktop/device verification evidence are record
 - Approved: full XP threshold curve; exact Level 24/29 milestone arithmetic; chapter and optional XP budgets; one skill point per level-up; mastery point progression/respec rules; Soul Legacy proposal; Weapon/Armour/Focus/Relic slots; inventory/rarity/upgrade proposal; Ashen Marks/Echo Dust; guaranteed story equipment path and anti-grinding guardrails.
 - Remaining detailed design work: 36 mastery-node effects, final item catalogue/base stats, exact vendor prices and full campaign currency/material totals.
 
+## M4-001B — Occupation Mastery Effect Design
+- **Status: Draft 0.1 complete; awaiting user approval. No mastery effects implemented.**
+- Design matrix: `docs/M4_MASTERY_EFFECT_MATRIX.md`.
+- Covers all 36 nodes across Soul Binder (Soul Pact, Spirit Manifestation, Soul Command), Shadow Assassin (Shadow Movement, Lethal Precision, Veil Techniques), and Shadow Mage (Shadow Sorcery, Shadow Constructs, Abyssal Control).
+- Defines per-node values/triggers plus additive stacking, damage/energy/cooldown limits, boss-control rules and baseline ability dependencies.
+- Preserves approved 1/2/2/4 node costs, 27-point full tree, Level 24 = 23 points and Level 29 = 28 points.
+- Awaiting explicit approval before any source implementation. Godot verification is not applicable to this design-only draft.
+
 ## M4-001A — XP and Level-Up Contract
 ## M4-001A — XP and Level-Up Contract
 - **Status: Complete — implementation and Windows desktop Godot verification accepted (2026-12-04).**
