@@ -144,3 +144,14 @@ Read `AGENTS.md`, `docs/PROJECT_RULES.md`, `docs/DECISIONS.md`, `docs/IMPLEMENTA
 - New tests: tests/m3_002_occupation_ability_tests.gd.
 - Not implemented: full spirit AI, real guard/barrier absorption, enemy control AI, decoys/counters, mastery stat modifiers, UI, persistence, animation/VFX/SFX and final balance.
 - Antigravity must run import, --check-only on changed scripts, M1/M2/M3-001/M3-002 suites, editor startup, M2 smoke test and occupation-specific read-only behaviour probes. Do not modify source during verification.
+
+
+## M3-002 corrective source handoff (2026-12-04)
+
+- Antigravity's first verification found a GDScript parser error in `scripts/occupations/occupation_ability_runtime.gd`: the occupation kit dictionaries used unquoted keys with colon syntax.
+- ChatGPT corrected all kit dictionary keys to quoted String keys on the existing branch. No branch was created and no force-push was used.
+- Hardened `tests/m3_002_occupation_ability_tests.gd`: if the runtime node is missing, the runner records a failure, frees the player and calls `_finish()` rather than crashing on a nil reference and hanging.
+- Added test assertions for empty initial energy, 8 energy per successful basic-hit signal (six hits = 48), and successful occupation damage delivery to an enemy `HealthComponent` for all three occupation kits.
+- Latest source commits: `d74e1ac6adc6fdb0952afcfea4e08c64a91c5ebb` (dictionary syntax fix), followed by `0bf6c79e5eaceabdb8070ea981fdaae44455b96e` (test hardening and coverage).
+- **Status: corrective source changes pushed; Godot verification pending.** Do not mark M3-002 complete until Antigravity passes static checks, the M3-002 suite, the M3/M2/M1 regression suites, editor startup and arena smoke test.
+- Shadow Step collision behaviour still requires a dedicated runtime physics probe; the first corrective test extension covers energy and damage delivery but does not claim to verify collision blocking.
