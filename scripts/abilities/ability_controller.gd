@@ -64,13 +64,13 @@ func set_resource_efficiencies(equipment: float, legacy: float, mastery: float, 
 
 
 func get_total_cooldown_efficiency() -> float:
-	return minf(_equipment_cooldown_efficiency + _legacy_cooldown_efficiency + _mastery_cooldown_efficiency, MasteryCombatRules.COOLDOWN_EFFICIENCY_CAP)
+	return MasteryCombatRules.get_total_cooldown_efficiency(_equipment_cooldown_efficiency, _legacy_cooldown_efficiency, _mastery_cooldown_efficiency)
 
 
 func get_modified_energy_cost(base_cost: float) -> int:
 	if not is_finite(base_cost) or base_cost <= 0.0:
 		return 0
-	return ceili(base_cost * (1.0 - _mastery_energy_cost_reduction))
+	return MasteryCombatRules.get_mastery_energy_cost(base_cost, _mastery_energy_cost_reduction)
 
 
 func try_activate(slot: AbilityDefinition.Slot, target: Node3D = null) -> bool:

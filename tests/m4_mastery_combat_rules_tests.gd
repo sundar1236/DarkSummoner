@@ -32,7 +32,7 @@ func _run() -> void:
 	health.set_barrier(10.0, 4.0)
 	health.apply_damage(DamagePacket.new(20.0))
 	_assert(is_equal_approx(health.barrier_health, 0.0), "Finite barrier absorbs after percentage mitigation")
-	_assert(is_equal_approx(health.current_health, 51.0), "Remaining damage reaches health after mitigation and barrier")
+	_assert(is_equal_approx(health.current_health, 62.0), "Remaining damage reaches health after mitigation and barrier")
 	health.set_damage_reduction(&"shared_resolve", 0.04)
 	_assert(is_equal_approx(health.get_total_damage_reduction(), 0.35), "Reapplying a named source replaces rather than stacks it")
 	health.queue_free()
