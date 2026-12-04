@@ -280,3 +280,8 @@ ChatGPT corrected the automated test counter to use a mutable Dictionary capture
 7. Do not modify source or commit during verification. Return logs, exact commands, observations and generated-file/working-tree notes.
 
 **Current classification:** source-corrected, verification pending. No M3-002 runtime, Android or release verification is claimed.
+
+
+### Follow-up correction to the first patch
+- A read-back after the first dictionary edit found that the `id` key label was missing from the 12 dictionary entries. This was corrected so every entry has an explicit `"id":` key in commit `91b0d436b0d36dda3a7f6043f729ec999be39ee1`.
+- **Retest against the latest commit only:** `91b0d436b0d36dda3a7f6043f729ec999be39ee1`. Earlier corrective commits are superseded. Godot checks remain pending.
