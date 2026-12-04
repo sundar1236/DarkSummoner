@@ -148,3 +148,8 @@ M2-001 source implementation and desktop/device verification evidence are record
 - Verification: headless import and all three changed-script static checks passed; M3-002 70/70, M3-001 31/31, M2 17/17 and M1 51/51 regression suites passed; editor startup and windowed M2 arena smoke passed. Exact evidence is recorded in `TESTING_AND_VERIFICATION.md`.
 - Scope exclusions remain: mission-specific allocation, persistence (M5), UI, mastery-node effects, Soul Legacy runtime, equipment/inventory and economy runtime.
 - Platform boundary: Windows desktop static/editor/runtime verified. Android device/export and release verification were not rerun for M4-001A.
+
+
+### M4-001B baseline verification status
+
+**Desktop verification passed** at 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7: headless import; seven static checks; six suites (239/239); runtime probe (24/24); editor startup; M2 arena smoke. One non-fatal test fixture transform warning is being removed with a test-only correction. Android and release verification are not claimed.

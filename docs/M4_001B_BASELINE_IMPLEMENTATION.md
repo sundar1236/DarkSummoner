@@ -1,6 +1,6 @@
 # M4-001B Baseline Ability-State Implementation
 
-**Status:** Source implementation committed; Godot verification pending.  
+**Status:** Source implementation committed; desktop Godot verification passed at 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7. Test-fixture warning cleanup committed separately; rerun the M4-001B suite on that follow-up HEAD.  
 **Branch:** development/godot-4.7.2-foundation
 
 ## Delivered in this slice
@@ -24,9 +24,9 @@ Guardian Manifest: 3s duration, 8 Spirit damage, 3m pulse radius. Shadow Wall: 1
 
 Shadow Decoy spawn requires Veil Techniques node 1. Shadow Step return requires Shadow Movement node 3. Slow and pull hooks exist but are not activated by baseline Binding Chains. No mastery damage, cooldown or energy modifiers are active.
 
-## Antigravity verification required
+## Antigravity verification record
 
-Run Godot 4.7.2 headless import; --check-only for AbilityStateRuntime, ShadowDecoy, HealthComponent, EnemyController, OccupationAbilityRuntime, PlayerCombatController and the new test; run M4 baseline, M4-001A, M3-002, M3-001, M2 and M1 suites; start editor; run M2 arena smoke; probe barrier absorption/recast/expiry, Guardian pulse, Binding root, mark expiry, decoy prioritisation/expiry, boss control resistance and Shadow Step return collision. Record exact HEAD, commands, results and generated .uid sidecars. No Android or release claim follows from desktop checks.
+Run Godot 4.7.2 headless import; --check-only for AbilityStateRuntime, ShadowDecoy, HealthComponent, EnemyController, OccupationAbilityRuntime, PlayerCombatController and the new test; run M4 baseline, M4-001A, M3-002, M3-001, M2 and M1 suites; start editor; run M2 arena smoke; probe barrier absorption/recast/expiry, Guardian pulse, Binding root, mark expiry, decoy prioritisation/expiry, boss control resistance and Shadow Step return collision. Antigravity report: headless import and seven static checks passed; M4-001B 32/32, M4-001A 38/38, M3-002 70/70, M3-001 31/31, M2 17/17, M1 51/51 (239 total); read-only runtime probe 24/24; editor startup and M2 arena smoke passed. One non-fatal SceneTree warning came from setting enemy.global_position before add_child in the test fixture. A test-only correction changes this to enemy.position before add_child; rerun M4-001B suite after that correction. Android device/export and release verification are not claimed.
 
 
 ## Follow-up correction — boss taunt immunity

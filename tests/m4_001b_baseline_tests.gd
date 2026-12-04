@@ -28,7 +28,7 @@ func _run() -> void:
 	_assert(occupation.select_occupation(OccupationDefinition.OccupationId.SOUL_BINDER), "Soul Binder loadout selects")
 	var enemy := enemy_scene.instantiate() as EnemyController
 	enemy.name = "BaselineEnemy"
-	enemy.global_position = Vector3(0.0, 0.0, -2.0)
+	enemy.position = Vector3(0.0, 0.0, -2.0)
 	get_root().add_child(enemy)
 	await process_frame
 	var enemy_hp := enemy.get_node("HealthComponent") as HealthComponent

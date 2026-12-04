@@ -381,3 +381,25 @@ ChatGPT corrected the automated test counter to use a mutable Dictionary capture
 - Follow-up commit: bdd8ec679f48991e76aed82656d96d1907ddd98b.
 - Boss EnemyController instances now ignore ShadowDecoy targets; the baseline test asserts that ordinary enemies prioritise decoys while bosses continue targeting the player.
 - This is a source correction only. Godot verification remains pending.
+
+
+## M4-001B baseline verification closeout — PASS (2026-12-04)
+
+### Repository and environment
+- Branch / exact verified HEAD: development/godot-4.7.2-foundation / 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7.
+- Godot: 4.7.2.stable.official.ed1daf0bf; Windows 10.0.26300; NVIDIA GeForce GT 710; Vulkan 1.2.142 / Forward Mobile.
+- Antigravity reports zero repository source modifications and nothing committed during verification. git diff is empty; project.godot showed only an LF→CRLF status notice. Three new .gd.uid sidecars were generated for AbilityStateRuntime, ShadowDecoy and the M4-001B test, alongside 16 prior untracked sidecars; generated sidecars remain local and are not source changes.
+
+### Import, static checks and test results
+1. Headless import — PASS, exit 0; all new/modified runtime scripts registered.
+2. Seven changed GDScript --check-only checks — PASS, each exit 0; zero parser/type warnings or errors.
+3. M4-001B baseline suite — 32 passed / 0 failed, exit 0. One non-fatal engine error was logged because the test assigned enemy.global_position before adding the enemy to the scene tree.
+4. M4-001A — 38/38; M3-002 — 70/70; M3-001 — 31/31; M2 — 17/17; M1 — 51/51. All passed, exit 0.
+5. Combined six-suite count: 239 passed / 0 failed.
+6. Read-only runtime probe — 24 passed / 0 failed, exit 0. Confirmed barrier absorption/recast/expiry; Guardian pulse/deactivation; Binding Chains damage and boss root resistance; mark expiry; decoy expiry, ordinary-enemy priority and boss taunt immunity; Shadow Step forward/return wall collision with unchanged vertical position.
+7. Editor startup and windowed M2 arena smoke — PASS, exit 0; zero warnings/errors.
+
+### Corrective test-only source change
+- Commit following this report changes the test fixture assignment from enemy.global_position to enemy.position before add_child(). This removes the known out-of-tree transform warning without changing production gameplay code or the tested placement.
+- Re-run the M4-001B baseline suite after this correction. The other five suites and full verification remain accepted at the exact HEAD above; if the correction commit is retested, report its exact HEAD and M4-001B result.
+- Classification: M4-001B baseline source is Static-checked, Editor-verified and Runtime-verified on Windows desktop at the verified HEAD. Android device/export and release verification are not claimed.

@@ -220,3 +220,8 @@ Read `AGENTS.md`, `docs/PROJECT_RULES.md`, `docs/DECISIONS.md`, `docs/IMPLEMENTA
 - Exclusions remain: mission-specific XP allocation, save persistence (M5), UI, mastery-node effects, Soul Legacy runtime, equipment/inventory and economy runtime.
 - Acceptance: 11,155 XP → Level 24; 16,030 XP → Level 29; 1,200 additional XP → Level 30; overflow/point awards/cap/duplicate claim protection and existing M3 mastery behavior all verified.
 - Verification: headless import, three changed-script static checks, M4 suite (38/38), M3-002 (70/70), M3-001 (31/31), M2 (17/17), M1 (51/51), editor startup and windowed M2 arena smoke all passed on the exact implementation commit. Android device and release export remain unverified.
+
+
+## M4-001B baseline verification closeout and warning cleanup
+
+Antigravity verified exact HEAD 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7 on Godot 4.7.2. Headless import, seven static checks, editor startup and M2 arena smoke passed. Test suites: M4-001B 32/32, M4-001A 38/38, M3-002 70/70, M3-001 31/31, M2 17/17, M1 51/51 (239 total, zero failures). Read-only runtime probe 24/24. The only log issue was a non-fatal out-of-tree transform access in the M4-001B test fixture; corrected to assign local position before add_child. Production source is unchanged by this warning cleanup. See docs/TESTING_AND_VERIFICATION.md and docs/M4_001B_BASELINE_IMPLEMENTATION.md.
