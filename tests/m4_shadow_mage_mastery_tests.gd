@@ -51,15 +51,24 @@ func _run() -> void:
 	var primary_hp := primary.get_node("HealthComponent") as HealthComponent
 	var pierced_hp := pierced.get_node("HealthComponent") as HealthComponent
 	var splashed_hp := splashed.get_node("HealthComponent") as HealthComponent
+	primary_hp.max_health = 100.0
+	primary_hp.current_health = 100.0
+	pierced_hp.max_health = 100.0
+	pierced_hp.current_health = 100.0
+	splashed_hp.max_health = 100.0
+	splashed_hp.current_health = 100.0
 	runtime._on_activation(abilities.get_ability(0), primary)
 	_assert(is_equal_approx(primary_hp.current_health, 81.6), "Shadow Bolt applies mastered direct damage")
 	_assert(is_equal_approx(pierced_hp.current_health, 88.04), "Umbral Lance hits one additional enemy for 65% damage")
 	_assert(is_equal_approx(splashed_hp.current_health, 92.64), "Void Burst splashes 40% damage without duplicating the primary hit")
 	runtime._on_activation(abilities.get_ability(1), null)
 	_assert(is_equal_approx(health.barrier_maximum, 20.0), "Living Construct sets Shadow Wall to 20% max health")
-	_assert(is_equal_approx(health.barrier_seconds_remaining, 6.0), "Living Construct sets Shadow Wall duration to six seconds")	health.apply_damage(DamagePacket.new(5.0, DamagePacket.DamageType.PHYSICAL, primary))
-	_assert(is_equal_approx(primary_hp.current_health, 71.6), "Phantom Spear retaliates for ten damage when barrier absorbs a hit")	health.apply_damage(DamagePacket.new(5.0, DamagePacket.DamageType.PHYSICAL, primary, true))
-	_assert(is_equal_approx(primary_hp.current_health, 71.6), "Phantom Spear ignores periodic damage ticks")	runtime._on_activation(abilities.get_ability(2), primary)
+	_assert(is_equal_approx(health.barrier_seconds_remaining, 6.0), "Living Construct sets Shadow Wall duration to six seconds")
+	health.apply_damage(DamagePacket.new(5.0, DamagePacket.DamageType.PHYSICAL, primary))
+	_assert(is_equal_approx(primary_hp.current_health, 71.6), "Phantom Spear retaliates for ten damage when barrier absorbs a hit")
+	health.apply_damage(DamagePacket.new(5.0, DamagePacket.DamageType.PHYSICAL, primary, true))
+	_assert(is_equal_approx(primary_hp.current_health, 71.6), "Phantom Spear ignores periodic damage ticks")
+	runtime._on_activation(abilities.get_ability(2), primary)
 	_assert(is_equal_approx(primary._slow_multiplier, 0.85), "Grasping Field applies 15% slow")
 	_assert(is_equal_approx(primary._root_remaining, 2.0), "Abyssal Dominion adds one second control duration")
 	_assert(is_equal_approx(primary.get_outgoing_damage_reduction(player), 0.10), "Null Zone applies 10% outgoing-damage reduction")
