@@ -23,12 +23,12 @@ Designed; Implemented; Static-checked; Editor-verified; Runtime-verified; Device
 - **Greybox arena & tests (`scenes/arenas/m1_test_arena.tscn`, `scripts/arenas/m1_test_arena.gd`, `tests/m1_foundation_tests.gd`):** Flat floor, perimeter walls, obstacles, `TallOcclusionWall`, `WestRamp` + `ElevatedPlatform`, and 51 automated assertions passing both headless and windowed (`Vulkan 1.2.142 - Forward Mobile`).
 
 ## Not verified / known blockers
-- Physical Android 13+ (API 33+) device runtime (`Device-verified` = No; no device attached).
-- Android prebuilt APK export and Gradle APK/AAB export (`Release-verified` = No).
-- Gradle environment mismatch: Godot `editor_settings-4.7.tres` points at Android Studio JBR 25.0.3 while template `config.gradle` expects Java 17; Build Tools 36.1.0 and NDK 29.0.14206865 are not installed locally.
-- Physical gamepad hardware not tested directly (verified via simulated `InputEventJoypadMotion` events).
-- Target API 36 store validation and Windows/iOS export templates/builds.
-- No combat, enemy, progression, save, or third-party assets are implemented.
+- Clean-checkout Android debug APK export has not yet been repeated after persisting `textures/vram_compression/import_etc2_astc=true`; a local-only `export_presets.cfg` may still be required.
+- Gradle APK/AAB release export, release-keystore signing, and target API 36 store validation remain unverified (`Release-verified` = No).
+- Local Gradle toolchain blockers reported by Antigravity: Android Studio JBR 25.0.3 vs required Java 17; Build Tools `36.1.0` and NDK `29.0.14206865` are not installed.
+- Physical gamepad hardware has not been tested directly (verified via simulated `InputEventJoypadMotion` events).
+- Windows/iOS export templates and builds remain unverified.
+- M3 occupations/abilities, progression, equipment, missions, and save systems have not yet been implemented.
 
 ## Current milestone state
 M2-001 — Combat and Enemies is implemented and device-verified for the reported prebuilt debug APK smoke-test scope. The Android project import setting follow-up is committed; a clean-repository debug export retest is pending. M3 has not started.
@@ -38,7 +38,7 @@ M2-001 — Combat and Enemies is implemented and device-verified for the reporte
 - Antigravity: Godot 4.7.2 import/static/editor/runtime verification, desktop/mobile builds, physical-device and release/export checks where available. Antigravity may implement only tasks requiring its local capabilities or when explicitly delegated.
 - ChatGPT reviews Antigravity's evidence, applies source corrections where possible and sends it for retesting.
 
-M2-001 source implementation is now committed on the active branch. It is source-reviewed only; Godot import/parser/editor/runtime verification is pending Antigravity. See ACTIVE_TASK.md and TESTING_AND_VERIFICATION.md.
+M2-001 source implementation and desktop/device verification evidence are recorded below. The ETC2/ASTC project setting follow-up is committed; clean-checkout debug export retest and all release verification remain pending. See ACTIVE_TASK.md and TESTING_AND_VERIFICATION.md.
 
 
 ## M2-001 — Combat and Enemies (source implementation)
@@ -48,7 +48,7 @@ M2-001 source implementation is now committed on the active branch. It is source
 - Greybox melee enemy uses 60 HP, 3.2 m/s chase, 9.0 m detection, 1.8 m attack range, 0.75 s telegraph, one discrete 10-damage strike and 0.8 s recovery. Enemy telegraph is a visible primitive ring.
 - Enemy/player groups and collision layers: layer 1 Environment, layer 2 Player, layer 4 Enemy; enemy mask 3 (Environment + Player), player mask remains Environment only.
 - Added a dedicated M2 arena with two enemies, touch controls and combat debug HUD; M1 arena remains available for regression. M2 arena is configured as startup scene.
-- Added M2 health-contract and scene-composition tests. Full combat timing/physics acceptance coverage remains pending Godot runtime verification and follow-up if needed.
+- Added M2 health-contract and scene-composition tests. Antigravity's external read-only combat behaviour probe also passed 17/17 assertions; see TESTING_AND_VERIFICATION.md.
 - No third-party assets, final art, occupation abilities, loot or progression were added.
 - **Verification status:** Implemented and verified on `696f80e43866a58924612eb65983adb7526f1bb6` — M2 automated suite PASS (`17/17`), M1 regression PASS (`51/51`), external combat behaviour probe PASS (`17/17`), and physical Android 14 device debug APK smoke-test PASS on `vivo I2202` (`Adreno 650`, `Vulkan 1.1.128 - Forward Mobile`, `2400x1080` landscape) using temporary local `import_etc2_astc=true` and `export_presets.cfg` (reverted after test). Release/Gradle export (`Release-verified` = No) and persisted repo Android export settings remain pending.
 

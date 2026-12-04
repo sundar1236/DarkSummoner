@@ -169,7 +169,7 @@ ChatGPT corrected the automated test counter to use a mutable Dictionary capture
     - `dumpsys window displays` confirmed `cur=2400x1080 app=2318x1014` (20:9 landscape fullscreen).
     - Screenshot verification confirmed M2 3D arena, directional shadows, player/enemy greybox capsules, left virtual joystick, right `DODGE` button inside safe areas, and live `M2DebugOverlay` (`Player HP: 30 / 100`, `Enemy: DEAD | HP: 0 / 60`).
     - Suspend/resume (`KEYCODE_HOME` → relaunch) kept PID `23941` alive (one non-fatal `VK_ERROR_SURFACE_LOST_KHR` log during suspend). `dumpsys gfxinfo`: GPU frame percentiles `50th=2ms`, `90th=4ms`, `95th=5ms`, `99th=6ms` (33 frames sampled).
-- **Remaining limitations:** `Release-verified` = No (Gradle AAB build, release keystore signing, API 36 build-tools `36.1.0` / NDK `29.0.14206865` / JDK 17 alignment, and Store checks remain unverified); `import_etc2_astc=true`, `export_presets.cfg`, and app icon still need to be committed by ChatGPT.
+- **Remaining limitations:** `Release-verified` = No (Gradle AAB build, release keystore signing, API 36 Build Tools `36.1.0` / NDK `29.0.14206865` / JDK 17 alignment, and Store checks remain unverified). The ETC2/ASTC setting was committed in follow-up `77ed791ce957f285299c7884fdb8ce7aa8ee4903`; no export preset or placeholder icon was committed.
 
 
 ## M2 Android device verification and export-setting follow-up (2026-12-04)
