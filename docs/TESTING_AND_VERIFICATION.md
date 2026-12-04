@@ -243,3 +243,13 @@ ChatGPT corrected the automated test counter to use a mutable Dictionary capture
 - Classification: M3-001 is Static-checked, Editor-verified and Runtime-verified on Windows desktop.
 - Not verified for M3: Android APK export/device install/runtime (Device-verified = No); Gradle AAB/release signing/store validation (Release-verified = No).
 - Closeout: M3-001 accepted. Proceed to M3-002 design for occupation-specific kits only after explicit skill/effect design approval.
+
+
+## M3-002 source implementation handoff (2026-12-04)
+- Branch/base: development/godot-4.7.2-foundation, parent b6a2ef274f2b9a174f440d91a72fa5d99dbafad3.
+- Added: scripts/occupations/occupation_ability_runtime.gd; tests/m3_002_occupation_ability_tests.gd.
+- Modified: scripts/abilities/ability_definition.gd; scenes/player/player.tscn; docs/M3_OCCUPATIONS_ABILITIES_SPEC.md; docs/ACTIVE_TASK.md; docs/IMPLEMENTATION_STATUS.md.
+- ChatGPT source review only: the connected GitHub workflow does not provide a Godot executable. No parser/import/editor/runtime pass is claimed.
+- Antigravity must run headless import; --check-only on ability_definition.gd, occupation_ability_runtime.gd and m3_002_occupation_ability_tests.gd; M3-002, M3-001, M2 and M1 suites; editor startup; M2 arena smoke; and read-only probes for all occupation loadouts, energy, ability damage, Shadow Step collision and mastery purchase order.
+- Expected assertions: exactly four configured slots per occupation; three branches/four nodes; sequential 1/2/2/4 point costs; energy generation on basic-hit signal; damage routed through HealthComponent; no M1/M2 regression.
+- Unverified: all Godot checks, advanced control/defence effects, Android APK/device test and release validation.

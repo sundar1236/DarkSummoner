@@ -133,3 +133,14 @@ Read `AGENTS.md`, `docs/PROJECT_RULES.md`, `docs/DECISIONS.md`, `docs/IMPLEMENTA
 - Antigravity reports no source edits and no commits. project.godot only showed LF→CRLF status notice with empty git diff; five generated M3 .gd.uid sidecars were untracked local outputs (plus seven existing M2 sidecars), not committed.
 - Classification: M3-001 is Static-checked, Editor-verified and Runtime-verified on Windows desktop. Not Android Device-verified or Release-verified for M3.
 - Next: M3-001 complete. Proceed to M3-002 design approval for occupation-specific ability kits; do not invent unapproved effects or progression values.
+
+
+## M3-002 — Occupation ability kits and mastery ledger
+- Owner: ChatGPT source implementation; Antigravity verification.
+- Branch: development/godot-4.7.2-foundation.
+- Status: Source implementation committed; Godot verification pending.
+- Implemented: three occupation-specific four-slot loadouts; provisional cooldown/energy/damage/range metadata; ultimate energy gain on successful basic hits; greybox single/line/area damage and Shadow Step collision-ray movement; sequential mastery ledger for all 36 approved nodes.
+- New runtime: scripts/occupations/occupation_ability_runtime.gd, attached to the player scene.
+- New tests: tests/m3_002_occupation_ability_tests.gd.
+- Not implemented: full spirit AI, real guard/barrier absorption, enemy control AI, decoys/counters, mastery stat modifiers, UI, persistence, animation/VFX/SFX and final balance.
+- Antigravity must run import, --check-only on changed scripts, M1/M2/M3-001/M3-002 suites, editor startup, M2 smoke test and occupation-specific read-only behaviour probes. Do not modify source during verification.

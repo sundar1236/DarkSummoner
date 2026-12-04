@@ -70,3 +70,47 @@ These remain subject to design approval and later implementation tasks.
 - Activation is blocked during dodge and after player death.
 - Existing M1/M2 combat and dodge regressions remain green.
 - Antigravity must run headless import, static checks, M1/M2/M3 suites, editor startup and M2 arena smoke test. ChatGPT does not claim Godot runtime verification until evidence is returned.
+
+
+## M3-002 — Approved occupation kits and mastery ledger
+
+Status: Source implementation committed; Godot verification pending Antigravity.
+
+The three occupations each configure three active slots and one ultimate when the Chapter 2 selection signal fires. The shared innate talent Communion with Forgotten Souls remains separate from the Soul Binder kit.
+
+### Soul Binder
+Identity: medium-range spirit cooperation, coordinated pressure and defensive support.
+- Active 1 — Spirit Call: 8 s cooldown, 20 energy, 18 single-target shadow damage, 8 m range.
+- Active 2 — Wraith Strike: 10 s, 25 energy, 22 line damage, 7 m range, 1.25 m width.
+- Active 3 — Guardian Manifest: 18 s, 30 energy, defensive effect hook, 3 s duration, 8 pulse damage metadata.
+- Ultimate — Ancestral Ascendance: 60 s, 100 energy, 48 area damage, 5 m radius.
+- Masteries: Soul Pact (Soul Link, Shared Resolve, Resonant Bond, Eternal Pact); Spirit Manifestation (Spirit Call, Wraith Strike, Guardian Manifest, Spirit Convergence); Soul Command (Focused Command, Soul Intercept, Resonance Burst, Ancestral Chorus).
+
+### Shadow Assassin
+Identity: close-range precision, repositioning and burst.
+- Active 1 — Shadow Step: 7 s, 18 energy, collision-ray-limited reposition up to 5 m.
+- Active 2 — Marked Prey: 12 s, 22 energy, 20 single-target damage, 8 m range.
+- Active 3 — Twin Execution: 14 s, 28 energy, 32 single-target damage, 2.5 m range.
+- Ultimate — Thousandfold Eclipse: 60 s, 100 energy, 55 area damage, 4.5 m radius.
+- Masteries: Shadow Movement (Shadow Step, Veil Dash, Phantom Return, Unseen Passage); Lethal Precision (Marked Prey, Twin Execution, Weakness Exploit, Final Severance); Veil Techniques (Shadow Decoy, Veil Counter, Silent Field, Nightfall).
+
+### Shadow Mage
+Identity: ranged damage, defensive constructs and battlefield control.
+- Active 1 — Shadow Bolt: 5 s, 15 energy, 16 single-target damage, 12 m range.
+- Active 2 — Shadow Wall: 16 s, 25 energy, barrier effect hook, 4 s duration.
+- Active 3 — Binding Chains: 14 s, 28 energy, control effect hook, 10 pulse damage metadata, 3 m radius.
+- Ultimate — Abyssal Cataclysm: 60 s, 100 energy, 52 area damage, 5.5 m radius.
+- Masteries: Shadow Sorcery (Shadow Bolt, Umbral Lance, Void Burst, Eclipse Nova); Shadow Constructs (Shadow Wall, Binding Chains, Phantom Spear, Living Construct); Abyssal Control (Grasping Field, Abyssal Pull, Null Zone, Abyssal Dominion).
+
+### Mastery rules
+- Three branches per occupation, four sequential nodes per branch.
+- Costs remain 1 / 2 / 2 / 4 (9 per branch; 27 total).
+- Progression must grant points through the runtime API; this task does not award points per level or alter the campaign XP budget.
+- Duplicate purchases and skipping a node prerequisite are rejected.
+- No respec or mid-campaign occupation switching.
+
+### Prototype tuning and boundaries
+- Ultimate energy capacity: 100; successful basic hit generation: 8 energy. All values are provisional.
+- Single-target, line, area and Shadow Step greybox payloads are routed through the existing HealthComponent/DamagePacket contract.
+- Guardian Manifest, Shadow Wall and Binding Chains currently expose effect hooks/metadata; full damage absorption, spirit AI, enemy restraint/slow/interrupt, decoys, counters and mastery stat modifiers are not implemented in this slice.
+- No final animation, VFX/SFX, touch ability UI, save persistence, Chapter 2 UI integration or final balance is claimed.

@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/player/dodge_controller.gd" id="2_dodge"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/combat/player_combat_controller.gd" id="5_combat"]
 [ext_resource type="Script" path="res://scripts/occupations/occupation_controller.gd" id="6_occupation"]
 [ext_resource type="Script" path="res://scripts/abilities/ability_controller.gd" id="7_abilities"]
+[ext_resource type="Script" path="res://scripts/occupations/occupation_ability_runtime.gd" id="8_occupation_abilities"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.4
@@ -68,3 +69,6 @@ script = ExtResource("6_occupation")
 
 [node name="AbilityController" type="Node" parent="."]
 script = ExtResource("7_abilities")
+
+[node name="OccupationAbilityRuntime" type="Node" parent="."]
+script = ExtResource("8_occupation_abilities")

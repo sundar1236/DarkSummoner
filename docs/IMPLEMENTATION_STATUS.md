@@ -80,3 +80,10 @@ M2-001 source implementation and desktop/device verification evidence are record
 - Antigravity reports no source changes and no commits. Local generated .gd.uid sidecars are not committed; project.godot CRLF notice had empty diff.
 - M3-001 status: Complete — Static-checked, Editor-verified, Runtime-verified (Windows desktop). Android Device-verified = No for M3; Release-verified = No.
 - Next design task: M3-002 occupation-specific ability kits. Skill effects, mastery effects, energy-generation rules and final balance still require approval.
+
+
+## M3-002 — Occupation kits and mastery ledger
+- Implemented: three occupation-specific four-slot loadouts; provisional ability cooldown/energy/damage/range data; +8 provisional ultimate energy on successful automatic basic hits; single/line/area damage delivery through HealthComponent; collision-ray-limited Shadow Step; sequential 36-node mastery ledger with 1/2/2/4 costs.
+- Static/editor/runtime verification: pending Antigravity. No Godot pass is claimed by ChatGPT.
+- Not implemented: full spirit summons/AI, real guard/barrier absorption, enemy restraint/slow/interrupt AI, decoys/counters, vulnerability/debuff/critical logic, mastery stat modifiers, touch UI, save persistence, campaign UI, final tuning, art/VFX/SFX, Android M3-002 device test or release validation.
+- Prototype values: 100 ultimate energy; +8 per successful basic hit. See M3_OCCUPATIONS_ABILITIES_SPEC.md for per-ability values.
