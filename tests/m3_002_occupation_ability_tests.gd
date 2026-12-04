@@ -41,6 +41,7 @@ func _run() -> void:
 		enemy.name = "M3002TestEnemy"
 		enemy.add_to_group("enemies")
 		var enemy_health := HealthComponent.new()
+		enemy_health.name = "HealthComponent"
 		enemy_health.max_health = 100.0
 		enemy.add_child(enemy_health)
 		get_root().add_child(enemy)
