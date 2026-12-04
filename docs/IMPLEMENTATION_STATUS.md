@@ -166,28 +166,28 @@ M2-001 source implementation and desktop/device verification evidence are record
 ### M4-001B mastery integration — in progress
 
 - M4-001B unmastered ability-state baseline is formally closed on `18f309f54b713500f916fac622d463945fcad3a9` (32/32, exit 0, zero warnings/errors). Documentation closeout is committed in `dede514efc790656a75b2984da7c556b6ee2093b`.
-- The approved 36-node matrix is the design authority. No individual node effect is claimed implemented by this status entry.
-- Shared combat-rule foundation is being added first: additive/capped mitigation, finite barrier ordering, critical chance, ability mastery damage cap, cooldown ceiling and energy rounding. Next: node-gated effects and baseline ability lifecycle integration.
-- Godot import, static, editor, runtime, device and release verification for this new integration remain pending Antigravity.
+- Shared combat-rule foundation and all 36 occupation node effects are implemented in source across the commits listed in `docs/M4_MASTERY_IMPLEMENTATION_HANDOFF.md`.
+- Targeted suites now exist for shared combat rules and each occupation. No Godot import, static, editor, runtime, device or release verification has yet been run on this integration.
+- A design-authority conflict remains: approved matrix Section 8 says Shadow Decoy, Phantom Return and Binding Chains slow/pull are baseline behaviours, while their node descriptions make them mastery effects. Resolve this before declaring the feature complete.
 
 
 ### M4 Soul Binder mastery integration — in progress
 
-- Source wiring is underway for approved Soul Binder mastery nodes. No Godot verification or complete 36-node implementation is claimed.
+- Superseded by the source implementation summary below; Godot verification is pending.
 
 
 ### M4 Soul Binder mastery source — implemented, verification pending
 
 - Soul Binder node effect wiring is implemented in source for all 12 nodes. This includes ability modifiers, heal/empowerment procs, Guardian Manifest ward/mitigation lifecycle, cost reduction, Resonance Burst and ultimate energy return.
 - New targeted suite: `tests/m4_soul_binder_mastery_tests.gd`. It has not yet been executed in Godot.
-- This does not close M4-001B: Shadow Assassin and Shadow Mage effects, full cross-occupation tests and Antigravity verification remain outstanding.
+- This does not close M4-001B: one design clarification and Antigravity verification remain outstanding.
 
 
 ### M4 Shadow Assassin mastery source — implemented, verification pending
 
 - All 12 Shadow Assassin node effects are now wired in source alongside the completed Soul Binder node effects. Basic attacks consume Veil Counter and apply marked-target damage/critical modifiers; enemy attacks respect decoy field and Dread mitigation.
 - New targeted suite: `tests/m4_shadow_assassin_mastery_tests.gd`. No Godot execution has been performed.
-- Shadow Mage mastery effects and full regression verification remain outstanding.
+- Shadow Mage source implementation is committed; full regression verification remains outstanding.
 
 
 ### M4 Shadow Mage mastery source — implemented, verification pending

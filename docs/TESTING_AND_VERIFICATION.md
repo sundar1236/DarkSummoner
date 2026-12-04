@@ -440,3 +440,13 @@ ChatGPT corrected the automated test counter to use a mutable Dictionary capture
 - Suite: `tests/m4_shadow_mage_mastery_tests.gd`.
 - Covers full-tree purchase, Shadow Bolt damage/range, Umbral Lance pierce, Void Burst splash exclusion, Eclipse Nova, Shadow Wall 20%/6s, Phantom Spear one-per-second retaliation, Binding Chains slow/pull/control duration/Null Zone and boss-halved control/debuffs.
 - No Godot execution is claimed. Antigravity must run this suite plus the shared combat-rule, Soul Binder, Shadow Assassin, M4-001B baseline and M1/M2/M3 regressions against the exact final implementation commit.
+
+
+## M4-001B full mastery integration — source committed, Godot verification pending
+
+- Latest source HEAD: `6feb8d32919570908c3d6cd2dc14209d42332ccd` on `development/godot-4.7.2-foundation`.
+- New suites: `tests/m4_mastery_combat_rules_tests.gd`, `tests/m4_soul_binder_mastery_tests.gd`, `tests/m4_shadow_assassin_mastery_tests.gd`, `tests/m4_shadow_mage_mastery_tests.gd`.
+- Execute each suite with `Godot_v4.7.2-stable_win64_console.exe --headless --path "F:\\test\\DarkSummoner" --script "res://tests/<suite>.gd"`.
+- Then run headless import, `--check-only` on every changed GDScript, all M1/M2/M3/M4 baseline suites, editor startup, windowed M2 arena smoke and focused runtime probes. Report exact HEAD, command, output, exit code and warning/error counts.
+- **Important:** do not declare M4-001B complete until the user resolves the approved matrix Section 8 conflict about baseline availability versus mastery gating for Shadow Decoy, Phantom Return, Binding Chains slow and pull.
+- No Android device or release verification is claimed.

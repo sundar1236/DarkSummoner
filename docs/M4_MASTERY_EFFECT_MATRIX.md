@@ -1,6 +1,6 @@
 # M4-001B — Occupation Mastery Effect Matrix
 
-**Status:** Approved design baseline — user approved on 2026-12-04; runtime implementation pending.  
+**Status:** Approved design baseline — user approved on 2026-12-04; source implementation committed, Godot verification pending.  
 **Branch:** `development/godot-4.7.2-foundation`  
 **Design baseline:** Approved M4 Draft 0.2, M3 occupation kits/mastery ledger, and verified M4-001A progression.  
 **Scope:** Define the gameplay effect and tuning contract for all 36 occupation mastery nodes. This document is design authority only after explicit user approval; it does not authorise runtime implementation yet.
@@ -183,4 +183,4 @@ Out of scope for this design:
 
 The user approved the complete 36-node matrix and global effect rules by saying “proceed”. The cross-system interpretations in Section 2.1 are now part of the approved implementation contract. The baseline ability dependencies in Section 8 are prerequisites, not mastery unlocks.
 
-**Current status:** Approved design; runtime implementation pending. No mastery effects are yet claimed as implemented or Godot-verified.
+**Current status:** Approved design; all 36 node effects are represented in committed source. Godot verification is pending. Section 8's baseline-versus-node-gating conflict must be resolved before milestone closeout.
