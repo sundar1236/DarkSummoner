@@ -4,6 +4,7 @@ extends Node
 signal health_changed(current: float, maximum: float, amount_lost: float)
 signal died(source: Node)
 signal barrier_changed(current: float, maximum: float, seconds_remaining: float)
+signal barrier_absorbed(amount: float, source: Node)
 @export_range(1.0, 10000.0, 1.0) var max_health: float = 100.0
 var current_health: float
 var is_dead: bool = false
@@ -39,6 +40,8 @@ func apply_damage(packet: DamagePacket) -> bool:
 		barrier_health = maxf(barrier_health - absorbed, 0.0)
 		remaining_damage = maxf(remaining_damage - absorbed, 0.0)
 		barrier_changed.emit(barrier_health, barrier_maximum, barrier_seconds_remaining)
+		if absorbed > 0.0:
+			barrier_absorbed.emit(absorbed, packet.source)
 	var previous := current_health
 	if remaining_damage > 0.0:
 		current_health = maxf(current_health - remaining_damage, 0.0)

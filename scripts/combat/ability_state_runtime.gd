@@ -73,7 +73,7 @@ func activate_shadow_wall(barrier_fraction: float = SHADOW_WALL_BARRIER_FRACTION
 		return false
 	return _health.set_barrier(_health.max_health * clampf(barrier_fraction, 0.0, MasteryCombatRules.SHADOW_WALL_MASTERY_BARRIER_CAP), duration)
 
-func activate_binding_chains(definition: AbilityDefinition, target: Node3D = null) -> int:
+func activate_binding_chains(definition: AbilityDefinition, target: Node3D = null, control_duration_bonus: float = 0.0, slow_fraction: float = 0.0, slow_duration: float = 0.0, pull_distance: float = 0.0, damage_reduction: float = 0.0, debuff_duration: float = 0.0) -> int:
 	if _actor == null or definition == null:
 		return 0
 	var centre := _actor.global_position
@@ -95,7 +95,16 @@ func activate_binding_chains(definition: AbilityDefinition, target: Node3D = nul
 		if hp.apply_damage(DamagePacket.new(damage, DamagePacket.DamageType.SHADOW, _actor)):
 			affected += 1
 		if enemy is EnemyController:
-			(enemy as EnemyController).apply_root(CHAINS_ROOT_DURATION)
+			var controller := enemy as EnemyController
+			controller.apply_root(CHAINS_ROOT_DURATION + maxf(control_duration_bonus, 0.0))
+			if slow_fraction > 0.0 and slow_duration > 0.0:
+				controller.apply_slow(1.0 - slow_fraction, slow_duration + maxf(control_duration_bonus, 0.0))
+			if pull_distance > 0.0:
+				controller.apply_pull_toward(centre, pull_distance)
+			if damage_reduction > 0.0 and debuff_duration > 0.0:
+				var adjusted_fraction := damage_reduction * (0.5 if controller.is_boss else 1.0)
+				var adjusted_duration := debuff_duration * (0.5 if controller.is_boss else 1.0)
+				controller.apply_outgoing_damage_reduction(_actor, &"abyssal_null_zone", adjusted_fraction, adjusted_duration)
 	return affected
 
 func apply_marked_prey(target: Node3D) -> bool:

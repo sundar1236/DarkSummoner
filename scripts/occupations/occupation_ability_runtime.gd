@@ -34,6 +34,7 @@ var _resonance_basic_hits := 0
 var _resonance_pulse_cooldown := 0.0
 var _veil_counter_remaining := 0.0
 var _veil_counter_cooldown := 0.0
+var _barrier_spear_cooldown := 0.0
 var _occupation_id := -1
 var _points := 0
 var _spent := 0
@@ -55,6 +56,8 @@ func _ready() -> void:
 		_combat.attack_hit.connect(_on_basic_hit)
 	if _state_runtime != null:
 		_state_runtime.guardian_manifest_changed.connect(_on_guardian_manifest_changed)
+	if _health != null:
+		_health.barrier_absorbed.connect(_on_barrier_absorbed)
 
 
 func _process(delta: float) -> void:
@@ -65,6 +68,7 @@ func _process(delta: float) -> void:
 	_resonance_pulse_cooldown = maxf(_resonance_pulse_cooldown - delta, 0.0)
 	_veil_counter_remaining = maxf(_veil_counter_remaining - delta, 0.0)
 	_veil_counter_cooldown = maxf(_veil_counter_cooldown - delta, 0.0)
+	_barrier_spear_cooldown = maxf(_barrier_spear_cooldown - delta, 0.0)
 
 
 func grant_skill_points(amount: int) -> bool:
@@ -107,6 +111,19 @@ func _on_guardian_manifest_changed(active: bool) -> void:
 		return
 	_health.set_damage_reduction(&"mastery_shared_resolve", 0.08 if active and is_mastery_unlocked(0, 1) else 0.0)
 	_health.set_damage_reduction(&"mastery_soul_intercept", 0.10 if active and is_mastery_unlocked(2, 1) else 0.0)
+
+func _on_barrier_absorbed(amount: float, source: Node) -> void:
+	if _occupation_id != 2 or not is_mastery_unlocked(1, 2) or amount <= 0.0 or _barrier_spear_cooldown > 0.0:
+		return
+	if not source is EnemyController or not is_instance_valid(source):
+		return
+	var enemy := source as EnemyController
+	var hp := enemy.get_node_or_null("HealthComponent") as HealthComponent
+	if hp == null or hp.is_dead:
+		return
+	hp.apply_damage(DamagePacket.new(10.0, DamagePacket.DamageType.SHADOW, _actor))
+	_barrier_spear_cooldown = 1.0
+
 
 func get_basic_attack_damage_multiplier(target: Node3D) -> float:
 	var bonus := 0.0
@@ -243,6 +260,11 @@ func _on_activation(definition: AbilityDefinition, target: Node3D) -> void:
 			if effective.ability_id == &"marked_prey" and _state_runtime != null:
 				_state_runtime.apply_marked_prey(target)
 			affected = _damage(target, effective)
+			if _occupation_id == 2 and effective.ability_id == &"shadow_bolt" and _valid_enemy(target):
+				if is_mastery_unlocked(0, 1):
+					affected += _apply_umbral_lance(target, effective.damage * 0.65)
+				if is_mastery_unlocked(0, 2):
+					affected += _apply_void_burst(target, effective.damage * 0.40, 1.5)
 		"area", "line":
 			affected = _damage_group(target, effective, effective.effect_kind == &"line")
 		"step":
@@ -250,9 +272,29 @@ func _on_activation(definition: AbilityDefinition, target: Node3D) -> void:
 		"guard":
 			affected = 1 if _state_runtime != null and _state_runtime.activate_guardian_manifest(0.12 if is_mastery_unlocked(0, 3) else 0.0, 1.0 if is_mastery_unlocked(1, 2) else 0.0) else 0
 		"barrier":
-			affected = 1 if _state_runtime != null and _state_runtime.activate_shadow_wall() else 0
+			var barrier_fraction := 0.10
+			var barrier_duration := 4.0
+			if _occupation_id == 2 and is_mastery_unlocked(1, 0):
+				barrier_fraction = 0.15
+				barrier_duration = 5.0
+			if _occupation_id == 2 and is_mastery_unlocked(1, 3):
+				barrier_fraction = 0.20
+				barrier_duration = 6.0
+			affected = 1 if _state_runtime != null and _state_runtime.activate_shadow_wall(barrier_fraction, barrier_duration) else 0
 		"control":
-			affected = _state_runtime.activate_binding_chains(effective, target) if _state_runtime != null else 0
+			var radius_bonus := 0.0
+			if _occupation_id == 2 and is_mastery_unlocked(1, 1):
+				radius_bonus += 0.75
+			if _occupation_id == 2 and is_mastery_unlocked(2, 3):
+				radius_bonus += 0.50
+			effective.radius += radius_bonus
+			var duration_bonus := 1.0 if _occupation_id == 2 and is_mastery_unlocked(2, 3) else 0.0
+			var slow_fraction := 0.15 if _occupation_id == 2 and is_mastery_unlocked(2, 0) else 0.0
+			var slow_duration := 2.0 if slow_fraction > 0.0 else 0.0
+			var pull_distance := 1.5 if _occupation_id == 2 and is_mastery_unlocked(2, 1) else 0.0
+			var damage_reduction := 0.10 if _occupation_id == 2 and is_mastery_unlocked(2, 2) else 0.0
+			var debuff_duration := 2.0 if damage_reduction > 0.0 else 0.0
+			affected = _state_runtime.activate_binding_chains(effective, target, duration_bonus, slow_fraction, slow_duration, pull_distance, damage_reduction, debuff_duration) if _state_runtime != null else 0
 	if _occupation_id == 0 and effective.ability_id == &"spirit_call" and affected > 0:
 		if is_mastery_unlocked(0, 0) and _soul_link_cooldown <= 0.0 and _health != null:
 			_health.heal(_health.max_health * 0.02)
@@ -290,6 +332,16 @@ func _make_effective_definition(definition: AbilityDefinition, target: Node3D = 
 					effective.radius += 0.5
 				if is_mastery_unlocked(2, 3):
 					bonus += 0.15
+	if _occupation_id == 2:
+		match effective.ability_id:
+			&"shadow_bolt":
+				if is_mastery_unlocked(0, 0):
+					bonus += 0.15
+					effective.range_meters += 2.0
+			&"abyssal_cataclysm":
+				if is_mastery_unlocked(0, 3):
+					bonus += 0.12
+					effective.radius += 0.75
 	if _occupation_id == 1:
 		if is_mastery_unlocked(1, 0) and _is_marked_target(target):
 			bonus += 0.08
@@ -340,6 +392,52 @@ func _damage_group(target: Node3D, definition: AbilityDefinition, line_only: boo
 			if hit_count > 0 and _occupation_id == 1 and definition.ability_id == &"thousandfold_eclipse" and is_mastery_unlocked(2, 3) and enemy is EnemyController:
 				var controller := enemy as EnemyController
 				controller.apply_outgoing_damage_reduction(_actor, &"mastery_nightfall", 0.15 if not controller.is_boss else 0.075, 3.0 if not controller.is_boss else 1.5)
+	return count
+
+
+func _apply_umbral_lance(primary: Node3D, damage: float) -> int:
+	if not _valid_enemy(primary) or damage <= 0.0:
+		return 0
+	var forward := primary.global_position - _actor.global_position
+	forward.y = 0.0
+	if forward.length_squared() < 0.001:
+		return 0
+	forward = forward.normalized()
+	var primary_distance := Vector2(primary.global_position.x - _actor.global_position.x, primary.global_position.z - _actor.global_position.z).length()
+	var best: Node3D
+	var best_distance := INF
+	for candidate in get_tree().get_nodes_in_group("enemies"):
+		if not candidate is Node3D or candidate == primary or not _valid_enemy(candidate as Node3D):
+			continue
+		var enemy := candidate as Node3D
+		var offset := enemy.global_position - _actor.global_position
+		offset.y = 0.0
+		var distance := Vector2(offset.x, offset.z).length()
+		if distance <= primary_distance or distance > primary_distance + 8.0 or offset.normalized().dot(forward) < 0.90:
+			continue
+		if distance < best_distance:
+			best = enemy
+			best_distance = distance
+	if best == null:
+		return 0
+	var hp := best.get_node_or_null("HealthComponent") as HealthComponent
+	return 1 if hp != null and hp.apply_damage(DamagePacket.new(damage, DamagePacket.DamageType.SHADOW, _actor)) else 0
+
+
+func _apply_void_burst(primary: Node3D, damage: float, radius: float) -> int:
+	if not _valid_enemy(primary) or damage <= 0.0:
+		return 0
+	var count := 0
+	for candidate in get_tree().get_nodes_in_group("enemies"):
+		if not candidate is Node3D or candidate == primary or not _valid_enemy(candidate as Node3D):
+			continue
+		var enemy := candidate as Node3D
+		var distance := Vector2(enemy.global_position.x - primary.global_position.x, enemy.global_position.z - primary.global_position.z).length()
+		if distance > radius:
+			continue
+		var hp := enemy.get_node_or_null("HealthComponent") as HealthComponent
+		if hp != null and hp.apply_damage(DamagePacket.new(damage, DamagePacket.DamageType.SHADOW, _actor)):
+			count += 1
 	return count
 
 
