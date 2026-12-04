@@ -181,3 +181,10 @@ M2-001 source implementation and desktop/device verification evidence are record
 - Soul Binder node effect wiring is implemented in source for all 12 nodes. This includes ability modifiers, heal/empowerment procs, Guardian Manifest ward/mitigation lifecycle, cost reduction, Resonance Burst and ultimate energy return.
 - New targeted suite: `tests/m4_soul_binder_mastery_tests.gd`. It has not yet been executed in Godot.
 - This does not close M4-001B: Shadow Assassin and Shadow Mage effects, full cross-occupation tests and Antigravity verification remain outstanding.
+
+
+### M4 Shadow Assassin mastery source — implemented, verification pending
+
+- All 12 Shadow Assassin node effects are now wired in source alongside the completed Soul Binder node effects. Basic attacks consume Veil Counter and apply marked-target damage/critical modifiers; enemy attacks respect decoy field and Dread mitigation.
+- New targeted suite: `tests/m4_shadow_assassin_mastery_tests.gd`. No Godot execution has been performed.
+- Shadow Mage mastery effects and full regression verification remain outstanding.

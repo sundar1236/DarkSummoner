@@ -261,3 +261,10 @@ Antigravity verified exact HEAD 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7 on Godo
 - New suite: `tests/m4_soul_binder_mastery_tests.gd`.
 - Covers all 12 Soul Binder purchases, sequential 27-point cost, Spirit Call/Wraith Strike/ultimate modifiers, Focused Command cost rounding, Soul Link, Resonant Bond, Guardian duration/ward, Shared Resolve + Soul Intercept, Resonance Burst, Ancestral Chorus energy return and timed expiry.
 - Godot verification pending; do not claim runtime correctness until Antigravity runs the suite.
+
+
+### Shadow Assassin mastery source and test handoff — 2026-12-04
+
+- Source wiring added for Shadow Step travel/return, Veil Dash, Unseen Passage, Marked Prey bonuses, Twin Execution/Final Severance damage, Weakness Exploit critical chance, Shadow Decoy, Veil Counter, Silent Field and Nightfall.
+- New suite: `tests/m4_shadow_assassin_mastery_tests.gd`.
+- Godot verification is pending; this source slice must not be treated as runtime-verified.

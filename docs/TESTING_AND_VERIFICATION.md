@@ -426,3 +426,10 @@ ChatGPT corrected the automated test counter to use a mutable Dictionary capture
 - Suite: `tests/m4_soul_binder_mastery_tests.gd`.
 - Expected coverage: 27-point complete-tree purchase, all 12 Soul Binder effects, damage/range/line-width/radius values, Focused Command round-up, Soul Link heal cooldown path, Resonant Bond consumption, Guardian Manifest duration/ward, additive mitigation, Resonance Burst proc cadence, Ancestral Chorus energy return and effect expiry.
 - ChatGPT has not run Godot. Antigravity must execute this suite plus M4 shared combat rules and all existing regressions against the exact implementation HEAD.
+
+
+## M4 Shadow Assassin mastery tests — added, execution pending
+
+- Suite: `tests/m4_shadow_assassin_mastery_tests.gd`.
+- Covers sequential full-tree purchase, Shadow Step range, marked-target additive damage cap, critical chance, Veil Counter damage/energy/internal cooldown, Phantom Return, decoy creation, Silent Field boss scaling and Nightfall Dread.
+- ChatGPT has not run Godot; Antigravity must execute this suite after the final integrated source commit.
