@@ -62,5 +62,20 @@
   - No physical gamepad hardware tested (gamepad verified via `InputEventJoypadMotion` injection).
 - Next recommended task: **M2-001 — Combat / Enemies** (shared combat architecture, targeting/auto-basic-attack loop, damage/hitboxes integrating M1's `DodgeController` protected window, and greybox target/enemy test in `m1_test_arena` or dedicated combat arena per `docs/DEVELOPMENT_PLAN.md`).
 
+
+---
+
+## M2-001 — Combat and Enemies
+- Owner: Antigravity (implementation and Godot runtime verification) → Handoff to ChatGPT for review.
+- Design/spec owner: ChatGPT.
+- Branch: `development/godot-4.7.2-foundation`.
+- Base commit: `d45ae3fadb0761c8f1544cc01fa47c1a41cb3e2d` (M1-001).
+- Status: **Designed — ready for implementation; no M2 code has been implemented or verified yet.**
+- Full task contract: [M2_COMBAT_ENEMIES_SPEC.md](M2_COMBAT_ENEMIES_SPEC.md).
+- Scope: shared typed damage/health contract; automatic nearest-valid-target basic attack; player health and M1 dodge protected-window integration; one reusable greybox melee enemy with readable telegraph and minimal AI state machine; dedicated M2 arena/debug overlay; automated combat and M1 regression tests.
+- Exclusions: occupations/skills, progression/equipment/loot, status/resistance/critical systems, bosses/ranged enemies/waves, missions/save/checkpoints/game-over UI, final art/audio/VFX and third-party assets.
+- Required workflow: Antigravity must pull the base, confirm clean working tree and read all required project docs plus the M2 spec. Implement one complete coherent milestone, run Godot 4.7.2 headless/static/editor/windowed tests, update ACTIVE_TASK/IMPLEMENTATION_STATUS/TESTING_AND_VERIFICATION, commit once and push this existing branch. Do not create branches, force-push or merge to main.
+- Next recommended milestone after M2: **M3 — Occupations and Abilities**, only after M2 passes review.
+
 ### Workflow
 Read `AGENTS.md`, `docs/PROJECT_RULES.md`, `docs/DECISIONS.md`, `docs/IMPLEMENTATION_STATUS.md`, this file and `docs/DEVELOPMENT_PLAN.md` before editing. Antigravity is the sole implementation writer for M1. ChatGPT may review the pushed result after the handoff. Do not create a branch, force-push, merge to `main`, or modify preserved legacy branches.
