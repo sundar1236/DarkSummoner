@@ -45,6 +45,8 @@ func _run() -> void:
 	_check(missions.complete_active_mission(), "Mission completion commits")
 	_check(progression.total_xp == 40, "Mission XP is awarded on completion")
 	_check(missions.get_mission_state(&"mission_two") == MissionManager.State.AVAILABLE, "Completion unlocks dependent mission")
+	_check(missions.start_mission(&"mission_two"), "Unlocked dependent mission starts")
+	_check(missions.record_objective_event(MissionObjectiveDefinition.ObjectiveType.DEFEAT_ENEMY, &"crawler") == 1, "Active mission objective progress is recorded")
 	_check(not progression.claim_xp(&"mission:mission_one", 40), "Mission first-clear source rejects duplicate")
 	_check(missions.claim_discovery_reward(&"memory_site_a", 25), "Discovery reward is separately claimable")
 	_check(not missions.claim_discovery_reward(&"memory_site_a", 25), "Discovery reward cannot be claimed twice")
@@ -94,7 +96,8 @@ func _run() -> void:
 	_check(occupation_b.selected_occupation != null and occupation_b.selected_occupation.occupation_id == OccupationDefinition.OccupationId.SOUL_BINDER, "Restore preserves permanent occupation")
 	_check(mastery_b.get_available_skill_points() == 2, "Restore preserves mastery ledger")
 	_check(missions_b.get_mission_state(&"mission_one") == MissionManager.State.COMPLETED, "Restore preserves mission completion")
-	_check(missions_b.get_mission_state(&"mission_two") == MissionManager.State.AVAILABLE, "Restore preserves prerequisite unlock")
+	_check(missions_b.get_mission_state(&"mission_two") == MissionManager.State.ACTIVE, "Restore resumes the active mission")
+	_check(missions_b.get_objective_progress(&"mission_two", &"defeat_crawler") == 1, "Restore preserves in-progress objective count")
 	_check(checkpoints_b.last_checkpoint_id == &"ash_checkpoint" and checkpoints_b.last_spawn_id == &"entry", "Restore preserves checkpoint identity")
 	_check(not save_b.load_campaign(), "Save cannot be applied twice to same runtime")
 

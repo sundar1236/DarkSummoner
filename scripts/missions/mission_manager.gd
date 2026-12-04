@@ -44,6 +44,11 @@ func register_missions(definitions: Array[MissionDefinition]) -> bool:
 func get_mission_state(mission_id: StringName) -> int:
 	return int(_progress[mission_id]["state"]) if _progress.has(mission_id) else -1
 
+func get_objective_progress(mission_id: StringName, objective_id: StringName) -> int:
+	if not _progress.has(mission_id):
+		return 0
+	return int(_progress[mission_id]["objectives"].get(objective_id, 0))
+
 func start_mission(mission_id: StringName) -> bool:
 	if not _definitions.has(mission_id) or get_mission_state(mission_id) != State.AVAILABLE or _active_mission_id != &"":
 		return false
@@ -150,7 +155,17 @@ func validate_campaign_state(data: Dictionary) -> bool:
 		var key := String(mission_id)
 		if not incoming.has(key) or not _valid_progress_entry(_definitions[mission_id], incoming[key]):
 			return false
-		if int(incoming[key]["state"]) == State.ACTIVE:
+		var saved_state := int(incoming[key]["state"])
+		var prerequisites_met := true
+		for prerequisite in _definitions[mission_id].prerequisite_mission_ids:
+			if not incoming.has(String(prerequisite)) or int(incoming[String(prerequisite)]["state"]) != State.COMPLETED:
+				prerequisites_met = false
+				break
+		if saved_state == State.LOCKED and prerequisites_met:
+			return false
+		if saved_state != State.LOCKED and not prerequisites_met:
+			return false
+		if saved_state == State.ACTIVE:
 			active_count += 1
 	if active_count > 1 or (active_count == 1 and active_id == &""):
 		return false

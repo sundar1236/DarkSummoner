@@ -80,7 +80,13 @@ func load_campaign() -> bool:
 	if parsed.is_empty() or not _validate_payload(parsed):
 		return false
 	_is_restoring = true
-	var restored := _progression.restore_campaign_state(parsed["progression"]) 		and _occupation.restore_campaign_state(parsed["occupation"]) 		and _mastery.restore_campaign_state(parsed["mastery"]) 		and _missions.restore_campaign_state(parsed["missions"]) 		and _checkpoints.restore_campaign_state(parsed["checkpoint"])
+	var restored := (
+		_progression.restore_campaign_state(parsed["progression"])
+		and _occupation.restore_campaign_state(parsed["occupation"])
+		and _mastery.restore_campaign_state(parsed["mastery"])
+		and _missions.restore_campaign_state(parsed["missions"])
+		and _checkpoints.restore_campaign_state(parsed["checkpoint"])
+	)
 	_is_restoring = false
 	if not restored:
 		return false
