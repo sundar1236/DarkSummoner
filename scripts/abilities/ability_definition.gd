@@ -20,6 +20,8 @@ func is_valid() -> bool:
 	return (
 		not ability_id.is_empty()
 		and not display_name.strip_edges().is_empty()
+		and slot >= Slot.ACTIVE_1
+		and slot <= Slot.ULTIMATE
 		and is_finite(cooldown_seconds)
 		and cooldown_seconds >= 0.0
 		and is_finite(energy_cost)

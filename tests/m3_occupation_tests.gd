@@ -62,6 +62,7 @@ func _run() -> void:
 	abilities._process(1.1)
 	_assert(abilities.try_activate(AbilityDefinition.Slot.ACTIVE_1), "Ability can reactivate after cooldown")
 	_assert(not abilities.try_activate(AbilityDefinition.Slot.ACTIVE_1), "Insufficient energy prevents activation")
+	abilities._process(1.1)
 
 	_assert(abilities.add_energy(5.0) > 0.0, "Energy can be restored by an external combat/progression system")
 	_assert(dodge.try_start_dodge(Vector3.FORWARD), "Dodge starts for ability integration test")

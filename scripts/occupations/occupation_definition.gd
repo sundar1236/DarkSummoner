@@ -15,6 +15,8 @@ enum OccupationId {
 
 
 func is_valid() -> bool:
+	if occupation_id < OccupationId.SOUL_BINDER or occupation_id > OccupationId.SHADOW_MAGE:
+		return false
 	if display_name.strip_edges().is_empty() or mastery_branches.size() != 3:
 		return false
 	var seen: Dictionary = {}

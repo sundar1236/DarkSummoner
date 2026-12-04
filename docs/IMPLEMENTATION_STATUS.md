@@ -2,7 +2,7 @@
 Updated: 2026-12-04
 
 ## Current state
-M2 (`M2-001` — Combat and Enemies) is implemented, statically checked and runtime-verified on Windows, and device-verified on physical Android 14 / API 34 `vivo I2202`. On branch HEAD `bc6605579cc57578383ea0e7f96daeaa0a6c48a1`, Antigravity confirmed headless import and Android debug export both pass using a temporary local export preset; the APK installed and launched on device. Release/Gradle AAB verification remains incomplete.
+M2 (`M2-001` — Combat and Enemies) is complete for its current prototype scope: M1/M2 automated suites and Windows runtime checks passed, and the Android debug APK was re-exported from the repository revision and installed/launched on physical Android 14 / API 34 `vivo I2202`. M3-001 — Occupation Selection and Ability Runtime Foundation is implemented in source; Godot verification is pending Antigravity. Release/Gradle AAB verification remains incomplete.
 
 ## Verification vocabulary
 Designed; Implemented; Static-checked; Editor-verified; Runtime-verified; Device-verified; Release-verified. See [PROJECT_RULES.md](PROJECT_RULES.md). Never promote a test to a higher verification level without evidence.
@@ -28,17 +28,17 @@ Designed; Implemented; Static-checked; Editor-verified; Runtime-verified; Device
 - Local Gradle toolchain blockers reported by Antigravity: Android Studio JBR 25.0.3 vs required Java 17; Build Tools `36.1.0` and NDK `29.0.14206865` are not installed.
 - Physical gamepad hardware has not been tested directly (verified via simulated `InputEventJoypadMotion` events).
 - Windows/iOS export templates and builds remain unverified.
-- M3 occupations/abilities, progression, equipment, missions, and save systems have not yet been implemented.
+- M3-001 source implementation is awaiting Godot verification; occupation-specific ability effects and UI remain unimplemented pending approved skill designs. M4 progression/equipment and M5 missions/save remain unimplemented.
 
 ## Current milestone state
-M2-001 — Combat and Enemies is implemented and device-verified for the reported prebuilt debug APK smoke-test scope. The Android project import setting follow-up is committed; a clean-repository debug export retest is pending. M3 has not started.
+M2-001 — Combat and Enemies is complete for the current prototype scope, including repository-revision Android debug export and physical device install/launch verification. M3-001 — Occupation Selection and Ability Runtime Foundation is source-implemented; Antigravity verification is pending.
 
 ## Ownership
 - ChatGPT: primary source implementation, source review, architecture decisions, repository documentation and commits/pushes where supported.
 - Antigravity: Godot 4.7.2 import/static/editor/runtime verification, desktop/mobile builds, physical-device and release/export checks where available. Antigravity may implement only tasks requiring its local capabilities or when explicitly delegated.
 - ChatGPT reviews Antigravity's evidence, applies source corrections where possible and sends it for retesting.
 
-M2-001 source implementation and desktop/device verification evidence are recorded below. The ETC2/ASTC project setting follow-up is committed; clean-checkout debug export retest and all release verification remain pending. See ACTIVE_TASK.md and TESTING_AND_VERIFICATION.md.
+M2-001 source implementation and desktop/device verification evidence are recorded below. The ETC2/ASTC setting and repository-revision debug export retest are complete; Gradle AAB/release signing and store verification remain pending. See ACTIVE_TASK.md and TESTING_AND_VERIFICATION.md.
 
 
 ## M2-001 — Combat and Enemies (source implementation)
