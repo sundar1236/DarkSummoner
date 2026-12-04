@@ -186,3 +186,19 @@ Read `AGENTS.md`, `docs/PROJECT_RULES.md`, `docs/DECISIONS.md`, `docs/IMPLEMENTA
 - **Verification classification:** M3-002 is Static-checked, Editor-verified and Runtime-verified on Windows desktop. Android debug export/device verification was not rerun for M3-002; **M3-002 Device-verified = No**. Gradle AAB/release signing/store validation remains **Release-verified = No**.
 - Scope boundary remains: spirit AI, functional guard/barrier absorption, enemy control AI, decoys/counters, mastery stat modifiers, UI/touch ability controls, persistence, final balance, animation/VFX/SFX and Android/release verification are not included in this milestone.
 - Next: M3-002 is closed. Continue only with the next task defined by the development plan or the user's explicit direction; do not treat prototype ability values as final balance.
+
+
+---
+
+## M4-001 — Progression and Equipment Design Audit
+- Owner: ChatGPT (design audit, specification and documentation); user (design approval); Antigravity (later Godot verification after implementation).
+- Branch: `development/godot-4.7.2-foundation`.
+- Base: `789f98ca69f8b944f50fd5ad08d4fbd8e6dbf8b9` (M3-002 documentation closeout).
+- Status: **In progress — design phase only. No M4 gameplay source changes are authorised yet.**
+- Spec: [M4_PROGRESSION_EQUIPMENT_SPEC.md](M4_PROGRESSION_EQUIPMENT_SPEC.md).
+- Scope: character XP/level curve and rewards; one skill point per level-up; occupation mastery progression; Soul Legacy; equipment slots/items/upgrades; mission, exploration and boss reward distribution.
+- Locked inputs: level cap 30; main-story XP 11,155 → Level 24; optional XP 4,875; full-campaign XP 16,030 → Level 29; 1 skill point per level-up; 3 mastery branches × 4 nodes with 1/2/2/4 costs; campaign completion must not require optional grinding.
+- Open inputs: exact per-level XP thresholds and per-mission allocations; Soul Legacy mechanics/values/caps; final equipment slot names and item taxonomy; rarity, attributes, upgrade costs/materials, drop rates, currencies and reward quantities; mastery node effects.
+- Constraints: four equipment slots are still a proposal in DECISIONS.md, not a final approved contract. Do not treat any open value as approved. Do not alter M3-002 prototype ability values as part of M4 design. Save persistence/checkpoint integration remains M5 unless separately approved.
+- Acceptance: produce a mathematically consistent complete progression/equipment/reward design preserving approved XP milestones and campaign viability; explicitly label all proposals; obtain user approval before gameplay implementation.
+- Next action: prepare the detailed M4 design proposal for review. No branch creation, force-push, merge to main, or legacy branch edits.
