@@ -119,3 +119,17 @@ Read `AGENTS.md`, `docs/PROJECT_RULES.md`, `docs/DECISIONS.md`, `docs/IMPLEMENTA
 - Acceptance: three valid occupation definitions; each exposes its approved three mastery branches; selection is unavailable until explicitly unlocked, succeeds once and cannot be switched in a campaign; loadout rejects invalid/duplicate slots atomically; ability activation respects actor death, dodge, per-slot cooldown and configured energy; no ability effect is invented or applied by the shared controller.
 - Verification requested: headless import, static checks for all new scripts, M1/M2 regression suites, M3 test suite, editor startup and M2 arena smoke test. Physical Android test is not required for this framework-only change; no device verification claim until tested.
 - Task status: source implemented; Antigravity verification pending.
+
+
+### M3-001 verification result — PASS (2026-12-04)
+- Verified HEAD: f0c1ee468ca1bee5272927f2d4285d3c4a601c3e on development/godot-4.7.2-foundation; Antigravity fast-forward pulled from origin.
+- Godot 4.7.2.stable.official.ed1daf0bf; Windows 10.0.26300; NVIDIA GeForce GT 710; Vulkan 1.2.142 / Forward Mobile.
+- Headless import: PASS, exit 0; all four new global classes registered.
+- Static checks: PASS, all five M3 scripts exit 0; no parser warnings/errors.
+- M1 suite: PASS, 51/51; M2 suite: PASS, 17/17; M3 suite: PASS, 31/31; all exit 0.
+- Editor startup: PASS, exit 0, zero warnings/errors.
+- Windowed M2 arena smoke run: PASS, exit 0, zero runtime warnings/errors.
+- External read-only combat/movement/dodge probe: PASS, 17/17; movement, nearest-target auto-attacks, enemy state/telegraph/attack/recovery, dodge protected-window rejection, target switching, and player/enemy death confirmed.
+- Antigravity reports no source edits and no commits. project.godot only showed LF→CRLF status notice with empty git diff; five generated M3 .gd.uid sidecars were untracked local outputs (plus seven existing M2 sidecars), not committed.
+- Classification: M3-001 is Static-checked, Editor-verified and Runtime-verified on Windows desktop. Not Android Device-verified or Release-verified for M3.
+- Next: M3-001 complete. Proceed to M3-002 design approval for occupation-specific ability kits; do not invent unapproved effects or progression values.

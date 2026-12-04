@@ -219,3 +219,27 @@ ChatGPT corrected the automated test counter to use a mutable Dictionary capture
   5. Confirm no M2 combat/dodge regression. Do not modify source; return evidence to ChatGPT.
 - **Not claimed by ChatGPT:** Godot parser/import, editor, runtime, Android device or release verification. Those remain pending Antigravity.
 - **Explicit exclusions:** Occupation-specific skill effects, mastery node effects, skill-point progression, energy gain rules, final ability balance, UI/touch buttons, save persistence and release export.
+
+
+## M3-001 verification closeout — 2026-12-04
+
+- Verified branch / HEAD: development/godot-4.7.2-foundation / f0c1ee468ca1bee5272927f2d4285d3c4a601c3e; Antigravity fast-forward pulled from origin.
+- Environment: Godot 4.7.2.stable.official.ed1daf0bf; Windows 10.0.26300; NVIDIA GeForce GT 710; Vulkan 1.2.142 / Forward Mobile.
+
+### Commands and results
+1. Headless import: --headless --path "F:\\test\\DarkSummoner" --import --quit — PASS, exit 0; registered AbilityController, AbilityDefinition, OccupationController, OccupationDefinition.
+2. Static checks: --check-only on occupation_definition.gd, occupation_controller.gd, ability_definition.gd, ability_controller.gd, and m3_occupation_tests.gd — all PASS, each exit 0; no parser warnings/errors.
+3. M1 regression: tests/m1_foundation_tests.gd — 51 passed, 0 failed; exit 0.
+4. M2 suite: tests/m2_combat_tests.gd — 17 passed, 0 failed; exit 0.
+5. M3 suite: tests/m3_occupation_tests.gd — 31 passed, 0 failed; exit 0.
+6. Editor startup: --editor --quit — PASS, exit 0; Forward Mobile initialized on GeForce GT 710; zero warnings/errors.
+7. Windowed M2 arena smoke: --quit-after 300 — PASS, exit 0; zero runtime warnings/errors.
+8. External read-only M2 behaviour probe: 17 passed, 0 failed; exit 0. Confirmed movement, nearest-enemy auto-targeting, auto-attacks, enemy telegraph/attack/recovery, dodge protected-window damage rejection, target switching, and player/enemy death handling.
+
+### Working tree / platform limits
+- Antigravity reports no source edits and nothing committed during verification.
+- project.godot displayed only an LF→CRLF notice; git diff had no content changes.
+- Godot generated five local untracked M3 .gd.uid sidecars; seven existing untracked M2 .gd.uid sidecars were also present. These are local generated outputs, not committed changes.
+- Classification: M3-001 is Static-checked, Editor-verified and Runtime-verified on Windows desktop.
+- Not verified for M3: Android APK export/device install/runtime (Device-verified = No); Gradle AAB/release signing/store validation (Release-verified = No).
+- Closeout: M3-001 accepted. Proceed to M3-002 design for occupation-specific kits only after explicit skill/effect design approval.

@@ -2,7 +2,7 @@
 Updated: 2026-12-04
 
 ## Current state
-M2 (`M2-001` — Combat and Enemies) is complete for its current prototype scope: M1/M2 automated suites and Windows runtime checks passed, and the Android debug APK was re-exported from the repository revision and installed/launched on physical Android 14 / API 34 `vivo I2202`. M3-001 — Occupation Selection and Ability Runtime Foundation is implemented in source; Godot verification is pending Antigravity. Release/Gradle AAB verification remains incomplete.
+M2 (`M2-001` — Combat and Enemies) is complete for its current prototype scope: M1/M2 automated suites and Windows runtime checks passed, and the Android debug APK was re-exported from the repository revision and installed/launched on physical Android 14 / API 34 `vivo I2202`. M3-001 — Occupation Selection and Ability Runtime Foundation is implemented, statically checked, editor-verified and runtime-verified on Windows desktop by Antigravity (M1 51/51, M2 17/17, M3 31/31; external M2 behaviour probe 17/17). M3 Android device/release verification has not been performed. Release/Gradle AAB verification remains incomplete.
 
 ## Verification vocabulary
 Designed; Implemented; Static-checked; Editor-verified; Runtime-verified; Device-verified; Release-verified. See [PROJECT_RULES.md](PROJECT_RULES.md). Never promote a test to a higher verification level without evidence.
@@ -67,5 +67,16 @@ M2-001 source implementation and desktop/device verification evidence are record
 - Added `AbilityDefinition` and `AbilityController`: four slots (three active and one ultimate), atomic loadout validation, per-slot cooldowns, configurable energy capacity/current energy, and activation request signal. The controller does not invent or apply occupation-specific effects.
 - Wired both controllers into the reusable Player scene without changing M2 auto-basic-attacks or dodge behaviour.
 - Added `tests/m3_occupation_tests.gd` for occupation availability/locking, mastery branch structure, loadout validation, cooldown, energy, dodge and death gating.
-- **Status:** Implemented; source-reviewed. Godot import/static/editor/runtime verification pending Antigravity. No runtime/device/release verification is claimed for M3.
+- **Status:** Implemented, source-reviewed, Static-checked, Editor-verified and Runtime-verified on Windows desktop. Antigravity confirmed headless import, all five M3 static checks, M1 51/51, M2 17/17, M3 31/31, editor startup, windowed M2 arena smoke run and external M2 behaviour probe 17/17; all commands exited 0 with no parser/runtime warnings or errors. No M3 Android device or release verification is claimed.
 - **Design boundary:** Individual skill names/effects, exclusive innate talent final names, mastery node effects, energy generation, balance, and touch ability UI remain unapproved/open. Implement only after their designs are approved.
+
+
+### M3-001 verification closeout (2026-12-04)
+- Verified exact commit: f0c1ee468ca1bee5272927f2d4285d3c4a601c3e on development/godot-4.7.2-foundation.
+- Godot 4.7.2.stable.official.ed1daf0bf, Windows 10.0.26300, NVIDIA GeForce GT 710, Vulkan 1.2.142 / Forward Mobile.
+- Headless import PASS (exit 0); five M3 script static checks PASS (all exit 0, no parser warnings/errors); editor startup PASS (exit 0); windowed M2 arena smoke PASS (exit 0).
+- Automated suites: M1 51 passed / 0 failed; M2 17 passed / 0 failed; M3 31 passed / 0 failed. All exit 0.
+- External read-only M2 behaviour probe: 17 passed / 0 failed, exit 0. Confirmed movement, nearest-target automatic attacks, enemy telegraph/state progression, dodge protected-window damage rejection, target switching and death handling.
+- Antigravity reports no source changes and no commits. Local generated .gd.uid sidecars are not committed; project.godot CRLF notice had empty diff.
+- M3-001 status: Complete — Static-checked, Editor-verified, Runtime-verified (Windows desktop). Android Device-verified = No for M3; Release-verified = No.
+- Next design task: M3-002 occupation-specific ability kits. Skill effects, mastery effects, energy-generation rules and final balance still require approval.
