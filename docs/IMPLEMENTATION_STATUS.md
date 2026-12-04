@@ -129,5 +129,5 @@ M2-001 source implementation and desktop/device verification evidence are record
 ## M4-001 — Progression and Equipment Design Audit
 - **Status:** In progress — design only. See [M4_PROGRESSION_EQUIPMENT_SPEC.md](M4_PROGRESSION_EQUIPMENT_SPEC.md).
 - Approved baseline: Level cap 30; main-story XP 11,155 reaches Level 24; optional XP 4,875; total campaign XP 16,030 reaches Level 29; one skill point per level-up; 3 mastery branches × 4 nodes, costs 1/2/2/4 per branch; campaign completion must not require optional-content grinding.
-- Design work required: XP thresholds and reward distribution, mastery effect definitions, Soul Legacy progression, equipment model and upgrades, economy and reward tables.
-- Four equipment slots are still a proposal, and Soul Legacy values/caps/effects plus all equipment stats/costs/drop rates remain open. No M4 gameplay source changes have been made. Implementation waits for user approval of the complete design.
+- Draft 0.2 proposal prepared: XP thresholds and chapter/optional budgets, skill-point progression, mastery rules, Soul Legacy, equipment/inventory, rarity/upgrades, currency and reward guardrails. Awaiting user approval; individual mastery node effects and exact currency/item catalogue values remain follow-up design items.
+- Four equipment slots and all Draft 0.2 numerical proposals remain unapproved. Exact mastery node effects, item catalogue/base stats, and total currency/vendor pricing remain open. No M4 gameplay source changes have been made. Implementation waits for user approval.
