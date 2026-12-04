@@ -253,3 +253,30 @@ ChatGPT corrected the automated test counter to use a mutable Dictionary capture
 - Antigravity must run headless import; --check-only on ability_definition.gd, occupation_ability_runtime.gd and m3_002_occupation_ability_tests.gd; M3-002, M3-001, M2 and M1 suites; editor startup; M2 arena smoke; and read-only probes for all occupation loadouts, energy, ability damage, Shadow Step collision and mastery purchase order.
 - Expected assertions: exactly four configured slots per occupation; three branches/four nodes; sequential 1/2/2/4 point costs; energy generation on basic-hit signal; damage routed through HealthComponent; no M1/M2 regression.
 - Unverified: all Godot checks, advanced control/defence effects, Android APK/device test and release validation.
+
+
+## M3-002 initial verification failure and corrective retest request (2026-12-04)
+
+### Initial Antigravity evidence
+- Branch / HEAD: `development/godot-4.7.2-foundation` / `18a1e8abd49106788bc17ad1ef5a7fd5ee926f47`.
+- Godot: `4.7.2.stable.official.ed1daf0bf`; Windows 10.0.26300; NVIDIA GeForce GT 710; Vulkan 1.2.142 / Forward Mobile.
+- Headless import passed (exit 0). `ability_definition.gd` static check passed (exit 0).
+- `occupation_ability_runtime.gd` static check failed (exit 1): unquoted dictionary keys in the occupation kit specs caused parse errors. The M3-002 test script reported a dependent-script compile failure; runtime execution recorded 3 passes and 4 loadout failures before a nil mastery reference aborted the runner and caused a 60-second timeout.
+- M3-001 suite: 31/31; M2 suite: 17/17; M1 suite: 51/51. Each logged the same occupation runtime parse error when loading `player.tscn`; these results do not establish a clean integration pass.
+- Editor startup and M2 arena smoke command exited 0 but also logged the same parser error. No M3-002 behaviour was verified.
+
+### Corrective source changes
+- `d74e1ac6adc6fdb0952afcfea4e08c64a91c5ebb`: quote all dictionary keys in the three occupation ability kits.
+- `0bf6c79e5eaceabdb8070ea981fdaae44455b96e`: add a null guard and guaranteed test-runner exit path; add assertions for zero starting energy, six successful basic-hit signals generating 48 energy, and successful damage delivery through each occupation's damage ability.
+- These are source changes only. ChatGPT did not run Godot and does not claim parser, editor, runtime or device verification.
+
+### Required Antigravity retest
+1. Pull the latest branch and report exact HEAD; confirm clean working tree before running checks.
+2. Run headless import.
+3. Run `--check-only` for `ability_definition.gd`, `occupation_ability_runtime.gd` and `m3_002_occupation_ability_tests.gd`; report each exit code and warnings.
+4. Run `m3_002_occupation_ability_tests.gd`, `m3_occupation_tests.gd`, `m2_combat_tests.gd` and `m1_foundation_tests.gd`; report exact pass/fail counts and exit codes.
+5. Start the editor and run the M2 arena smoke test; confirm no occupation runtime parser/runtime errors.
+6. Perform a read-only Shadow Step physics probe against a wall: verify the player stops before the obstacle rather than crossing it. Also verify cooldown/energy gating and all three loadouts.
+7. Do not modify source or commit during verification. Return logs, exact commands, observations and generated-file/working-tree notes.
+
+**Current classification:** source-corrected, verification pending. No M3-002 runtime, Android or release verification is claimed.
