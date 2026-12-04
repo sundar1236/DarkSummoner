@@ -127,7 +127,12 @@ M2-001 source implementation and desktop/device verification evidence are record
 
 
 ## M4-001 — Progression and Equipment Design Audit
-- **Status:** In progress — design only. See [M4_PROGRESSION_EQUIPMENT_SPEC.md](M4_PROGRESSION_EQUIPMENT_SPEC.md).
-- Approved baseline: Level cap 30; main-story XP 11,155 reaches Level 24; optional XP 4,875; total campaign XP 16,030 reaches Level 29; one skill point per level-up; 3 mastery branches × 4 nodes, costs 1/2/2/4 per branch; campaign completion must not require optional-content grinding.
-- Draft 0.2 proposal prepared: XP thresholds and chapter/optional budgets, skill-point progression, mastery rules, Soul Legacy, equipment/inventory, rarity/upgrades, currency and reward guardrails. Awaiting user approval; individual mastery node effects and exact currency/item catalogue values remain follow-up design items.
-- Four equipment slots and all Draft 0.2 numerical proposals remain unapproved. Exact mastery node effects, item catalogue/base stats, and total currency/vendor pricing remain open. No M4 gameplay source changes have been made. Implementation waits for user approval.
+- **Status: Complete — Draft 0.2 approved by user on 2026-12-04.** See [M4_PROGRESSION_EQUIPMENT_SPEC.md](M4_PROGRESSION_EQUIPMENT_SPEC.md).
+- Approved: full XP threshold curve; exact Level 24/29 milestone arithmetic; chapter and optional XP budgets; one skill point per level-up; mastery point progression/respec rules; Soul Legacy proposal; Weapon/Armour/Focus/Relic slots; inventory/rarity/upgrade proposal; Ashen Marks/Echo Dust; guaranteed story equipment path and anti-grinding guardrails.
+- Remaining detailed design work: 36 mastery-node effects, final item catalogue/base stats, exact vendor prices and full campaign currency/material totals.
+
+## M4-001A — XP and Level-Up Contract
+- **Status: In progress — implementation and automated tests. No Godot verification claimed.**
+- Scope: approved XP threshold table, cumulative XP/overflow, Level 30 cap, first-clear claim protection and one mastery point per level gained integrated with existing M3 mastery ledger.
+- Excludes mission-specific allocation, persistence (M5), UI, mastery effects, Soul Legacy runtime, equipment and economy runtime.
+- Acceptance: 11,155 XP → Level 24; 16,030 XP → Level 29; 1,200 additional XP → Level 30; correct overflow/point awards/cap/duplicate claim protection; M1–M3 regression suites pass in Antigravity.
