@@ -251,3 +251,14 @@ M2-001 source implementation and desktop/device verification evidence are record
 - **Exact source HEAD:** `7d7a4a534c2795c299840c86bf0a2230716b50ba`.
 - Added explicit active-mission and objective-progress access for restore verification, rejected inconsistent mission states against prerequisite completion, and formatted restore orchestration as a grouped expression.
 - Antigravity must verify this exact HEAD, including active mission resume and saved objective counts. No Godot verification is claimed yet.
+
+
+## M5-002 — Checkpoint death recovery and scene routing
+
+- **Source commit:** `5171572d5aa1cc86f25fdac3469d2d18fd8371ff` on `development/godot-4.7.2-foundation`.
+- Added `CampaignRuntime` as a persistent autoload that owns SaveManager, MissionManager and CheckpointManager across scene changes.
+- Added the authored M2 arena checkpoint marker `m2_arena_start/start`, initial campaign bootstrap, active-player component binding, death signal routing, checkpoint scene transition, spawn-transform application, full-health reset and transient dodge-state reset.
+- Death recovery does not reload the save or reset the active mission, so current in-memory objective progress is retained. Application restart still uses the latest committed autosave state.
+- Invalid existing save data blocks automatic new-campaign overwrite.
+- Added the M5-002 integration test for death recovery, full health, spawn placement and objective retention.
+- **Verification pending:** no Godot 4.7.2 import, static, editor, runtime or regression verification has been performed on this commit. M5 remains open until Antigravity verifies same-scene recovery and cross-scene routing. Android device and release verification are not claimed.

@@ -352,3 +352,15 @@ Antigravity verified exact HEAD 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7 on Godo
 - **Exact source HEAD:** `7d7a4a534c2795c299840c86bf0a2230716b50ba`.
 - Added explicit active-mission and objective-progress access for restore verification, rejected inconsistent mission states against prerequisite completion, and formatted restore orchestration as a grouped expression.
 - Antigravity must verify this exact HEAD, including active mission resume and saved objective counts. No Godot verification is claimed yet.
+
+
+## M5-002 — Checkpoint death recovery and scene routing
+
+- **Status:** Source committed; Godot verification pending Antigravity.
+- **Base:** `fa83a992446df0946a68860e1e131cc5ecf73bfa`.
+- **Implementation:** `5171572d5aa1cc86f25fdac3469d2d18fd8371ff`.
+- Added persistent `CampaignRuntime` autoload, authored `CheckpointSpawnMarker`, initial M2 arena checkpoint registration, player death recovery, saved-scene routing, full-health restoration, velocity/dodge reset, and in-memory objective retention through death.
+- New integration test: `tests/m5_002_checkpoint_recovery_tests.gd`.
+- Detailed handoff: [M5_002_CHECKPOINT_RECOVERY_HANDOFF.md](M5_002_CHECKPOINT_RECOVERY_HANDOFF.md).
+- **Do not close M5 yet:** the source has not been imported, statically checked or runtime-tested in Godot. Cross-scene recovery must be probed; current authored checkpoint content includes the M2 arena start checkpoint only.
+- M5-001 foundation verification report accepted on `fa83a992446df0946a68860e1e131cc5ecf73bfa`: 395/395 assertions, 10/10 static checks, import/editor/windowed smoke and 37/37 read-only save probes passed. Android/release remain unverified.

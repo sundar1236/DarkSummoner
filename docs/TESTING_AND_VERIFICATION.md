@@ -498,3 +498,26 @@ ChatGPT corrected the automated test counter to use a mutable Dictionary capture
 - **Exact source HEAD:** `7d7a4a534c2795c299840c86bf0a2230716b50ba`.
 - Added explicit active-mission and objective-progress access for restore verification, rejected inconsistent mission states against prerequisite completion, and formatted restore orchestration as a grouped expression.
 - Antigravity must verify this exact HEAD, including active mission resume and saved objective counts. No Godot verification is claimed yet.
+
+
+## M5-001 foundation verification and M5-002 source handoff (2026-12-04)
+
+### M5-001 foundation verification — PASS
+
+Antigravity verified exact HEAD `fa83a992446df0946a68860e1e131cc5ecf73bfa` using Godot `4.7.2.stable.official.ed1daf0bf` on Windows / Vulkan Forward Mobile:
+
+- Headless import and 10/10 static checks passed.
+- M5 plus M1–M4 regression suites: **395 passed / 0 failed**.
+- Editor startup and 300-frame windowed M2 arena smoke passed.
+- Additional save-system runtime probe: **37 passed / 0 failed**, covering atomic replacement, backup fallback, malformed/future schema rejection, reward rollback, checkpoint validation and cleanup.
+- Working tree had no tracked changes; 31 generated local `.gd.uid` sidecars remained untracked.
+- Classification: Static-checked, Editor-verified and Runtime-verified for the M5-001 foundation only. Android and release verification were not performed.
+- Remaining M5 gap at that verified revision: actual player/world death recovery, scene routing and full-health checkpoint restoration.
+
+### M5-002 checkpoint recovery source handoff
+
+- Base: `fa83a992446df0946a68860e1e131cc5ecf73bfa`.
+- Source commit: `5171572d5aa1cc86f25fdac3469d2d18fd8371ff`.
+- Added CampaignRuntime autoload, authored checkpoint spawn marker, initial checkpoint bootstrap, player death routing, scene transition to saved checkpoint scene, spawn transform application, full-health restoration and dodge reset.
+- Added `tests/m5_002_checkpoint_recovery_tests.gd`.
+- **Not executed here:** Godot import, static checks, M5-002 test, M1–M5 regression suites, editor startup or windowed runtime. Antigravity must verify the exact source commit and report all evidence. No Android/release claim.
