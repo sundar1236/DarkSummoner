@@ -198,6 +198,58 @@ func get_mastery_node_names(branch: int) -> Array:
 	return NODES[_occupation_id][branch].duplicate()
 
 
+func export_campaign_state() -> Dictionary:
+	var nodes: Array[String] = []
+	for key in _unlocked:
+		nodes.append(String(key))
+	nodes.sort()
+	return {"occupation_id": _occupation_id, "available_points": _points, "spent_points": _spent, "unlocked_nodes": nodes}
+
+func validate_campaign_state(data: Dictionary) -> bool:
+	if not data.has("occupation_id") or not data.has("available_points") or not data.has("spent_points") or not data.has("unlocked_nodes") or not data["unlocked_nodes"] is Array:
+		return false
+	var saved_occupation := int(data["occupation_id"])
+	if _occupation_id >= 0 and saved_occupation != _occupation_id:
+		return false
+	if saved_occupation < -1 or saved_occupation > 2:
+		return false
+	var available := int(data["available_points"])
+	var spent := int(data["spent_points"])
+	if available < 0 or spent < 0:
+		return false
+	var seen: Dictionary = {}
+	var expected_spent := 0
+	for raw_key in data["unlocked_nodes"]:
+		var key := String(raw_key)
+		if seen.has(key):
+			return false
+		seen[key] = true
+		var parts := key.split(":")
+		if parts.size() != 2:
+			return false
+		var branch := int(parts[0])
+		var node := int(parts[1])
+		if branch < 0 or branch >= 3 or node < 0 or node >= 4:
+			return false
+		if node > 0 and not seen.has("%d:%d" % [branch, node - 1]):
+			return false
+		expected_spent += COSTS[node]
+	return expected_spent == spent and (saved_occupation >= 0 or seen.is_empty())
+
+func restore_campaign_state(data: Dictionary) -> bool:
+	if not validate_campaign_state(data):
+		return false
+	_points = int(data["available_points"])
+	_spent = int(data["spent_points"])
+	_unlocked.clear()
+	for raw_key in data["unlocked_nodes"]:
+		_unlocked[String(raw_key)] = true
+	_refresh_resource_modifiers()
+	if _state_runtime != null and _state_runtime.is_guardian_manifest_active():
+		_on_guardian_manifest_changed(true)
+	skill_points_changed.emit(_points, _spent)
+	return true
+
 func get_available_skill_points() -> int:
 	return _points
 

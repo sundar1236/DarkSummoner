@@ -49,6 +49,37 @@ func claim_xp(source_id: StringName, amount: int) -> bool:
 	return true
 
 
+func export_campaign_state() -> Dictionary:
+	var sources: Array[String] = []
+	for source_id in _claimed_sources:
+		sources.append(String(source_id))
+	sources.sort()
+	return {"total_xp": total_xp, "current_level": current_level, "claimed_sources": sources}
+
+func validate_campaign_state(data: Dictionary) -> bool:
+	if not data.has("total_xp") or not data.has("current_level") or not data.has("claimed_sources") or not data["claimed_sources"] is Array:
+		return false
+	var xp := int(data["total_xp"])
+	if xp < 0 or xp > MAX_CAMPAIGN_XP or int(data["current_level"]) != _resolve_level(xp):
+		return false
+	var seen: Dictionary = {}
+	for source in data["claimed_sources"]:
+		var key := String(source)
+		if key.is_empty() or seen.has(key):
+			return false
+		seen[key] = true
+	return true
+
+func restore_campaign_state(data: Dictionary) -> bool:
+	if not validate_campaign_state(data):
+		return false
+	total_xp = int(data["total_xp"])
+	current_level = int(data["current_level"])
+	_claimed_sources.clear()
+	for source in data["claimed_sources"]:
+		_claimed_sources[StringName(source)] = true
+	return true
+
 func get_xp_required_for_next_level() -> int:
 	if current_level >= MAX_LEVEL:
 		return 0

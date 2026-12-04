@@ -55,6 +55,27 @@ func reset_for_new_campaign() -> void:
 	selection_is_unlocked = false
 
 
+func export_campaign_state() -> Dictionary:
+	return {"selection_unlocked": selection_is_unlocked, "selected_occupation_id": selected_occupation.occupation_id if selected_occupation != null else -1}
+
+func validate_campaign_state(data: Dictionary) -> bool:
+	if not data.has("selection_unlocked") or not data.has("selected_occupation_id"):
+		return false
+	var selected_id := int(data["selected_occupation_id"])
+	if selected_id == -1:
+		return true
+	return bool(data["selection_unlocked"]) and get_occupation_definition(selected_id) != null
+
+func restore_campaign_state(data: Dictionary) -> bool:
+	if not validate_campaign_state(data):
+		return false
+	selected_occupation = null
+	selection_is_unlocked = bool(data["selection_unlocked"])
+	var selected_id := int(data["selected_occupation_id"])
+	if selected_id >= 0 and not select_occupation(selected_id):
+		return false
+	return true
+
 func is_occupation_locked() -> bool:
 	return selected_occupation != null
 
