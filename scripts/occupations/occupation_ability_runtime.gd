@@ -103,22 +103,22 @@ func _make_kit(id: int) -> Array[AbilityDefinition]:
 	match id:
 		0:
 			specs = [
-				{"spirit_call","name":"Spirit Call","slot":0,"cooldown":8.0,"cost":20.0,"effect":"single","damage":18.0,"radius":0.0,"range":8.0},
-				{"wraith_strike","name":"Wraith Strike","slot":1,"cooldown":10.0,"cost":25.0,"effect":"line","damage":22.0,"radius":1.25,"range":7.0},
-				{"guardian_manifest","name":"Guardian Manifest","slot":2,"cooldown":18.0,"cost":30.0,"effect":"guard","damage":8.0,"radius":3.0,"range":3.0},
-				{"ancestral_ascendance","name":"Ancestral Ascendance","slot":3,"cooldown":60.0,"cost":100.0,"effect":"area","damage":48.0,"radius":5.0,"range":8.0}]
+				{"id":"spirit_call","name":"Spirit Call","slot":0,"cooldown":8.0,"cost":20.0,"effect":"single","damage":18.0,"radius":0.0,"range":8.0},
+				{"id":"wraith_strike","name":"Wraith Strike","slot":1,"cooldown":10.0,"cost":25.0,"effect":"line","damage":22.0,"radius":1.25,"range":7.0},
+				{"id":"guardian_manifest","name":"Guardian Manifest","slot":2,"cooldown":18.0,"cost":30.0,"effect":"guard","damage":8.0,"radius":3.0,"range":3.0},
+				{"id":"ancestral_ascendance","name":"Ancestral Ascendance","slot":3,"cooldown":60.0,"cost":100.0,"effect":"area","damage":48.0,"radius":5.0,"range":8.0}]
 		1:
 			specs = [
-				{"shadow_step","name":"Shadow Step","slot":0,"cooldown":7.0,"cost":18.0,"effect":"step","damage":12.0,"radius":1.5,"range":5.0},
-				{"marked_prey","name":"Marked Prey","slot":1,"cooldown":12.0,"cost":22.0,"effect":"single","damage":20.0,"radius":0.0,"range":8.0},
-				{"twin_execution","name":"Twin Execution","slot":2,"cooldown":14.0,"cost":28.0,"effect":"single","damage":32.0,"radius":0.0,"range":2.5},
-				{"thousandfold_eclipse","name":"Thousandfold Eclipse","slot":3,"cooldown":60.0,"cost":100.0,"effect":"area","damage":55.0,"radius":4.5,"range":7.0}]
+				{"id":"shadow_step","name":"Shadow Step","slot":0,"cooldown":7.0,"cost":18.0,"effect":"step","damage":12.0,"radius":1.5,"range":5.0},
+				{"id":"marked_prey","name":"Marked Prey","slot":1,"cooldown":12.0,"cost":22.0,"effect":"single","damage":20.0,"radius":0.0,"range":8.0},
+				{"id":"twin_execution","name":"Twin Execution","slot":2,"cooldown":14.0,"cost":28.0,"effect":"single","damage":32.0,"radius":0.0,"range":2.5},
+				{"id":"thousandfold_eclipse","name":"Thousandfold Eclipse","slot":3,"cooldown":60.0,"cost":100.0,"effect":"area","damage":55.0,"radius":4.5,"range":7.0}]
 		2:
 			specs = [
-				{"shadow_bolt","name":"Shadow Bolt","slot":0,"cooldown":5.0,"cost":15.0,"effect":"single","damage":16.0,"radius":0.0,"range":12.0},
-				{"shadow_wall","name":"Shadow Wall","slot":1,"cooldown":16.0,"cost":25.0,"effect":"barrier","damage":0.0,"radius":2.5,"range":0.0},
-				{"binding_chains","name":"Binding Chains","slot":2,"cooldown":14.0,"cost":28.0,"effect":"control","damage":10.0,"radius":3.0,"range":8.0},
-				{"abyssal_cataclysm","name":"Abyssal Cataclysm","slot":3,"cooldown":60.0,"cost":100.0,"effect":"area","damage":52.0,"radius":5.5,"range":10.0}]
+				{"id":"shadow_bolt","name":"Shadow Bolt","slot":0,"cooldown":5.0,"cost":15.0,"effect":"single","damage":16.0,"radius":0.0,"range":12.0},
+				{"id":"shadow_wall","name":"Shadow Wall","slot":1,"cooldown":16.0,"cost":25.0,"effect":"barrier","damage":0.0,"radius":2.5,"range":0.0},
+				{"id":"binding_chains","name":"Binding Chains","slot":2,"cooldown":14.0,"cost":28.0,"effect":"control","damage":10.0,"radius":3.0,"range":8.0},
+				{"id":"abyssal_cataclysm","name":"Abyssal Cataclysm","slot":3,"cooldown":60.0,"cost":100.0,"effect":"area","damage":52.0,"radius":5.5,"range":10.0}]
 	var result: Array[AbilityDefinition] = []
 	for spec in specs:
 		var ability := AbilityDefinition.new()
