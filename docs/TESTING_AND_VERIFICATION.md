@@ -285,3 +285,31 @@ ChatGPT corrected the automated test counter to use a mutable Dictionary capture
 ### Follow-up correction to the first patch
 - A read-back after the first dictionary edit found that the `id` key label was missing from the 12 dictionary entries. This was corrected so every entry has an explicit `"id":` key in commit `91b0d436b0d36dda3a7f6043f729ec999be39ee1`.
 - **Retest against the latest commit only:** `91b0d436b0d36dda3a7f6043f729ec999be39ee1`. Earlier corrective commits are superseded. Godot checks remain pending.
+
+
+## M3-002 verification round 2 — evidence and corrective changes (2026-12-04)
+
+### Antigravity verification evidence
+- Branch / HEAD: `development/godot-4.7.2-foundation` / `730870d7d09411e007ff4a0264959c21a6e8875b`.
+- Environment: Godot `4.7.2.stable.official.ed1daf0bf`; Windows `10.0.26300`; NVIDIA GeForce GT 710; Vulkan 1.2.142 / Forward Mobile.
+- Headless import and static checks for `ability_definition.gd`, `occupation_ability_runtime.gd`, and `m3_002_occupation_ability_tests.gd`: all exit 0, no parser/type warnings.
+- M3-002 suite: 67 passed / 3 failed, exit 1. All three failed damage assertions were caused by a test fixture whose HealthComponent child lacked the expected node name. A separate real enemy scene check confirmed Marked Prey dealt 20 damage (60 -> 40).
+- M3-001: 31/31; M2: 17/17; M1: 51/51; external M1/M2 behaviour probe: 17/17. All exited 0.
+- Editor startup and windowed M2 arena smoke: exit 0, no parser/runtime errors.
+- Shadow Step probe: 12/12, exit 0. Confirmed zero-energy rejection, 24 energy generated from three hits, 18 energy spent on successful step, wall collision stopping before wall, and immediate reactivation blocked by 7-second cooldown. Probe identified a 0.5 m vertical hop on collision.
+- Godot generated 14 untracked `.gd.uid` sidecar files. No source files were changed during verification; these generated files are not included in the source fix.
+
+### Corrective changes
+- `1934d8ce0e5f29bde63f52aa087b355c721f8941`: set the synthetic enemy HealthComponent node name to `HealthComponent`, matching runtime lookup contract.
+- `b0dab17a686b574f0b3a9fb466c4f85de8533d6c`: preserve `_actor.global_position.y` after Shadow Step raycast collision adjustment to prevent vertical displacement.
+- These are source-only corrections. ChatGPT has not run Godot and makes no parser/runtime verification claim for these new commits.
+
+### Required retest
+1. Pull latest branch; report exact HEAD and working tree. Keep generated `.gd.uid` sidecars local; do not commit them unless separately reviewed and intentionally required.
+2. Run headless import and `--check-only` on the three M3-002 scripts.
+3. Run M3-002, M3-001, M2 and M1 test suites. M3-002 must report zero failures and exit 0.
+4. Run editor startup, M2 arena smoke and existing M1/M2 regression probe.
+5. Repeat Shadow Step wall collision probe and confirm player Y coordinate remains unchanged on collision; verify cooldown/energy gating.
+6. Do not modify source or commit during verification. Return exact commands, exit codes, counts, logs and observations.
+
+**Current classification:** M3-002 source corrected; acceptance remains pending the next clean verification.
