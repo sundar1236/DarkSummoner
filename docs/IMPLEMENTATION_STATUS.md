@@ -28,7 +28,7 @@ Designed; Implemented; Static-checked; Editor-verified; Runtime-verified; Device
 - Local Gradle toolchain blockers reported by Antigravity: Android Studio JBR 25.0.3 vs required Java 17; Build Tools `36.1.0` and NDK `29.0.14206865` are not installed.
 - Physical gamepad hardware has not been tested directly (verified via simulated `InputEventJoypadMotion` events).
 - Windows/iOS export templates and builds remain unverified.
-- M3-001 source implementation is awaiting Godot verification; occupation-specific ability effects and UI remain unimplemented pending approved skill designs. M4 progression/equipment and M5 missions/save remain unimplemented.
+- M3-001 and M3-002 are complete for their current Windows desktop prototype scopes. M4-001A XP/level progression is implemented and Godot-verified; M4 mastery effects, Soul Legacy runtime, equipment/economy runtime and M5 missions/save remain outstanding.
 
 ## Current milestone state
 M2-001 — Combat and Enemies is complete for the current prototype scope, including Android debug export and physical-device smoke verification. M3-001 and M3-002 are complete for their current Windows desktop prototype scopes; M3-002 Android device and release verification remain unverified.
@@ -132,15 +132,12 @@ M2-001 source implementation and desktop/device verification evidence are record
 - Remaining detailed design work: 36 mastery-node effects, final item catalogue/base stats, exact vendor prices and full campaign currency/material totals.
 
 ## M4-001A — XP and Level-Up Contract
-- **Status: In progress — implementation and automated tests. No Godot verification claimed.**
-- Scope: approved XP threshold table, cumulative XP/overflow, Level 30 cap, first-clear claim protection and one mastery point per level gained integrated with existing M3 mastery ledger.
-- Excludes mission-specific allocation, persistence (M5), UI, mastery effects, Soul Legacy runtime, equipment and economy runtime.
-- Acceptance: 11,155 XP → Level 24; 16,030 XP → Level 29; 1,200 additional XP → Level 30; correct overflow/point awards/cap/duplicate claim protection; M1–M3 regression suites pass in Antigravity.
-
-
-## M4-001A — XP and Level-Up Contract (implementation candidate)
-- Added `scripts/progression/character_progression.gd` with the approved 29 XP thresholds, cumulative Level 1–30 progression, unique first-clear source claims, overflow handling and Level 30 cap.
-- Added the `CharacterProgression` component to the player scene.
-- Connected each level gained to `OccupationAbilityRuntime.grant_skill_points()`. The mastery runtime now preserves points earned before Chapter 2 occupation selection.
-- Added `tests/m4_001a_progression_tests.gd` covering main-story Level 24, full-campaign Level 29, Level 30 long-tail, pre-selection point banking, duplicate claims, invalid awards and cap behaviour.
-- Source review only. Godot parser/import/static/editor/runtime verification is pending Antigravity on the resulting commit. No local Godot execution is claimed.
+## M4-001A — XP and Level-Up Contract
+- **Status: Complete — implementation and Windows desktop Godot verification accepted (2026-12-04).**
+- Implementation commit: `d0380f6df96aa2e54be7b53b6713e0373912a728`.
+- Added `scripts/progression/character_progression.gd` with the approved 29 XP thresholds, cumulative Level 1–30 progression, unique first-clear source claims, overflow handling and Level 30 cap; attached `CharacterProgression` to the player scene.
+- Connected each level gained to `OccupationAbilityRuntime.grant_skill_points()`. Points earned before Chapter 2 occupation selection are preserved.
+- Added `tests/m4_001a_progression_tests.gd`; Antigravity reports 38 passed / 0 failed.
+- Verification: headless import and all three changed-script static checks passed; M3-002 70/70, M3-001 31/31, M2 17/17 and M1 51/51 regression suites passed; editor startup and windowed M2 arena smoke passed. Exact evidence is recorded in `TESTING_AND_VERIFICATION.md`.
+- Scope exclusions remain: mission-specific allocation, persistence (M5), UI, mastery-node effects, Soul Legacy runtime, equipment/inventory and economy runtime.
+- Platform boundary: Windows desktop static/editor/runtime verified. Android device/export and release verification were not rerun for M4-001A.
