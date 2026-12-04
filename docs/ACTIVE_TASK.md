@@ -201,7 +201,7 @@ Read `AGENTS.md`, `docs/PROJECT_RULES.md`, `docs/DECISIONS.md`, `docs/IMPLEMENTA
 ## M4-001A — XP and Level-Up Contract
 - Owner: ChatGPT (implementation/source/tests/docs); Antigravity (Godot verification).
 - Branch: `development/godot-4.7.2-foundation`.
-- Base: latest approved documentation commit before implementation.
+- Base: `05035efa641dacf0c224acee206b30c3697c9f4e` (approved M4 design/task documentation).
 - Status: **In progress — implementation and automated tests.**
 - Scope: approved Level 1→30 XP thresholds; cumulative XP and overflow; Level 30 cap; first-clear XP claim protection; one mastery point per level gained integrated with the existing `OccupationAbilityRuntime` ledger.
 - Exclusions: mission-specific XP allocation, save persistence (M5), UI, mastery-node effects, Soul Legacy runtime, equipment/inventory and economy runtime.

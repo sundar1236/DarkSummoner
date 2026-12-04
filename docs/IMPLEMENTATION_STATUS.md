@@ -136,3 +136,11 @@ M2-001 source implementation and desktop/device verification evidence are record
 - Scope: approved XP threshold table, cumulative XP/overflow, Level 30 cap, first-clear claim protection and one mastery point per level gained integrated with existing M3 mastery ledger.
 - Excludes mission-specific allocation, persistence (M5), UI, mastery effects, Soul Legacy runtime, equipment and economy runtime.
 - Acceptance: 11,155 XP → Level 24; 16,030 XP → Level 29; 1,200 additional XP → Level 30; correct overflow/point awards/cap/duplicate claim protection; M1–M3 regression suites pass in Antigravity.
+
+
+## M4-001A — XP and Level-Up Contract (implementation candidate)
+- Added `scripts/progression/character_progression.gd` with the approved 29 XP thresholds, cumulative Level 1–30 progression, unique first-clear source claims, overflow handling and Level 30 cap.
+- Added the `CharacterProgression` component to the player scene.
+- Connected each level gained to `OccupationAbilityRuntime.grant_skill_points()`. The mastery runtime now preserves points earned before Chapter 2 occupation selection.
+- Added `tests/m4_001a_progression_tests.gd` covering main-story Level 24, full-campaign Level 29, Level 30 long-tail, pre-selection point banking, duplicate claims, invalid awards and cap behaviour.
+- Source review only. Godot parser/import/static/editor/runtime verification is pending Antigravity on the resulting commit. No local Godot execution is claimed.

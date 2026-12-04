@@ -90,9 +90,8 @@ func _on_occupation_selected(definition: OccupationDefinition) -> void:
 	if definition == null or not definition.is_valid() or _occupation_id >= 0:
 		return
 	_occupation_id = definition.occupation_id
-	_points = 0
-	_spent = 0
-	_unlocked.clear()
+	# XP may be earned before the Chapter 2 occupation choice. Preserve
+	# pre-selection skill points when the occupation is finally selected.
 	_abilities.set_energy(0.0, MAX_ENERGY)
 	_abilities.configure_loadout(_make_kit(_occupation_id))
 	_abilities.activation_requested.connect(_on_activation)

@@ -303,3 +303,11 @@ The user can approve the proposal as a whole or request changes. Approval must e
 ## 9. Approval record — 2026-12-04
 
 The user confirmed “all good” after reviewing Draft 0.2. Treat the Draft 0.2 proposal as approved. M4-001 is complete. Begin M4-001A (XP thresholds, XP award ledger and level-up skill-point integration) as the next coherent implementation task. The 36 mastery-node effect matrix, detailed item catalogue/base stats and exact vendor/economy totals remain separate follow-up design work and are not silently finalised by this approval.
+
+
+## 10. M4-001A implementation record
+
+- Added a campaign XP/level component with the approved Level 1→30 thresholds, first-clear source claim protection, cumulative XP, overflow, cap handling and level-up signals.
+- Integrated level-up skill-point awards with the existing occupation mastery ledger. XP earned before the Chapter 2 occupation selection is banked; selecting an occupation must not reset those earned points.
+- Automated test authored at `tests/m4_001a_progression_tests.gd`. Godot import/static/runtime execution is pending Antigravity verification; no Godot pass is claimed here.
+- Persistence, mission-specific XP assignment and UI remain outside M4-001A.

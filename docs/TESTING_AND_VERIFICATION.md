@@ -340,3 +340,9 @@ ChatGPT corrected the automated test counter to use a mutable Dictionary capture
 - **Accepted classification:** Static-checked, Editor-verified and Runtime-verified on Windows desktop.
 - Android APK export/device install/runtime were not rerun for M3-002 (**Device-verified = No**). Gradle AAB/release signing/store validation were not run (**Release-verified = No**).
 - No claim is made that extension-hook abilities (summons, barrier absorption or enemy control), mastery stat effects, UI, persistence, final balance or final art/audio/VFX are complete.
+
+
+## M4-001A automated test (pending Antigravity)
+- Added `tests/m4_001a_progression_tests.gd` to verify the approved XP thresholds and exact 11,155 / 16,030 / 17,230 XP milestones.
+- Coverage includes XP earned before occupation selection, preservation of banked mastery points after occupation selection, one point per level gained, unique first-clear source claims, invalid awards, XP overflow and Level 30 cap.
+- **Execution status:** authored but not yet run in Godot. Antigravity must run this test plus headless import/static checks and M1–M3 regression suites on the exact commit.
