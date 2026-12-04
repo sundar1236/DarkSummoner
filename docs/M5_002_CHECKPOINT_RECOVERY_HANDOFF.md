@@ -32,7 +32,7 @@ Run on exact pushed HEAD with Godot `4.7.2.stable.official.ed1daf0bf`:
 2. `tests/m5_002_checkpoint_recovery_tests.gd`.
 3. `tests/m5_001_missions_save_tests.gd` and all M1–M4 regression suites.
 4. Editor startup and windowed M2 arena smoke.
-5. Runtime probe for same-scene death recovery and cross-scene checkpoint routing (the current content fixture has one gameplay scene; add a temporary second scene fixture for the routing probe if needed).
+5. Runtime probe for same-scene death recovery and cross-scene checkpoint routing using `scenes/arenas/m5_recovery_fixture.tscn`.
 6. Confirm the test save, backup and temp files are removed.
 7. Report exact commands, exit codes, assertion totals, warnings/errors, working-tree status and exact HEAD.
 
