@@ -64,3 +64,28 @@ Antigravity verified documentation HEAD `469b16bef453ebb3b82664a03af1087cf729e62
 - These commits modify only the three affected test scripts. No gameplay source, scene fixture or approved design value was changed.
 - **Latest test-correction commit:** `a151525379a56ddd042064ff62a976daf3352b3a`. The documentation commits that follow will advance branch HEAD. Antigravity must rerun all four mastery suites, regression suites, import/static checks, editor startup, arena smoke and focused probes on the exact final documentation HEAD.
 - No Android device/export or release verification is claimed.
+
+
+## M4-001B final corrective verification — PASS (2026-12-04)
+
+### Repository and environment
+- Branch: `development/godot-4.7.2-foundation`.
+- Exact verified HEAD: `80021003c853321fdb3a9caa89a69d23a05230d9`.
+- Godot: `4.7.2.stable.official.ed1daf0bf); Windows `10.0.26300`; NVIDIA GeForce GT 710; Vulkan `1.2.142` / Forward Mobile.
+- Antigravity confirmed no source edits or verification commits. Tracked diff empty; `project.godot` had an LF→CRLF status notice only. 24 generated local `.gd.uid` sidecars remain uncommitted.
+
+### Final verification evidence
+- Headless import: PASS, exit 0.
+- Static `--check-only`: 13/13 production and mastery test scripts PASS, exit 0; zero parser/type warnings.
+- New mastery suites: shared combat rules 14/14; Soul Binder 36/36; Shadow Assassin 29/29; Shadow Mage 35/35. Total **114/114**.
+- Regression suites: M4-001B baseline 32/32; M4-001A 38/38; M3-002 70/70; M3 occupations 31/31; M2 17/17; M1 51/51. Total **239/239**.
+- Combined automated assertions: **353 passed / 0 failed** across ten suites.
+- Editor startup: PASS, exit 0. Windowed M2 arena smoke: PASS, exit 0.
+- Focused read-only mastery runtime probe: **69/69**, exit 0. Confirmed all 36 occupation-bound nodes and purchase requirements; baseline/gated behaviour; Abyssal Pull ordinary/boss displacement; Nightfall Dread ordinary/boss scaling; 35% mitigation cap; barrier replacement; mitigation → barrier → HP order; Veil Counter proc and cooldown.
+- Antigravity reports zero warnings/errors across verification.
+
+### Closeout and limitations
+- **M4-001B full mastery integration: CLOSED — Static-checked, Editor-verified and Runtime-verified on Windows desktop.**
+- Approved 36-node effect matrix and resolved baseline-versus-node-gated interpretation remain authoritative.
+- Android physical-device verification and Android/release export verification were not performed for this mastery integration. Do not label it Device-verified or Release-verified.
+- The 24 generated `.gd.uid` sidecars are local verification artifacts, not committed source changes.
