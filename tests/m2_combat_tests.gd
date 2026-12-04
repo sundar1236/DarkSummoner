@@ -36,8 +36,8 @@ func _run() -> void:
 	get_root().add_child(health)
 	await process_frame
 	_assert(is_equal_approx(health.current_health, 25.0), "Health initializes to max")
-	var death_count: int = 0
-	health.died.connect(func(_source: Node) -> void: death_count += 1)
+	var death_events: Dictionary = {"count": 0}
+	health.died.connect(func(_source: Node) -> void: death_events["count"] += 1)
 	var packet = packet_script.new(0.0)
 	_assert(not health.apply_damage(packet), "Zero damage rejected")
 	packet = packet_script.new(-2.0)
@@ -48,9 +48,9 @@ func _run() -> void:
 	packet = packet_script.new(100.0)
 	_assert(health.apply_damage(packet), "Lethal damage accepted")
 	_assert(is_equal_approx(health.current_health, 0.0), "Health clamps at zero")
-	_assert(health.is_dead and death_count == 1, "Death state and signal occur once")
+	_assert(health.is_dead and death_events["count"] == 1, "Death state and signal occur once")
 	_assert(not health.apply_damage(packet), "Dead health rejects further damage")
-	_assert(death_count == 1, "Death signal remains idempotent")
+	_assert(death_events["count"] == 1, "Death signal remains idempotent")
 	health.queue_free()
 	_finish()
 

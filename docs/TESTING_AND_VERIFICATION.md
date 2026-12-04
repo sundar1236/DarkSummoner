@@ -136,3 +136,17 @@ Performance targets are provisional until measured on real devices. Record frame
   - `Godot_v4.7.2-stable_win64.exe --path "F:\\test\\DarkSummoner" --quit-after 900`
 - **Outstanding runtime evidence:** nearest-target and target-loss switching; LOS occlusion; automatic attack cooldown and one-hit delivery; enemy chase/telegraph/attack/recovery; enemy death; dodge protected-window rejection and post-window acceptance; two-enemy stability; M1 regression. Capture logs/screenshots and exact assertions before promoting verification status.
 - **Platform limitations remain:** Android API 33+ physical device, Android export and Gradle toolchain remediation are not part of this M2 source commit and remain unverified.
+
+
+## M2 verification report and test correction
+
+Antigravity reported on the initial M2 implementation commit:
+- Headless import: PASS, exit 0; registered M2 global classes.
+- GDScript static checks: PASS, 16/16 scripts, zero parser/type errors.
+- M1 regression: PASS, 51 passed / 0 failed.
+- M2 suite: 15 passed / 2 failed. Both failures were test-harness assertions caused by a primitive integer captured in a lambda; the health component emitted death only once as designed.
+- Editor startup: PASS, exit 0, Forward Mobile renderer on NVIDIA GeForce GT 710.
+- Windowed M2 arena startup/runtime: PASS, exit 0, zero parser/runtime errors.
+- External read-only combat behaviour probe: PASS, 17 passed / 0 failed. Covered nearest-target selection, layer-1 occlusion, enemy state/telegraph progression, one resolution per attack, dodge protected and unprotected damage, enemy death, clean target switching, player death and movement/combat shutdown.
+
+ChatGPT corrected the automated test counter to use a mutable Dictionary capture. Re-run the M2 suite on this correction commit; no health-component source change was necessary. Android physical-device, APK/AAB export and signing remain not verified.

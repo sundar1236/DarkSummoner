@@ -50,4 +50,4 @@ M2-001 source implementation is now committed on the active branch. It is source
 - Added a dedicated M2 arena with two enemies, touch controls and combat debug HUD; M1 arena remains available for regression. M2 arena is configured as startup scene.
 - Added M2 health-contract and scene-composition tests. Full combat timing/physics acceptance coverage remains pending Godot runtime verification and follow-up if needed.
 - No third-party assets, final art, occupation abilities, loot or progression were added.
-- **Verification status:** implemented and source-reviewed; not yet Godot static/editor/runtime verified. Android device and release export remain unverified.
+- **Verification status:** implemented; Antigravity reports Godot 4.7.2 import/static/editor/Windows runtime verification passed, M1 regression 51/51 passed, and external combat behaviour probe 17/17 passed. The M2 automated suite had a test-only lambda capture defect, corrected in the follow-up commit; rerun required. Android device and release export remain unverified.
