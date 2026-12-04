@@ -313,3 +313,30 @@ ChatGPT corrected the automated test counter to use a mutable Dictionary capture
 6. Do not modify source or commit during verification. Return exact commands, exit codes, counts, logs and observations.
 
 **Current classification:** M3-002 source corrected; acceptance remains pending the next clean verification.
+
+
+## M3-002 final verification — PASS (2026-12-04)
+
+### Repository and environment
+- Branch: `development/godot-4.7.2-foundation`.
+- Verified HEAD before documentation closeout: `cf9ee235a63212b5716ac27a633de01eefa695a1`; includes source corrections `1934d8ce0e5f29bde63f52aa087b355c721f8941` and `b0dab17a686b574f0b3a9fb466c4f85de8533d6c`.
+- Godot `4.7.2.stable.official.ed1daf0bf`; Windows `10.0.26300`; NVIDIA GeForce GT 710; Vulkan 1.2.142 / Forward Mobile.
+
+### Final commands and results
+1. Headless import: `--headless --path "F:\\test\\DarkSummoner" --import --quit` — PASS, exit 0.
+2. Static checks (`--check-only`) for `scripts/occupations/occupation_ability_runtime.gd` and `tests/m3_002_occupation_ability_tests.gd` — PASS, exit 0, zero warnings/errors. `ability_definition.gd` static check also passed, exit 0.
+3. M3-002 suite `tests/m3_002_occupation_ability_tests.gd` — **70 passed / 0 failed**, exit 0. Verified all three occupation kits, four configured slots each, zero initial energy, six successful basic hits generating 48 energy, damage reaching HealthComponent, 3 branches × 4 nodes, prerequisite order, 1/2/2/4 costs, 9 total points spent and duplicate purchase rejection.
+4. M3-001 suite `tests/m3_occupation_tests.gd` — **31/31**, exit 0.
+5. M2 suite `tests/m2_combat_tests.gd` — **17/17**, exit 0.
+6. M1 suite `tests/m1_foundation_tests.gd` — **51/51**, exit 0.
+7. Shadow Step read-only wall-height probe — **13/13**, exit 0. Verified zero-energy rejection; three hits yield 24 energy; Shadow Step spends 18 and leaves 6; wall collision stops before wall face (`z=-0.9`, wall face `z=-1.5)); player Y remains `0.000); 7-second cooldown blocks reactivation after energy replenishment; Marked Prey deals 20 damage to the real greybox enemy (60 → 40).
+8. Editor startup `--editor --quit` — PASS, exit 0, zero warnings/errors.
+9. Windowed M2 arena smoke `--quit-after 300` — PASS, exit 0, zero warnings/errors.
+10. External read-only M1/M2 behaviour probe — **17 passed / 0 failed**, exit 0.
+
+### Working tree and verification boundary
+- Antigravity reports zero source modifications and nothing committed during verification. `git diff` is empty; `project.godot` only emitted an LF→CRLF status notice.
+- Fourteen generated untracked `.gd.uid` sidecar files remain local; they were not committed and are not treated as source modifications.
+- **Accepted classification:** Static-checked, Editor-verified and Runtime-verified on Windows desktop.
+- Android APK export/device install/runtime were not rerun for M3-002 (**Device-verified = No**). Gradle AAB/release signing/store validation were not run (**Release-verified = No**).
+- No claim is made that extension-hook abilities (summons, barrier absorption or enemy control), mastery stat effects, UI, persistence, final balance or final art/audio/VFX are complete.
