@@ -342,7 +342,24 @@ ChatGPT corrected the automated test counter to use a mutable Dictionary capture
 - No claim is made that extension-hook abilities (summons, barrier absorption or enemy control), mastery stat effects, UI, persistence, final balance or final art/audio/VFX are complete.
 
 
-## M4-001A automated test (pending Antigravity)
-- Added `tests/m4_001a_progression_tests.gd` to verify the approved XP thresholds and exact 11,155 / 16,030 / 17,230 XP milestones.
-- Coverage includes XP earned before occupation selection, preservation of banked mastery points after occupation selection, one point per level gained, unique first-clear source claims, invalid awards, XP overflow and Level 30 cap.
-- **Execution status:** authored but not yet run in Godot. Antigravity must run this test plus headless import/static checks and M1–M3 regression suites on the exact commit.
+## M4-001A verification closeout — PASS (2026-12-04)
+
+### Repository and environment
+- Branch: `development/godot-4.7.2-foundation`.
+- Exact verified HEAD: `d0380f6df96aa2e54be7b53b6713e0373912a728` (fast-forward pulled from `origin`).
+- Godot: `4.7.2.stable.official.ed1daf0bf`; Windows `10.0.26300`; NVIDIA GeForce GT 710; Vulkan `1.2.142` / Forward Mobile.
+- Antigravity reports zero source modifications and nothing committed during verification. `git diff` is empty; `project.godot` showed only an LF→CRLF status notice. Two new `.gd.uid` sidecars were generated for the progression script and test; alongside 14 prior untracked sidecars, they remain local generated files and were not committed.
+
+### Commands and results
+1. Headless project import (`--headless --path ... --import --quit`) — PASS, exit 0; `CharacterProgression` registered.
+2. GDScript `--check-only` for `scripts/progression/character_progression.gd`, `scripts/occupations/occupation_ability_runtime.gd` and `tests/m4_001a_progression_tests.gd` — all PASS, exit 0; zero warnings/errors.
+3. M4-001A suite `tests/m4_001a_progression_tests.gd` — **38 passed / 0 failed**, exit 0. Verified Level 1/0 XP start; invalid award rejection; eight chapter awards totaling 11,155 XP → Level 24 / 23 mastery points; duplicate claim rejection; preservation of banked points after occupation selection; optional awards reaching 16,030 XP → Level 29 / 28 points; additional 1,200 XP reaching Level 30 / 17,230 cap / 29 points; post-cap claim tracking without XP overflow.
+4. Regression suites — all PASS, exit 0: M3-002 `70/70`; M3-001 `31/31`; M2 `17/17`; M1 `51/51`.
+5. Editor startup (`--editor --quit`) — PASS, exit 0; Forward Mobile initialized on GeForce GT 710; zero warnings/errors.
+6. Windowed M2 arena smoke (`--quit-after 300`) — PASS, exit 0; zero warnings/errors.
+
+### Verification boundary
+- **Accepted classification:** Static-checked, Editor-verified and Runtime-verified on Windows desktop for the M4-001A scope.
+- Android device testing and Android export were not rerun for M4-001A (**Device-verified = No for this milestone**). Gradle AAB/release signing/store validation were not run (**Release-verified = No**).
+- No claim is made that mission-specific XP distribution, UI, mastery-node effects, Soul Legacy runtime, equipment/inventory, economy runtime or M5 persistence are implemented.
+- **Closeout:** M4-001A accepted. Next design milestone is M4-001B: define and approve all 36 occupation mastery-node effects before implementing mastery effects.
