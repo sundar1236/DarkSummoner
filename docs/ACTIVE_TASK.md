@@ -286,3 +286,21 @@ Antigravity verified exact HEAD 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7 on Godo
 - **Current status: corrective test commits pushed; M4-001B remains OPEN pending Antigravity rerun.** Run all four mastery suites plus all regressions, import/static checks, editor startup, windowed arena smoke and focused runtime probes on the latest branch HEAD. Record exact counts and distinguish static/runtime evidence. Do not close M4-001B until all four new mastery suites pass.
 - Full evidence and correction details: [M4_MASTERY_IMPLEMENTATION_HANDOFF.md](M4_MASTERY_IMPLEMENTATION_HANDOFF.md).
 - Android device and release verification remain unclaimed.
+
+
+---
+
+## M4-001B full mastery integration — CLOSED (2026-12-04)
+
+- **Branch:** `development/godot-4.7.2-foundation`.
+- **Exact verified HEAD:** `80021003c853321fdb3a9caa89a69d23a05230d9`.
+- **Status:** **PASS — Static-checked, Editor-verified and Runtime-verified on Windows desktop.**
+- Godot: `4.7.2.stable.official.ed1daf0bf`; Windows 10.0.26300; NVIDIA GeForce GT 710; Vulkan 1.2.142 / Forward Mobile.
+- Headless import PASS; static checks 13/13 PASS with zero parser/type warnings.
+- Mastery suites: shared rules 14/14, Soul Binder 36/36, Shadow Assassin 29/29, Shadow Mage 35/35 = **114/114**.
+- Regression suites: M4-001B baseline 32/32, M4-001A 38/38, M3-002 70/70, M3 occupations 31/31, M2 17/17, M1 51/51 = **239/239**.
+- Combined automated assertions: **353 passed / 0 failed**. Editor startup and windowed M2 arena smoke passed. Focused mastery runtime probe passed **69/69**. Zero warnings/errors reported.
+- Antigravity reports no source modifications or verification commits; tracked diff empty. 24 generated local `.gd.uid` sidecars remain uncommitted.
+- Approved matrix and resolved baseline/gating rules are preserved. Full evidence: [M4_MASTERY_IMPLEMENTATION_HANDOFF.md](M4_MASTERY_IMPLEMENTATION_HANDOFF.md).
+- **Verification boundary:** Android physical-device and Android/release export verification were not performed for this mastery integration; Device-verified and Release-verified remain No.
+- **Next task:** proceed to the next milestone in `docs/DEVELOPMENT_PLAN.md` after reviewing its scope and dependencies. Do not infer Android or release acceptance from this desktop closeout.
