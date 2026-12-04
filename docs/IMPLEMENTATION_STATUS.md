@@ -244,3 +244,10 @@ M2-001 source implementation and desktop/device verification evidence are record
 - `69a9b462da7c7034fdaf11ef244e3fcaef0cf2f5`: suppress occupation/mastery autosave callbacks while a campaign restore is in progress, preventing a partially restored state from being written.
 - **Latest verification target:** `69a9b462da7c7034fdaf11ef244e3fcaef0cf2f5`.
 - All M5 implementation and verification status remains pending Godot 4.7.2 testing by Antigravity.
+
+
+### Latest M5 verification target — 2026-12-04
+
+- **Exact source HEAD:** `7d7a4a534c2795c299840c86bf0a2230716b50ba`.
+- Added explicit active-mission and objective-progress access for restore verification, rejected inconsistent mission states against prerequisite completion, and formatted restore orchestration as a grouped expression.
+- Antigravity must verify this exact HEAD, including active mission resume and saved objective counts. No Godot verification is claimed yet.
