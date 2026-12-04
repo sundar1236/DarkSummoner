@@ -202,8 +202,9 @@ Read `AGENTS.md`, `docs/PROJECT_RULES.md`, `docs/DECISIONS.md`, `docs/IMPLEMENTA
 - Owner: ChatGPT (implementation/source/tests/docs); Antigravity (Godot verification).
 - Branch: `development/godot-4.7.2-foundation`.
 - Base: `05035efa641dacf0c224acee206b30c3697c9f4e` (approved M4 design/task documentation).
-- Status: **In progress — implementation and automated tests.**
-- Scope: approved Level 1→30 XP thresholds; cumulative XP and overflow; Level 30 cap; first-clear XP claim protection; one mastery point per level gained integrated with the existing `OccupationAbilityRuntime` ledger.
-- Exclusions: mission-specific XP allocation, save persistence (M5), UI, mastery-node effects, Soul Legacy runtime, equipment/inventory and economy runtime.
-- Acceptance: 11,155 XP → Level 24; 16,030 XP → Level 29; 1,200 additional XP → Level 30; correct overflow/point awards/cap/duplicate claim protection; existing M3 mastery purchase behavior remains intact.
-- Verification: Antigravity must run Godot import, static checks, M4 tests and M1–M3 regression suites on the exact implementation commit. ChatGPT does not claim local Godot verification.
+- Implementation commit: `d0380f6df96aa2e54be7b53b6713e0373912a728`.
+- Status: **Complete — implementation accepted and Antigravity verification passed (2026-12-04).**
+- Scope delivered: approved Level 1→30 XP thresholds; cumulative XP and overflow; Level 30 cap; unique first-clear XP claims; one mastery point per level gained integrated with the existing `OccupationAbilityRuntime` ledger.
+- Exclusions remain: mission-specific XP allocation, save persistence (M5), UI, mastery-node effects, Soul Legacy runtime, equipment/inventory and economy runtime.
+- Acceptance: 11,155 XP → Level 24; 16,030 XP → Level 29; 1,200 additional XP → Level 30; overflow/point awards/cap/duplicate claim protection and existing M3 mastery behavior all verified.
+- Verification: headless import, three changed-script static checks, M4 suite (38/38), M3-002 (70/70), M3-001 (31/31), M2 (17/17), M1 (51/51), editor startup and windowed M2 arena smoke all passed on the exact implementation commit. Android device and release export remain unverified.
