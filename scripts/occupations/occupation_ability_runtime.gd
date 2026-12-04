@@ -84,6 +84,8 @@ func purchase_mastery_node(branch: int, node: int) -> bool:
 	_unlocked[key] = true
 	mastery_node_unlocked.emit(NODES[_occupation_id][branch][node], branch, node)
 	_refresh_resource_modifiers()
+	if _state_runtime != null and _state_runtime.is_guardian_manifest_active():
+		_on_guardian_manifest_changed(true)
 	skill_points_changed.emit(_points, _spent)
 	return true
 
@@ -102,7 +104,7 @@ func _on_guardian_manifest_changed(active: bool) -> void:
 	_health.set_damage_reduction(&"mastery_shared_resolve", 0.08 if active and is_mastery_unlocked(0, 1) else 0.0)
 	_health.set_damage_reduction(&"mastery_soul_intercept", 0.10 if active and is_mastery_unlocked(2, 1) else 0.0)
 
-func grant_skill_points(amount: int) -> bool:
+func get_mastery_branch_names() -> Array:
 	return BRANCHES[_occupation_id].duplicate() if _occupation_id >= 0 else []
 
 
@@ -200,7 +202,7 @@ func _on_activation(definition: AbilityDefinition, target: Node3D) -> void:
 		"barrier":
 			affected = 1 if _state_runtime != null and _state_runtime.activate_shadow_wall() else 0
 		"control":
-			affected = _state_runtime.activate_binding_chains(definition, target) if _state_runtime != null else 0
+			affected = _state_runtime.activate_binding_chains(effective, target) if _state_runtime != null else 0
 	if _occupation_id == 0 and effective.ability_id == &"spirit_call" and affected > 0:
 		if is_mastery_unlocked(0, 0) and _soul_link_cooldown <= 0.0 and _health != null:
 			_health.heal(_health.max_health * 0.02)
@@ -238,7 +240,8 @@ func _make_effective_definition(definition: AbilityDefinition) -> AbilityDefinit
 					effective.radius += 0.5
 				if is_mastery_unlocked(2, 3):
 					bonus += 0.15
-		effective.damage *= 1.0 + MasteryCombatRules.get_ability_mastery_damage_bonus([bonus])
+		var bonuses: Array[float] = [bonus]
+		effective.damage *= 1.0 + MasteryCombatRules.get_ability_mastery_damage_bonus(bonuses)
 	return effective
 
 

@@ -1,6 +1,6 @@
 class_name AbilityStateRuntime
 extends Node
-## Shared ability-state primitives. Mastery modifiers are not applied in this baseline layer.
+## Shared ability-state primitives with mastery-aware ward/barrier lifecycle.
 signal guardian_manifest_changed(active: bool)
 signal shadow_step_window_started(duration: float)
 signal shadow_step_window_ended

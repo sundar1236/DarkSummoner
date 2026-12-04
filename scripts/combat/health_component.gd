@@ -55,6 +55,7 @@ func apply_damage(packet: DamagePacket) -> bool:
 func set_damage_reduction(source_id: StringName, fraction: float, duration: float = -1.0) -> void:
 	if source_id == &"" or not is_finite(fraction) or fraction <= 0.0:
 		_damage_reduction_sources.erase(source_id)
+		_damage_reduction_timers.erase(source_id)
 		return
 	_damage_reduction_sources[source_id] = clampf(fraction, 0.0, 1.0)
 	if duration > 0.0:
