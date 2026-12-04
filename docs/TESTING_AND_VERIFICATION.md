@@ -374,3 +374,10 @@ ChatGPT corrected the automated test counter to use a mutable Dictionary capture
 - Test suite added: tests/m4_001b_baseline_tests.gd. It has not yet been run in Godot.
 - Verification status: source reviewed only. Headless import, GDScript static checks, M4 baseline tests, M4-001A/M3-002/M3-001/M2/M1 regression suites, editor startup and windowed arena smoke are pending Antigravity. Android/device and release verification are not claimed.
 - Antigravity instructions: see docs/M4_001B_BASELINE_IMPLEMENTATION.md.
+
+
+### M4-001B boss-taunt correction
+
+- Follow-up commit: bdd8ec679f48991e76aed82656d96d1907ddd98b.
+- Boss EnemyController instances now ignore ShadowDecoy targets; the baseline test asserts that ordinary enemies prioritise decoys while bosses continue targeting the player.
+- This is a source correction only. Godot verification remains pending.

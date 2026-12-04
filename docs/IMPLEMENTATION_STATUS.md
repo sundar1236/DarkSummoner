@@ -132,7 +132,7 @@ M2-001 source implementation and desktop/device verification evidence are record
 - Remaining detailed design work: 36 mastery-node effects, final item catalogue/base stats, exact vendor prices and full campaign currency/material totals.
 
 ## M4-001B — Occupation Mastery Effects
-- **Status: Approved design; baseline ability-state source implemented in d6ca5587e372defce8d681e5f682ca7e6a878701; Godot verification pending. Mastery modifiers are not yet implemented.**
+- **Status: Approved design; baseline ability-state source implemented in d6ca5587e372defce8d681e5f682ca7e6a878701 with boss-taunt correction bdd8ec679f48991e76aed82656d96d1907ddd98b; Godot verification pending. Mastery modifiers are not yet implemented.**
 - Approved matrix: `docs/M4_MASTERY_EFFECT_MATRIX.md` (36 nodes across all three occupations and nine branches).
 - Approved global rules: +30% mastery damage cap per ability; 20% total cooldown-efficiency cap; 15% mastery energy-cost reduction cap; 35% combined player incoming-damage-reduction cap; separate 35% enemy outgoing-damage-reduction cap; 50% total combat critical chance with equipment contribution capped at 35%; finite non-stacking ward/barrier pools; boss-control resistance.
 - Baseline source slice: AbilityStateRuntime; finite barriers; Guardian pulse; Binding Chains damage/root; mark state; decoy lifecycle/target priority; critical chance caps; Shadow Step return-window and collision-safe return primitive. Decoy/return/slow/pull activation remains gated by its corresponding mastery node. See docs/M4_001B_BASELINE_IMPLEMENTATION.md.

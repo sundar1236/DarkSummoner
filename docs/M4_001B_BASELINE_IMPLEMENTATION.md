@@ -27,3 +27,8 @@ Shadow Decoy spawn requires Veil Techniques node 1. Shadow Step return requires 
 ## Antigravity verification required
 
 Run Godot 4.7.2 headless import; --check-only for AbilityStateRuntime, ShadowDecoy, HealthComponent, EnemyController, OccupationAbilityRuntime, PlayerCombatController and the new test; run M4 baseline, M4-001A, M3-002, M3-001, M2 and M1 suites; start editor; run M2 arena smoke; probe barrier absorption/recast/expiry, Guardian pulse, Binding root, mark expiry, decoy prioritisation/expiry, boss control resistance and Shadow Step return collision. Record exact HEAD, commands, results and generated .uid sidecars. No Android or release claim follows from desktop checks.
+
+
+## Follow-up correction — boss taunt immunity
+
+Commit bdd8ec679f48991e76aed82656d96d1907ddd98b ensures boss enemies ignore decoy targets. The baseline test now checks ordinary-enemy decoy priority and boss immunity. This correction has not yet been Godot-verified.
