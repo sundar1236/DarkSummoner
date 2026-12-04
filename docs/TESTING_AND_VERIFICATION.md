@@ -419,3 +419,10 @@ ChatGPT corrected the automated test counter to use a mutable Dictionary capture
 - New suite: `tests/m4_mastery_combat_rules_tests.gd`.
 - Coverage: player/enemy mitigation ceilings, equipment and total critical caps, additive per-ability mastery damage cap, combined cooldown ceiling, energy reduction cap and round-up, HealthComponent mitigation-before-barrier ordering, and named-source replacement semantics.
 - No test execution is claimed by ChatGPT. Antigravity must run the new suite after pulling the implementation commit and report exact output/exit code.
+
+
+## M4 Soul Binder mastery tests — added, execution pending
+
+- Suite: `tests/m4_soul_binder_mastery_tests.gd`.
+- Expected coverage: 27-point complete-tree purchase, all 12 Soul Binder effects, damage/range/line-width/radius values, Focused Command round-up, Soul Link heal cooldown path, Resonant Bond consumption, Guardian Manifest duration/ward, additive mitigation, Resonance Burst proc cadence, Ancestral Chorus energy return and effect expiry.
+- ChatGPT has not run Godot. Antigravity must execute this suite plus M4 shared combat rules and all existing regressions against the exact implementation HEAD.

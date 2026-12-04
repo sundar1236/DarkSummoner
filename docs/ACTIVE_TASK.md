@@ -254,3 +254,10 @@ Antigravity verified exact HEAD 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7 on Godo
 - Shared combat-rule foundation committed in `240a3061cf5500191f2b8d022c8289553aedbc3a`; correction commit `980787bbcfb428a5f0732faa9a0e2fdcec2e8a8a`.
 - Soul Binder work wires Guardian Manifest ward lifecycle and duration, Soul Link healing, Shared Resolve/Soul Intercept mitigation, Resonant Bond, Spirit Call/Wraith Strike/Ancestral Ascendance modifiers, Focused Command cost reduction, Resonance Burst and Ancestral Chorus energy return.
 - This slice is still uncommitted and unverified pending source review and targeted tests.
+
+
+### Soul Binder mastery test handoff — 2026-12-04
+
+- New suite: `tests/m4_soul_binder_mastery_tests.gd`.
+- Covers all 12 Soul Binder purchases, sequential 27-point cost, Spirit Call/Wraith Strike/ultimate modifiers, Focused Command cost rounding, Soul Link, Resonant Bond, Guardian duration/ward, Shared Resolve + Soul Intercept, Resonance Burst, Ancestral Chorus energy return and timed expiry.
+- Godot verification pending; do not claim runtime correctness until Antigravity runs the suite.

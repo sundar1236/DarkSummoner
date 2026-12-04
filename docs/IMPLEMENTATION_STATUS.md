@@ -174,3 +174,10 @@ M2-001 source implementation and desktop/device verification evidence are record
 ### M4 Soul Binder mastery integration — in progress
 
 - Source wiring is underway for approved Soul Binder mastery nodes. No Godot verification or complete 36-node implementation is claimed.
+
+
+### M4 Soul Binder mastery source — implemented, verification pending
+
+- Soul Binder node effect wiring is implemented in source for all 12 nodes. This includes ability modifiers, heal/empowerment procs, Guardian Manifest ward/mitigation lifecycle, cost reduction, Resonance Burst and ultimate energy return.
+- New targeted suite: `tests/m4_soul_binder_mastery_tests.gd`. It has not yet been executed in Godot.
+- This does not close M4-001B: Shadow Assassin and Shadow Mage effects, full cross-occupation tests and Antigravity verification remain outstanding.
