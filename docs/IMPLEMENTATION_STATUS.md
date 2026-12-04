@@ -188,3 +188,10 @@ M2-001 source implementation and desktop/device verification evidence are record
 - All 12 Shadow Assassin node effects are now wired in source alongside the completed Soul Binder node effects. Basic attacks consume Veil Counter and apply marked-target damage/critical modifiers; enemy attacks respect decoy field and Dread mitigation.
 - New targeted suite: `tests/m4_shadow_assassin_mastery_tests.gd`. No Godot execution has been performed.
 - Shadow Mage mastery effects and full regression verification remain outstanding.
+
+
+### M4 Shadow Mage mastery source — implemented, verification pending
+
+- All 12 Shadow Mage node effects are wired in source alongside Soul Binder and Shadow Assassin. This includes the ranged spell pierce/splash effects, barrier and retaliation effects, and Binding Chains control enhancements.
+- New targeted suite: `tests/m4_shadow_mage_mastery_tests.gd`. It has not been run in Godot.
+- All 36 nodes are now represented in source; this remains **unverified** and is not a milestone closeout. Full regression, editor/runtime and behaviour-probe evidence are still required.

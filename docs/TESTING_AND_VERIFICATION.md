@@ -433,3 +433,10 @@ ChatGPT corrected the automated test counter to use a mutable Dictionary capture
 - Suite: `tests/m4_shadow_assassin_mastery_tests.gd`.
 - Covers sequential full-tree purchase, Shadow Step range, marked-target additive damage cap, critical chance, Veil Counter damage/energy/internal cooldown, Phantom Return, decoy creation, Silent Field boss scaling and Nightfall Dread.
 - ChatGPT has not run Godot; Antigravity must execute this suite after the final integrated source commit.
+
+
+## M4 Shadow Mage mastery tests — added, execution pending
+
+- Suite: `tests/m4_shadow_mage_mastery_tests.gd`.
+- Covers full-tree purchase, Shadow Bolt damage/range, Umbral Lance pierce, Void Burst splash exclusion, Eclipse Nova, Shadow Wall 20%/6s, Phantom Spear one-per-second retaliation, Binding Chains slow/pull/control duration/Null Zone and boss-halved control/debuffs.
+- No Godot execution is claimed. Antigravity must run this suite plus the shared combat-rule, Soul Binder, Shadow Assassin, M4-001B baseline and M1/M2/M3 regressions against the exact final implementation commit.

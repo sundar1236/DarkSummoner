@@ -268,3 +268,10 @@ Antigravity verified exact HEAD 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7 on Godo
 - Source wiring added for Shadow Step travel/return, Veil Dash, Unseen Passage, Marked Prey bonuses, Twin Execution/Final Severance damage, Weakness Exploit critical chance, Shadow Decoy, Veil Counter, Silent Field and Nightfall.
 - New suite: `tests/m4_shadow_assassin_mastery_tests.gd`.
 - Godot verification is pending; this source slice must not be treated as runtime-verified.
+
+
+### Shadow Mage mastery source and test handoff — 2026-12-04
+
+- Source wiring added for Shadow Bolt damage/range, Umbral Lance pierce, Void Burst splash, Eclipse Nova, Shadow Wall strength/duration, Phantom Spear retaliation and Binding Chains slow/pull/Null Zone/Abyssal Dominion.
+- New suite: `tests/m4_shadow_mage_mastery_tests.gd`.
+- Godot verification is pending; this suite and all existing regression suites must be run against the final integrated source HEAD.
