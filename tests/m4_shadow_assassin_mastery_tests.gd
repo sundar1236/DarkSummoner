@@ -61,11 +61,16 @@ func _run() -> void:
 	enemy.is_boss = true
 	_assert(is_equal_approx(runtime.get_incoming_damage_reduction(enemy), 0.05), "Silent Field reduction is halved against bosses")
 	enemy.is_boss = false
-	enemy_health.current_health = enemy_health.max_health
+	var nightfall_enemy := enemy_scene.instantiate() as EnemyController
+	nightfall_enemy.name = "NightfallLivingTarget"
+	nightfall_enemy.position = Vector3(0.0, 0.0, -2.0)
+	get_root().add_child(nightfall_enemy)
+	await process_frame
 	var eclipse := abilities.get_ability(3)
-	runtime._damage_group(enemy, eclipse, false)
-	_assert(is_equal_approx(enemy.get_outgoing_damage_reduction(player), 0.15), "Nightfall applies 15% Dread after Thousandfold Eclipse hits")
+	runtime._damage_group(nightfall_enemy, eclipse, false)
+	_assert(is_equal_approx(nightfall_enemy.get_outgoing_damage_reduction(player), 0.15), "Nightfall applies 15% Dread after Thousandfold Eclipse hits")
 	decoy.queue_free()
+	nightfall_enemy.queue_free()
 	enemy.queue_free()
 	player.queue_free()
 	await process_frame
