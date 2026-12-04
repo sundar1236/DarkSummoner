@@ -1,6 +1,6 @@
 # M4 — Progression and Equipment Specification
 
-**Status:** Draft 0.2 — complete proposal prepared; awaiting user approval; not approved for gameplay implementation.  
+**Status:** Draft 0.2 — approved by user on 2026-12-04; M4-001A implementation active.  
 **Branch:** `development/godot-4.7.2-foundation`  
 **Design authority:** `docs/DECISIONS.md`  
 **Predecessor:** M3-002 (closed for Windows desktop prototype scope).
@@ -102,9 +102,9 @@ Next: present a concrete, internally consistent progression/equipment proposal f
 
 ---
 
-## 8. Draft 0.2 — Complete design proposal (not approved)
+## 8. Draft 0.2 — Complete design proposal (approved 2026-12-04)
 
-This section is a concrete proposal for review. Every value below is **Proposed**, not implementation authority, until the user explicitly approves it. The approved budgets and constraints in Section 2 remain unchanged.
+The user explicitly approved this complete proposal on 2026-12-04. Values and rules below are approved design authority except where a subsection explicitly labels details as open or requiring a later approval pass.
 
 ### 8.1 Character XP curve
 
@@ -298,3 +298,8 @@ The user can approve the proposal as a whole or request changes. Approval must e
 - [ ] Reward guardrails and Ashenbrook first equipment reward.
 
 **Current authority:** Draft 0.2 is a review proposal only. No M4 gameplay source implementation is authorised by this document.
+
+
+## 9. Approval record — 2026-12-04
+
+The user confirmed “all good” after reviewing Draft 0.2. Treat the Draft 0.2 proposal as approved. M4-001 is complete. Begin M4-001A (XP thresholds, XP award ledger and level-up skill-point integration) as the next coherent implementation task. The 36 mastery-node effect matrix, detailed item catalogue/base stats and exact vendor/economy totals remain separate follow-up design work and are not silently finalised by this approval.
