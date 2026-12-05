@@ -567,3 +567,30 @@ Antigravity verified exact HEAD `fa83a992446df0946a68860e1e131cc5ecf73bfa` using
   - Run all existing M1–M5 suites listed in this document; inspect M2 arena and Ashenbrook scene in editor; run both as windowed smoke scenes.
 - Confirm temporary `user://m6_002a_ashenbrook_test.json` and its `.bak` / `.tmp` files are removed after the suite.
 - Do not mark M6-002A complete until Antigravity reports exact tested HEAD and all required results.
+
+
+## M6-002A Ashenbrook scene/checkpoint and perimeter collision — final verification PASS (Windows Desktop, 2026-12-05)
+
+- **Exact branch / HEAD:** `development/godot-4.7.2-foundation` / `d4979c80a143a13cb801670b1eb148253aa141eb`.
+- **Source / test commits:** `6888bbf541548e691a80dc75a8618d478a83a681` / `8bef97e7e83704a9cb5307c3184794713382d912`.
+- **Environment:** Godot `4.7.2.stable.official.ed1daf0bf`, Windows Desktop, Vulkan 1.4.341 / Forward Mobile, NVIDIA GeForce RTX 3050 Laptop GPU.
+- **Import/editor/static:** headless import PASS; headless editor check PASS; all 3 changed-script static checks PASS; editor startup PASS; all exit 0.
+- **Automated suites:** 13/13 PASS, **450 passed / 0 failed**:
+  - M6 Ashenbrook scene/perimeter: 29/29
+  - M1 foundation: 51/51
+  - M2 combat: 17/17
+  - M3 occupation: 31/31
+  - M3-002 ability kits: 70/70
+  - M4-001A progression: 38/38
+  - M4-001B baseline: 32/32
+  - M4 shared combat rules: 14/14
+  - M4 Soul Binder: 36/36
+  - M4 Shadow Assassin: 29/29
+  - M4 Shadow Mage: 35/35
+  - M5-001 missions/save: 42/42
+  - M5-002 checkpoint recovery: 26/26
+- **Windowed Ashenbrook smoke:** PASS, exit 0, `--quit-after 180`; saved `ashenbrook_entry` / `entry` in the Ashenbrook scene.
+- **East-perimeter physics probe:** 12/12 PASS, exit 0. Sampled rays at Z=-65.9, -65.4, -59, -52, -40, -28, -15, -4, 2.5, 9.4 and 9.9 all hit `BoundaryEast` at X=23.50m. North/south end boundaries were excluded from the east-side ray test. This confirms continuous east-side coverage across the ground route extent Z=-66m to +10m.
+- **Warnings/errors:** zero parser, type, import or runtime warnings/errors.
+- **Cleanup / working tree:** all M6/M5 test/probe and smoke save files removed. No source edits or commits occurred during verification. `project.godot` showed an LF→CRLF status notice with empty diff. 36 generated `.gd.uid` sidecars plus pre-existing `export/`, `screenshot_test.png` and `.import` remain uncommitted local artifacts.
+- **Classification:** Static-checked, Editor-verified and Runtime-verified on Windows Desktop. Physical Android device, Android export and release/Gradle/AAB/store verification were not performed.
