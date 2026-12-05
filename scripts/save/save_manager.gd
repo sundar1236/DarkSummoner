@@ -16,6 +16,14 @@ var _restore_applied := false
 var _is_restoring := false
 
 func configure(progression: CharacterProgression, occupation: OccupationController, mastery: OccupationAbilityRuntime, missions: MissionManager, checkpoints: CheckpointManager) -> void:
+	# Preserve player-owned campaign state before replacing scene-local player nodes.
+	var should_transfer_state := _progression != null and _occupation != null and _mastery != null and (
+		_progression != progression or _occupation != occupation or _mastery != mastery
+	)
+	var progression_state: Dictionary = _progression.export_campaign_state() if should_transfer_state else {}
+	var occupation_state: Dictionary = _occupation.export_campaign_state() if should_transfer_state else {}
+	var mastery_state: Dictionary = _mastery.export_campaign_state() if should_transfer_state else {}
+
 	_progression = progression
 	_occupation = occupation
 	_mastery = mastery
@@ -25,6 +33,17 @@ func configure(progression: CharacterProgression, occupation: OccupationControll
 		_occupation.occupation_selected.connect(_on_occupation_selected)
 	if not _mastery.mastery_node_unlocked.is_connected(_on_mastery_node_unlocked):
 		_mastery.mastery_node_unlocked.connect(_on_mastery_node_unlocked)
+
+	if should_transfer_state:
+		_is_restoring = true
+		var restored := (
+			_progression.restore_campaign_state(progression_state)
+			and _occupation.restore_campaign_state(occupation_state)
+			and _mastery.restore_campaign_state(mastery_state)
+		)
+		_is_restoring = false
+		if not restored:
+			push_error("SaveManager: Could not transfer player campaign state to the replacement player.")
 
 func _on_occupation_selected(_definition: OccupationDefinition) -> void:
 	if not _is_restoring:

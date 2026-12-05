@@ -521,3 +521,12 @@ Antigravity verified exact HEAD `fa83a992446df0946a68860e1e131cc5ecf73bfa` using
 - Added CampaignRuntime autoload, authored checkpoint spawn marker, initial checkpoint bootstrap, player death routing, scene transition to saved checkpoint scene, spawn transform application, full-health restoration and dodge reset.
 - Added `tests/m5_002_checkpoint_recovery_tests.gd`.
 - **Not executed here:** Godot import, static checks, M5-002 test, M1–M5 regression suites, editor startup or windowed runtime. Antigravity must verify the exact source commit and report all evidence. No Android/release claim.
+
+
+## M5-002 initial verification failure and corrective handoff
+
+- Exact tested HEAD: `60474cefd25d424bd6b3976069afa89b16fee6df`, branch `development/godot-4.7.2-foundation`, Godot 4.7.2.stable.official.ed1daf0bf on Windows.
+- Headless import, six changed-script static checks, editor startup and windowed M2 smoke passed. M5-001 passed 42/42; M1–M4 regression suites passed 353/353.
+- M5-002 integration suite failed because `SceneTree.scene_changed` emits zero arguments while `CampaignRuntime._on_scene_changed` expected one. The callback did not bind replacement players after scene transitions. A null marker dereference then aborted the test before cleanup. M5-002 acceptance is not met.
+- A read-only lethal-damage probe passed 11/11 only after manually invoking the bind callback; this is diagnostic, not a substitute for the full suite.
+- Corrective source and test changes are in the subsequent commit. Antigravity must rerun all required checks on that new exact HEAD. No Android device or release verification is claimed.

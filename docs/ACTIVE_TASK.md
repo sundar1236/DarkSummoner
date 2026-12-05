@@ -356,11 +356,11 @@ Antigravity verified exact HEAD 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7 on Godo
 
 ## M5-002 — Checkpoint death recovery and scene routing
 
-- **Status:** Source committed; Godot verification pending Antigravity.
-- **Base:** `fa83a992446df0946a68860e1e131cc5ecf73bfa`.
-- **Implementation:** `5171572d5aa1cc86f25fdac3469d2d18fd8371ff`.
-- Added persistent `CampaignRuntime` autoload, authored `CheckpointSpawnMarker`, initial M2 arena checkpoint registration, player death recovery, saved-scene routing, full-health restoration, velocity/dodge reset, and in-memory objective retention through death.
-- New integration test: `tests/m5_002_checkpoint_recovery_tests.gd`.
-- Detailed handoff: [M5_002_CHECKPOINT_RECOVERY_HANDOFF.md](M5_002_CHECKPOINT_RECOVERY_HANDOFF.md).
-- **Do not close M5 yet:** the source has not been imported, statically checked or runtime-tested in Godot. Cross-scene recovery must be probed; current authored checkpoint content includes the M2 arena start checkpoint only.
-- M5-001 foundation verification report accepted on `fa83a992446df0946a68860e1e131cc5ecf73bfa`: 395/395 assertions, 10/10 static checks, import/editor/windowed smoke and 37/37 read-only save probes passed. Android/release remain unverified.
+- **Status:** Corrective source committed; Antigravity verification required on the new exact HEAD. M5 remains OPEN.
+- **Previous verification target:** `60474cefd25d424bd6b3976069afa89b16fee6df`.
+- **Failure:** Godot `SceneTree.scene_changed` emits zero arguments, but the original callback expected one. The callback failed on every scene transition, preventing replacement-player binding and cross-scene recovery. The first M5-002 test also dereferenced a missing marker and hung before cleanup.
+- **Correction:** `CampaignRuntime._on_scene_changed()` now has a zero-argument signature. `SaveManager.configure()` transfers progression, occupation and mastery state to replacement player nodes while suppressing autosave during restoration. The integration test now uses null-safe marker lookup, always cleans disposable save files in `_finish()`, and asserts replacement-player campaign state.
+- **Test and handoff:** [M5_002_CHECKPOINT_RECOVERY_HANDOFF.md](M5_002_CHECKPOINT_RECOVERY_HANDOFF.md), `tests/m5_002_checkpoint_recovery_tests.gd`.
+- **Required next step:** Antigravity must pull the new HEAD and rerun import, static checks, M5-002, M5-001, M1–M4 regressions, editor startup, windowed M2 smoke and focused same-/cross-scene runtime probes. Do not close M5-002 until all pass.
+- Previous verification evidence: M5-001 42/42 and M1–M4 regressions 353/353 passed on `60474cefd25d424bd6b3976069afa89b16fee6df`; M5-002 failed. The read-only lethal-damage probe passed 11/11 only after manually invoking the binding callback and is not acceptance evidence.
+- Android device and release verification remain unclaimed.

@@ -36,13 +36,21 @@ func _run() -> void:
 		_finish()
 		return
 	var health := player.get_node("HealthComponent") as HealthComponent
-	var marker := current_scene.get_node("CheckpointStart") as CheckpointSpawnMarker
+	var marker := current_scene.get_node_or_null("CheckpointStart") as CheckpointSpawnMarker
 	_check(marker != null, "Authored checkpoint spawn marker is present")
+	if marker == null:
+		_finish()
+		return
 	_check(runtime.get_mission_manager().start_mission(&"m5_recovery_fixture"), "Fixture mission starts")
 	runtime.get_mission_manager().record_objective_event(MissionObjectiveDefinition.ObjectiveType.DEFEAT_ENEMY, &"test_enemy", 2)
 	var objective_count := runtime.get_mission_manager().get_objective_progress(&"m5_recovery_fixture", &"defeat_test_enemy")
 	_check(objective_count == 2, "In-progress objective count is established before death")
 	var marker_transform := marker.global_transform
+	var progression := player.get_node("CharacterProgression") as CharacterProgression
+	var occupation := player.get_node("OccupationController") as OccupationController
+	_check(progression.claim_xp(&"m5_recovery_test_seed", 400), "Player progression fixture state is created")
+	_check(occupation.unlock_selection(), "Occupation selection fixture is unlocked")
+	_check(occupation.select_occupation(0), "Occupation fixture is selected")
 	player.global_position = marker.global_position + Vector3(6.0, 0.0, 4.0)
 	health.current_health = 0.0
 	health.is_dead = true
@@ -75,13 +83,19 @@ func _run() -> void:
 	_check(recovered_player != null, "Checkpoint scene creates a replacement player")
 	if recovered_player != null:
 		var recovered_health := recovered_player.get_node("HealthComponent") as HealthComponent
-		var recovered_marker := current_scene.get_node("CheckpointStart") as CheckpointSpawnMarker
+		var recovered_marker := current_scene.get_node_or_null("CheckpointStart") as CheckpointSpawnMarker
+		_check(recovered_marker != null, "Checkpoint marker is present after cross-scene recovery")
 		_check(not recovered_health.is_dead, "Cross-scene recovery clears the dead state")
 		_check(is_equal_approx(recovered_health.current_health, recovered_health.max_health), "Cross-scene recovery restores full health")
-		_check(recovered_player.global_position.distance_to(recovered_marker.global_position) < 0.05, "Cross-scene recovery applies the saved spawn transform")
+		if recovered_marker != null:
+			_check(recovered_player.global_position.distance_to(recovered_marker.global_position) < 0.05, "Cross-scene recovery applies the saved spawn transform")
+		var recovered_progression := recovered_player.get_node("CharacterProgression") as CharacterProgression
+		var recovered_occupation := recovered_player.get_node("OccupationController") as OccupationController
+		var recovered_mastery := recovered_player.get_node("OccupationAbilityRuntime") as OccupationAbilityRuntime
+		_check(recovered_progression.total_xp == progression.total_xp, "Cross-scene replacement preserves campaign XP")
+		_check(recovered_occupation.selected_occupation != null and recovered_occupation.selected_occupation.occupation_id == occupation.selected_occupation.occupation_id, "Cross-scene replacement preserves selected occupation")
+		_check(recovered_mastery.get_available_skill_points() == player.get_node("OccupationAbilityRuntime").get_available_skill_points(), "Cross-scene replacement preserves mastery points")
 	_check(runtime.get_mission_manager().get_objective_progress(&"m5_recovery_fixture", &"defeat_test_enemy") == objective_count, "Cross-scene death preserves active objective progress")
-	for suffix in ["", ".bak", ".tmp"]:
-		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://m5_002_recovery_test.json" + suffix))
 	_finish()
 
 func _check(condition: bool, message: String) -> void:
@@ -93,5 +107,7 @@ func _check(condition: bool, message: String) -> void:
 		printerr("[M5-002 FAIL] ", message)
 
 func _finish() -> void:
+	for suffix in ["", ".bak", ".tmp"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://m5_002_recovery_test.json" + suffix))
 	print("[M5-002] passed=", passed, " failed=", failed)
 	quit(1 if failed > 0 else 0)

@@ -262,3 +262,11 @@ M2-001 source implementation and desktop/device verification evidence are record
 - Invalid existing save data blocks automatic new-campaign overwrite.
 - Added the M5-002 integration test for death recovery, full health, spawn placement and objective retention.
 - **Verification pending:** no Godot 4.7.2 import, static, editor, runtime or regression verification has been performed on this commit. M5 remains open until Antigravity verifies same-scene recovery and cross-scene routing. Android device and release verification are not claimed.
+
+
+## M5-002 corrective source handoff — 2026-12-05
+
+- Antigravity verification on `60474cefd25d424bd6b3976069afa89b16fee6df` failed the M5-002 integration suite because `SceneTree.scene_changed` emits no arguments while `CampaignRuntime._on_scene_changed` required one. Scene rebinding therefore did not run after scene transitions.
+- The integration test also dereferenced a null checkpoint marker and exited before its cleanup path. M5-001 passed 42/42 and M1–M4 regressions passed 353/353; these do not close M5-002.
+- Corrective source: zero-argument scene-change callback; SaveManager transfers progression, occupation and mastery state to replacement player components; M5-002 test now guards marker lookups, cleans save artifacts in its finalizer, and asserts replacement-player state preservation.
+- **Status:** Corrective source committed; exact-HEAD Godot verification pending. M5-002 remains OPEN. No Android device or release verification is claimed.

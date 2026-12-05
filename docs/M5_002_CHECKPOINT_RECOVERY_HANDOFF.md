@@ -1,10 +1,9 @@
 # M5-002 — Checkpoint Death Recovery and Scene Routing
 
-**Status:** Source implementation committed; Godot 4.7.2 verification pending Antigravity.  
+**Status:** Corrective source committed; Godot 4.7.2 verification required again.  
 **Branch:** `development/godot-4.7.2-foundation`  
-**Base:** `fa83a992446df0946a68860e1e131cc5ecf73bfa`  
-**Latest source correction:** `dd899c1398f47e90e4984a0a51d27ca2b3bb7c1b`  
-**Scope:** Connect the existing M5 mission/save/checkpoint foundation to the live player scene lifecycle without changing the approved recovery rules.
+**Previous verification HEAD:** `60474cefd25d424bd6b3976069afa89b16fee6df`  
+**Scope:** Correct scene-change binding and preserve player-owned campaign state when a scene creates a replacement player.
 
 ## Approved behaviour
 
@@ -12,30 +11,38 @@
 - On death, route to the last activated checkpoint scene and authored spawn marker.
 - Restore full player health and clear transient dodge state.
 - Preserve active mission and in-progress objective counts in the live campaign runtime; do not reset objectives on death.
-- On application restart, restore the latest saved objective state and campaign ledgers before resuming at the saved checkpoint.
+- Preserve progression XP/claim ledger, occupation selection and mastery-point/unlock ledger across player replacement during scene changes.
+- On application restart, restore the latest committed autosave state before resuming at the saved checkpoint.
 - Do not overwrite an existing malformed save with a new campaign automatically.
 
-## Implementation
+## Verification failure that triggered this correction
 
-- Added persistent `CampaignRuntime` autoload to own SaveManager, MissionManager and CheckpointManager across scene changes.
-- Added authored `CheckpointSpawnMarker` nodes, registered against stable checkpoint/spawn IDs.
-- Initial M2 arena checkpoint is `m2_arena_start` / `start`.
-- CampaignRuntime binds the active Player's progression, occupation, mastery and health components; loads once; and keeps manager state alive across scene transitions.
-- Player death routes to the saved checkpoint scene when needed, then applies the registered spawn transform, clears velocity/dodge state and calls HealthComponent.reset_health().
-- Invalid existing save data blocks automatic new-campaign overwrite.
-- Added `tests/m5_002_checkpoint_recovery_tests.gd` and `scenes/arenas/m5_recovery_fixture.tscn` to exercise same-scene recovery, cross-scene return, full-health restoration, spawn placement and objective retention.
-- Typed the autoload controller as `CampaignRuntimeController` for safe test access and clear stale spawn-marker references whenever a scene's checkpoint registry is refreshed.
+Antigravity verified previous HEAD `60474cefd25d424bd6b3976069afa89b16fee6df` and reported:
 
-## Verification required
+- `SceneTree.scene_changed` emits zero arguments, but `CampaignRuntime._on_scene_changed` expected one. The callback therefore never rebound the player after `change_scene_to_file()`.
+- This prevented mission/checkpoint/player death wiring after scene transitions and caused the M5-002 integration test to hang after a null-marker dereference.
+- Source verification otherwise passed headless import, six static checks, editor startup, M2 windowed smoke, M5-001 (42/42) and M1–M4 regressions (353/353); M5-002 did not pass.
+- A read-only lethal-damage probe passed 11/11 after manually invoking the bind callback, but this is diagnostic evidence only and does not close M5-002.
 
-Run on exact pushed HEAD with Godot `4.7.2.stable.official.ed1daf0bf`:
+## Corrective implementation
+
+- `CampaignRuntime._on_scene_changed()` now takes no arguments and resolves `get_tree().current_scene` through the binding routine. The initial deferred bind also calls the zero-argument method.
+- `SaveManager.configure()` snapshots the previous player's progression, occupation and mastery state before binding replacement player nodes, then restores those ledgers while autosave callbacks are suppressed.
+- The M5-002 test uses null-safe checkpoint-marker lookup, performs cleanup from `_finish()` (including early exits), and checks XP, occupation selection and mastery-point preservation after cross-scene player replacement.
+- Mission and checkpoint managers remain persistent autoload-owned objects; their active mission/objective and checkpoint state are not reinitialized during player rebinding.
+
+## Required verification
+
+Run on the exact new pushed HEAD with Godot `4.7.2.stable.official.ed1daf0bf`:
 
 1. Headless import and static checks for every changed/new GDScript.
 2. `tests/m5_002_checkpoint_recovery_tests.gd`.
 3. `tests/m5_001_missions_save_tests.gd` and all M1–M4 regression suites.
 4. Editor startup and windowed M2 arena smoke.
-5. Runtime probe for same-scene death recovery and cross-scene checkpoint routing using `scenes/arenas/m5_recovery_fixture.tscn`.
-6. Confirm the test save, backup and temp files are removed.
-7. Report exact commands, exit codes, assertion totals, warnings/errors, working-tree status and exact HEAD.
+5. Runtime probe for same-scene lethal-damage recovery and cross-scene checkpoint routing.
+6. Verify replacement player progression, occupation and mastery state survive scene change.
+7. Verify active mission/objective progress survives both recovery paths.
+8. Confirm test save, backup and temp files are removed.
+9. Report exact commands, exit codes, assertion totals, warnings/errors, working-tree status and exact HEAD.
 
-No Android device or release verification is claimed by this source handoff.
+Do not mark M5-002 complete unless the dedicated integration test and required regressions pass. No Android device or release verification is claimed.

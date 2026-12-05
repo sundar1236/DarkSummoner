@@ -30,7 +30,7 @@ func _ready() -> void:
 	add_child(_checkpoint_manager)
 	if not get_tree().scene_changed.is_connected(_on_scene_changed):
 		get_tree().scene_changed.connect(_on_scene_changed)
-	call_deferred("_on_scene_changed", get_tree().current_scene)
+	call_deferred("_on_scene_changed")
 
 ## Allows isolated runtime tests to use a disposable save path before the first scene binds.
 func set_save_path_for_testing(path: String) -> void:
@@ -53,7 +53,8 @@ func get_mission_manager() -> MissionManager:
 func get_checkpoint_manager() -> CheckpointManager:
 	return _checkpoint_manager
 
-func _on_scene_changed(_scene: Node) -> void:
+## SceneTree.scene_changed emits no arguments; always resolve the current scene here.
+func _on_scene_changed() -> void:
 	_bind_current_scene()
 
 func _bind_current_scene() -> void:
