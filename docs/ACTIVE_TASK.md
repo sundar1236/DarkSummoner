@@ -427,6 +427,8 @@ Antigravity verified exact HEAD 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7 on Godo
 - **Branch:** `development/godot-4.7.2-foundation`.
 - **Base SHA:** `b0a12f6cda0d90994ae04a578c64b2e04a4b5240`.
 - **Status:** Source implementation committed; Godot verification pending.
+- **Latest exact source HEAD to verify:** `1784692ea17faf198320f824c88b72ebfa795c46`.
+- **Implementation commits:** `a4b2c283162b18ffc0a124b87be4dc05ecbe9fe7` (scene/checkpoint foundation), `1784692ea17faf198320f824c88b72ebfa795c46` (scene-boundary and test hardening).
 - **Authorisation:** User instructed to start M6 work on 2026-12-05. This authorises the bounded M6-002A scene/checkpoint foundation only; it does not approve unresolved story, dialogue, XP, item or balance decisions and does not mark M6-001 fully approved.
 - **Scope:** Add a single connected Ashenbrook greybox scene with the reusable player/camera/input/touch composition, entry checkpoint marker, basic settlement/woodland route geometry and collision bounds. Extend CampaignRuntime to register both the existing M2 checkpoint and Ashenbrook's stable entry checkpoint, selecting the correct initial checkpoint for a new campaign launched in either scene.
 - **Exclusions:** No NPCs, dialogue, interaction/mission registry, enemies, boss, reward/item runtime, occupation selection, final art, Android export or balance tuning. Do not change the project main scene; M2 remains the default regression/startup scene.

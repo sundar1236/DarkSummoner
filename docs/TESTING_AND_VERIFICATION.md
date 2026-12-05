@@ -555,6 +555,8 @@ Antigravity verified exact HEAD `fa83a992446df0946a68860e1e131cc5ecf73bfa` using
 
 ### M6-002A Ashenbrook scene/checkpoint source handoff
 
+- **Exact branch HEAD to test:** `1784692ea17faf198320f824c88b72ebfa795c46`.
+
 - Added focused suite: `tests/m6_001_ashenbrook_scene_tests.gd`.
 - Required commands (run from repository root with Godot 4.7.2):
   - `godot --headless --path . --editor --quit`

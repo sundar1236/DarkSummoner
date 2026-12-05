@@ -305,4 +305,5 @@ M2-001 source implementation and desktop/device verification evidence are record
 - Extended `CampaignRuntimeController` to register the existing M2 checkpoint and the Ashenbrook entry checkpoint together, choosing the correct initial checkpoint based on the first scene of a new campaign. Existing M2 default scene is unchanged.
 - Added `tests/m6_001_ashenbrook_scene_tests.gd` for scene loading/composition, ground/boundary structure, stable marker identity and initial checkpoint activation.
 - **Not included:** mission/NPC/interaction content, enemies, Hollow Stag, rewards/equipment, side mission, Forgotten Soul UI, occupation arena, final assets or tuning.
+- **Source commits:** `a4b2c283162b18ffc0a124b87be4dc05ecbe9fe7`, `1784692ea17faf198320f824c88b72ebfa795c46` (latest exact HEAD).
 - **Source status:** implemented and committed; Godot verification is pending Antigravity. No Godot import, static/editor/runtime, Android device/export or release verification is claimed.
