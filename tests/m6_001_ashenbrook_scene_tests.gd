@@ -48,6 +48,9 @@ func _run() -> void:
 		_finish()
 		return
 	runtime.set_save_path_for_testing(TEST_SAVE_PATH)
+	# Re-arm the isolated bootstrap so the test is independent of the project main-scene autoload order.
+	runtime._campaign_initialized = false
+	runtime._load_blocked = false
 	var transition := change_scene_to_file(SCENE_PATH)
 	_check(transition == OK, "Ashenbrook campaign scene transition starts")
 	await scene_changed

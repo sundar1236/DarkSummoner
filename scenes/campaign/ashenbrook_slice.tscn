@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/camera/follow_camera.tscn" id="2_camera"]
@@ -29,6 +29,9 @@ size = Vector3(18, 0.08, 14)
 
 [sub_resource type="BoxShape3D" id="BoundaryShape"]
 size = Vector3(48, 2, 1)
+
+[sub_resource type="BoxShape3D" id="SideBoundaryShape"]
+size = Vector3(1, 2, 76)
 
 [sub_resource type="BoxMesh" id="BoundaryMesh"]
 size = Vector3(48, 2, 1)
@@ -137,8 +140,7 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="BoundaryWest"]
-shape = SubResource("BoundaryShape")
-rotation = Vector3(0, 1.5708, 0)
+shape = SubResource("SideBoundaryShape")
 
 [node name="BoundaryEast" type="StaticBody3D" parent="."]
 position = Vector3(24, 1, -28)

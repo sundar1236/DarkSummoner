@@ -433,4 +433,6 @@ Antigravity verified exact HEAD 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7 on Godo
 - **Files:** `scenes/campaign/ashenbrook_slice.tscn`, `scripts/arenas/ashenbrook_slice.gd`, `scripts/campaign/campaign_runtime.gd`, `tests/m6_001_ashenbrook_scene_tests.gd`, this handoff and implementation/testing status.
 - **Acceptance:** Scene resource loads and instantiates; required player/camera/input/touch nodes are wired; connected greybox ground/trail and boundary collision exist; stable Ashenbrook entry marker is registered; a new campaign launched in Ashenbrook activates and saves the Ashenbrook checkpoint; existing M2 checkpoint identity and scene remain intact; focused scene/checkpoint tests pass.
 - **Verification required:** Godot 4.7.2 headless import; `--check-only` on changed/new GDScript; new M6 scene suite; all M1–M5 regression suites; editor startup and windowed Ashenbrook smoke; confirm M2 arena remains usable; clean test saves and report exact outputs.
-- **Current source result:** commit pending at task creation; no Godot import, static, editor, runtime, device or release verification is claimed.
+- **Source commit:** `a4b2c283162b18ffc0a124b87be4dc05ecbe9fe7`; follow-up scene/test hardening commit recorded below. No Godot import, static, editor, runtime, device or release verification is claimed.
+
+- **Source hardening follow-up:** corrected scene resource load-step accounting and side-boundary collider dimensions; made the focused test reset the isolated campaign bootstrap so it does not depend on autoload/main-scene ordering.
