@@ -551,3 +551,17 @@ Antigravity verified exact HEAD `fa83a992446df0946a68860e1e131cc5ecf73bfa` using
 - **Working tree / source:** Antigravity reported no source modifications and no commits during verification.
 - **Classification:** Static-checked, Editor-verified and Runtime-verified on Windows Desktop.
 - **Not performed:** physical Android device test, Android export verification, release/Gradle/AAB signing or store validation. These remain unverified.
+
+
+### M6-002A Ashenbrook scene/checkpoint source handoff
+
+- Added focused suite: `tests/m6_001_ashenbrook_scene_tests.gd`.
+- Required commands (run from repository root with Godot 4.7.2):
+  - `godot --headless --path . --editor --quit`
+  - `godot --headless --path . --check-only --script scripts/arenas/ashenbrook_slice.gd`
+  - `godot --headless --path . --check-only --script scripts/campaign/campaign_runtime.gd`
+  - `godot --headless --path . --check-only --script tests/m6_001_ashenbrook_scene_tests.gd`
+  - `godot --headless --path . --script tests/m6_001_ashenbrook_scene_tests.gd`
+  - Run all existing M1–M5 suites listed in this document; inspect M2 arena and Ashenbrook scene in editor; run both as windowed smoke scenes.
+- Confirm temporary `user://m6_002a_ashenbrook_test.json` and its `.bak` / `.tmp` files are removed after the suite.
+- Do not mark M6-002A complete until Antigravity reports exact tested HEAD and all required results.

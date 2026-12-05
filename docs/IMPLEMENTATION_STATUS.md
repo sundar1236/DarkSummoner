@@ -295,3 +295,14 @@ M2-001 source implementation and desktop/device verification evidence are record
 - Added the qualitative Chapter 1 reward progression without inventing item stats or per-mission XP values.
 - Open: exact Daren optional side-story title/objectives/dialogue; final discovery title/XP; exact settlement contact/dialogue; per-mission XP allocation; first equipment identity/rarity/stats; inventory/equipment persistence scope.
 - **M6-001 remains draft / pending user approval. M6-002 is not authorised.** This is a documentation-only reconciliation; no gameplay code, scenes or assets changed, and no Godot verification is claimed.
+
+
+## M6-002A — Ashenbrook scene and checkpoint foundation (2026-12-05)
+
+- **Authorised scope:** User explicitly requested that M6 work start. Work is bounded to the first implementation unit, M6-002A; open design decisions remain unapproved and untouched.
+- Added `scenes/campaign/ashenbrook_slice.tscn`: connected primitive greybox ground/trail, settlement plaza/building placeholders, woodland trunk obstacles, route boundaries, player, camera, input adapter, touch controls and stable entry spawn marker.
+- Added `scripts/arenas/ashenbrook_slice.gd` to wire player/camera/input/touch dependencies consistently with existing M2 composition.
+- Extended `CampaignRuntimeController` to register the existing M2 checkpoint and the Ashenbrook entry checkpoint together, choosing the correct initial checkpoint based on the first scene of a new campaign. Existing M2 default scene is unchanged.
+- Added `tests/m6_001_ashenbrook_scene_tests.gd` for scene loading/composition, ground/boundary structure, stable marker identity and initial checkpoint activation.
+- **Not included:** mission/NPC/interaction content, enemies, Hollow Stag, rewards/equipment, side mission, Forgotten Soul UI, occupation arena, final assets or tuning.
+- **Source status:** implemented and committed; Godot verification is pending Antigravity. No Godot import, static/editor/runtime, Android device/export or release verification is claimed.

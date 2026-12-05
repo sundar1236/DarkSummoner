@@ -419,3 +419,18 @@ Antigravity verified exact HEAD 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7 on Godo
 - Recovered the qualitative Chapter 1 equipment/reward path: settlement starter weapon/equipment; wilderness meaningful upgrade; shrine memory crafting material; abandoned outpost rare upgrade material and experimental-equipment clue; optional Memory Keeper unique accessory or special crafting component; Hunter finale is story capture, not ordinary boss loot.
 - Remaining blockers: exact Daren side-story title/objective/dialogue; final Forgotten Soul discovery title and XP; settlement contact/dialogue; per-mission allocation of Chapter 1's 850 XP and optional pool allocations; first equipment item identity/rarity/stats; minimal inventory/equipment persistence contract.
 - **Status remains M6-001 draft pending user approval.** No M6-002 gameplay implementation is authorised. No Godot import/editor/runtime/device/release verification was performed for this documentation reconciliation.
+
+
+## M6-002A — Ashenbrook scene and checkpoint foundation
+
+- **Owner:** ChatGPT — source implementation, review, documentation and commit; Antigravity — Godot import/static/editor/runtime verification.
+- **Branch:** `development/godot-4.7.2-foundation`.
+- **Base SHA:** `b0a12f6cda0d90994ae04a578c64b2e04a4b5240`.
+- **Status:** Source implementation committed; Godot verification pending.
+- **Authorisation:** User instructed to start M6 work on 2026-12-05. This authorises the bounded M6-002A scene/checkpoint foundation only; it does not approve unresolved story, dialogue, XP, item or balance decisions and does not mark M6-001 fully approved.
+- **Scope:** Add a single connected Ashenbrook greybox scene with the reusable player/camera/input/touch composition, entry checkpoint marker, basic settlement/woodland route geometry and collision bounds. Extend CampaignRuntime to register both the existing M2 checkpoint and Ashenbrook's stable entry checkpoint, selecting the correct initial checkpoint for a new campaign launched in either scene.
+- **Exclusions:** No NPCs, dialogue, interaction/mission registry, enemies, boss, reward/item runtime, occupation selection, final art, Android export or balance tuning. Do not change the project main scene; M2 remains the default regression/startup scene.
+- **Files:** `scenes/campaign/ashenbrook_slice.tscn`, `scripts/arenas/ashenbrook_slice.gd`, `scripts/campaign/campaign_runtime.gd`, `tests/m6_001_ashenbrook_scene_tests.gd`, this handoff and implementation/testing status.
+- **Acceptance:** Scene resource loads and instantiates; required player/camera/input/touch nodes are wired; connected greybox ground/trail and boundary collision exist; stable Ashenbrook entry marker is registered; a new campaign launched in Ashenbrook activates and saves the Ashenbrook checkpoint; existing M2 checkpoint identity and scene remain intact; focused scene/checkpoint tests pass.
+- **Verification required:** Godot 4.7.2 headless import; `--check-only` on changed/new GDScript; new M6 scene suite; all M1–M5 regression suites; editor startup and windowed Ashenbrook smoke; confirm M2 arena remains usable; clean test saves and report exact outputs.
+- **Current source result:** commit pending at task creation; no Godot import, static, editor, runtime, device or release verification is claimed.

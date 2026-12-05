@@ -5,6 +5,9 @@ extends Node
 const INITIAL_CHECKPOINT_ID: StringName = &"m2_arena_start"
 const INITIAL_CHECKPOINT_SCENE := "res://scenes/arenas/m2_combat_arena.tscn"
 const INITIAL_CHECKPOINT_SPAWN: StringName = &"start"
+const ASHENBROOK_CHECKPOINT_ID: StringName = &"ashenbrook_entry"
+const ASHENBROOK_CHECKPOINT_SCENE := "res://scenes/campaign/ashenbrook_slice.tscn"
+const ASHENBROOK_CHECKPOINT_SPAWN: StringName = &"entry"
 
 var mission_definitions: Array[MissionDefinition] = []
 var _save_path_override := ""
@@ -81,11 +84,15 @@ func _bind_current_scene() -> void:
 			push_error("CampaignRuntime: Authored mission registry failed validation.")
 			return
 		_mission_registry_registered = true
-	var checkpoint_definition := CheckpointDefinition.new()
-	checkpoint_definition.checkpoint_id = INITIAL_CHECKPOINT_ID
-	checkpoint_definition.scene_path = INITIAL_CHECKPOINT_SCENE
-	checkpoint_definition.spawn_id = INITIAL_CHECKPOINT_SPAWN
-	var definitions: Array[CheckpointDefinition] = [checkpoint_definition]
+	var m2_checkpoint := CheckpointDefinition.new()
+	m2_checkpoint.checkpoint_id = INITIAL_CHECKPOINT_ID
+	m2_checkpoint.scene_path = INITIAL_CHECKPOINT_SCENE
+	m2_checkpoint.spawn_id = INITIAL_CHECKPOINT_SPAWN
+	var ashenbrook_checkpoint := CheckpointDefinition.new()
+	ashenbrook_checkpoint.checkpoint_id = ASHENBROOK_CHECKPOINT_ID
+	ashenbrook_checkpoint.scene_path = ASHENBROOK_CHECKPOINT_SCENE
+	ashenbrook_checkpoint.spawn_id = ASHENBROOK_CHECKPOINT_SPAWN
+	var definitions: Array[CheckpointDefinition] = [m2_checkpoint, ashenbrook_checkpoint]
 	if not _checkpoint_manager.register_checkpoints(definitions):
 		push_error("CampaignRuntime: Checkpoint definitions failed validation.")
 		return
@@ -104,12 +111,16 @@ func _bind_current_scene() -> void:
 	if _recovery_in_progress or _checkpoint_manager.last_scene_path == scene.scene_file_path:
 		_apply_last_checkpoint()
 
+func _initial_checkpoint_for_scene(scene_path: String) -> StringName:
+	return ASHENBROOK_CHECKPOINT_ID if scene_path == ASHENBROOK_CHECKPOINT_SCENE else INITIAL_CHECKPOINT_ID
+
 func _initialize_campaign(current_scene_path: String) -> void:
+	var initial_checkpoint_id := _initial_checkpoint_for_scene(current_scene_path)
 	var save_exists := FileAccess.file_exists(_save_manager.save_path) or FileAccess.file_exists(_save_manager.save_path + SaveManager.BACKUP_SUFFIX)
 	if _save_manager.load_campaign():
 		_campaign_initialized = true
 		if _checkpoint_manager.last_checkpoint_id == &"":
-			_checkpoint_manager.activate_checkpoint(INITIAL_CHECKPOINT_ID)
+			_checkpoint_manager.activate_checkpoint(initial_checkpoint_id)
 		if _checkpoint_manager.last_scene_path != current_scene_path:
 			_recovery_in_progress = true
 			call_deferred("_route_to_saved_checkpoint_scene")
