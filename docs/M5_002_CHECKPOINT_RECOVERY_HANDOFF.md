@@ -1,8 +1,9 @@
 # M5-002 — Checkpoint Death Recovery and Scene Routing
 
-**Status:** Corrective source committed; Godot 4.7.2 verification required again. M5 remains OPEN.  
-**Branch:** `development/godot-4.7.2-foundation`  
-**Previous verification HEAD:** `ea5b2c22283149549d2d23183025b76cb4d5c55a`
+**Status:** CLOSED — Windows Desktop verified.  
+**Branch:** development/godot-4.7.2-foundation  
+**Verified HEAD:** 6f6bce5e46686dce6c440204bdf67dac99d54a5d  
+**Godot:** 4.7.2.stable.official.ed1daf0bf (Windows, Vulkan Forward Mobile).
 
 ## Approved behaviour
 
@@ -13,39 +14,41 @@
 - Preserve progression XP/claim ledger, occupation selection and mastery ledger when a scene replaces the player.
 - Do not overwrite invalid existing campaign saves automatically.
 
-## Verification history
+## Corrective implementation
 
-### First failure — scene_changed callback signature
+- CampaignRuntime captures player-owned state from the outgoing player's tree_exiting signal while the campaign components remain valid.
+- SaveManager.capture_player_state_for_transition() snapshots progression, occupation and mastery ledgers before scene teardown.
+- Replacement-player binding restores the snapshot while autosave callbacks are suppressed.
+- Pending transfer state clears only after successful restoration; failed restoration retains it.
+- Persistent mission and checkpoint managers retain active mission/objective and checkpoint state.
+- Scene-change callback uses the zero-argument signal signature.
 
-On `60474cefd25d424bd6b3976069afa89b16fee6df`, Godot reported that `SceneTree.scene_changed` emits zero arguments while the callback expected one. This prevented player rebinding and checkpoint registration.
+## Final verification — PASS
 
-### Second failure — state transfer timing
+- Headless import: exit 0.
+- Seven GDScript static checks: 7/7, all exit 0.
+- Automated regression suites: **12 suites, 421 passed / 0 failed**.
+- Focused read-only runtime probe: **44 passed / 0 failed**.
+- Editor startup: exit 0.
+- Windowed M2 arena smoke: exit 0.
+- No unintended parser/type/runtime warnings or errors. One expected push_error was emitted by the deliberate invalid-payload test.
+- Test/probe save artifacts and the smoke-generated campaign save were cleaned.
+- No source modifications or commits were made during Antigravity verification.
 
-On `ea5b2c22283149549d2d23183025b76cb4d5c55a`, the callback fix worked and the integration suite passed 23/26. The three failures were replacement-player XP, selected occupation and mastery points. Godot frees the outgoing scene's nodes before emitting `scene_changed`, so exporting state from old player nodes during `SaveManager.configure()` is too late.
+### Runtime acceptance covered
 
-## Current corrective implementation
+1. Outgoing tree_exiting fires while progression, occupation and mastery components are valid.
+2. Snapshot includes XP, claimed-source ledger, occupation selection, mastery points and unlocked nodes.
+3. Normal and death-triggered scene transitions restore the snapshot onto replacement players.
+4. Successful restore clears pending state; failed synthetic restore retains it.
+5. No intermediate autosaves occur during scene transition or recovery.
+6. Same-scene and cross-scene lethal damage restore checkpoint placement, full health and dodge readiness.
+7. Active mission/objective progress remains intact.
 
-- `CampaignRuntime` listens to the active player's `tree_exiting` signal. This runs while the outgoing player and its campaign components are still available.
-- `SaveManager.capture_player_state_for_transition()` snapshots progression, occupation and mastery state before the scene is freed.
-- When the replacement player binds on `scene_changed`, `SaveManager.configure()` restores the pending snapshot onto its new components while autosave callbacks are suppressed, then clears the pending transfer.
-- Persistent mission and checkpoint managers remain owned by the autoload and retain active mission/objective and checkpoint state.
-- The zero-argument `scene_changed` callback and null-safe test finalizer remain in place.
+## Verification classification and limitations
 
-## Required verification on the exact pushed HEAD
+- **Windows Desktop:** Static-checked, Editor-verified and Runtime-verified.
+- **Android device:** Not verified for this milestone.
+- **Android export / Release:** Not verified. No release/Gradle/AAB signing or store validation was performed.
 
-1. Confirm branch and exact HEAD.
-2. Godot 4.7.2 headless import.
-3. Static checks for every changed/new GDScript.
-4. Run `tests/m5_002_checkpoint_recovery_tests.gd`, `tests/m5_001_missions_save_tests.gd`, and all M1–M4 regression suites.
-5. Editor startup and windowed M2 arena smoke.
-6. Runtime checks:
-   - Same-scene lethal damage restores checkpoint transform, full health and dodge state.
-   - Cross-scene lethal damage routes to the saved checkpoint and restores full health.
-   - XP/claim ledger, selected occupation and mastery points transfer to replacement player.
-   - Active mission and objective count survive both recovery paths.
-   - Snapshot is taken before outgoing player is freed; no invalid-instance access.
-   - No duplicate/partial autosaves or stale references.
-7. Confirm disposable save, backup and temp files are cleaned.
-8. Report exact commands, exit codes, assertions, warnings/errors and working-tree state.
-
-Do not close M5-002 unless its dedicated integration suite and regressions pass. Android device and release verification are not claimed.
+Historical failures and corrective rounds are retained in the repository commit history. The final acceptance result above supersedes the earlier pending/failing status notes.
