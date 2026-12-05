@@ -4,8 +4,10 @@
 **Verified base:** `f8b6a589be08937c92896446e622bdca3e29824c`  
 **Scene correction:** `6888bbf541548e691a80dc75a8618d478a83a681`  
 **Test coverage:** `8bef97e7e83704a9cb5307c3184794713382d912`  
-**Verification target:** `8bef97e7e83704a9cb5307c3184794713382d912`  
-**Status:** Source and test correction committed; Godot verification pending.
+**Verified HEAD:** `d4979c80a143a13cb801670b1eb148253aa141eb`  
+**Source commit:** `6888bbf541548e691a80dc75a8618d478a83a681`  
+**Test commit:** `8bef97e7e83704a9cb5307c3184794713382d912`  
+**Status:** Static-checked, Editor-verified and Runtime-verified on Windows Desktop.
 
 ## Finding
 
@@ -22,9 +24,9 @@ The M6 scene test now asserts:
 
 No route, ground, enemy, mission, checkpoint, reward, story, art, or balance changes were made.
 
-## Verification required
+## Verification performed
 
-Use Godot `4.7.2.stable.official.ed1daf0bf` on Windows and test exact HEAD `8bef97e7e83704a9cb5307c3184794713382d912`.
+Antigravity verified Godot `4.7.2.stable.official.ed1daf0bf` on Windows at exact branch HEAD `d4979c80a143a13cb801670b1eb148253aa141eb`.
 
 1. Confirm branch and exact HEAD.
 2. Headless import: `Godot_v4.7.2-stable_win64_console.exe --headless --path . --import --quit`.
@@ -41,3 +43,20 @@ Use Godot `4.7.2.stable.official.ed1daf0bf` on Windows and test exact HEAD `8bef
 ## Verification boundary
 
 The source edit and test assertions have been reviewed in the repository, but ChatGPT has not run Godot. The previous M6-002A verification at `f8b6a589be08937c92896446e622bdca3e29824c` remains valid for that earlier source only. Do not extend that verification result to this correction until Antigravity tests the exact new HEAD. Android device/export and release verification are not requested or claimed.
+
+
+
+## Verification performed — PASS (Windows Desktop, 2026-12-05)
+
+Antigravity verified Godot `4.7.2.stable.official.ed1daf0bf` on Windows at exact branch HEAD `d4979c80a143a13cb801670b1eb148253aa141eb`. Source and test files match the correction commits listed above.
+
+- Headless import, headless editor check and all three static checks: PASS, exit 0.
+- Automated suites: 13/13 PASS, **450 passed / 0 failed**. M6-002A 29/29; M1–M5 regression suites 421/421.
+- Editor startup and windowed Ashenbrook smoke (`--quit-after 180`): PASS, exit 0. The smoke save recorded `ashenbrook_entry` in `res://scenes/campaign/ashenbrook_slice.tscn` with spawn `entry`.
+- East-perimeter physics probe: **12/12 PASS**, exit 0. Raycasts struck `BoundaryEast` at X=23.50m across sampled Z positions from -65.9m through +9.9m, confirming coverage across the route boundary Z=-66m to +10m.
+- Warnings/errors: zero parser, type, import or runtime warnings/errors reported.
+- Save cleanup: all M6/M5 probe/test and smoke save files removed; pre-existing profile and engine cache folders retained.
+- Working tree: no source edits or commits during verification. `project.godot` showed only an LF→CRLF status notice with empty diff. 36 generated local `.gd.uid` sidecars and pre-existing export/screenshot artifacts remain uncommitted.
+- Android device verification: not performed. Android export/release verification: not performed.
+
+The M6-002A Ashenbrook scene/checkpoint and perimeter-collision foundation is closed for Windows Desktop verification. This does not approve the still-draft M6-001 content specification or authorise unapproved story, XP, item or balance decisions.
