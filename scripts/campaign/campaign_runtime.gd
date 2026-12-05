@@ -132,7 +132,7 @@ func _initialize_campaign(current_scene_path: String) -> void:
 		push_error("CampaignRuntime: Existing campaign save is invalid; refusing to overwrite it with a new campaign.")
 		return
 	_campaign_initialized = true
-	if not _checkpoint_manager.activate_checkpoint(INITIAL_CHECKPOINT_ID):
+	if not _checkpoint_manager.activate_checkpoint(initial_checkpoint_id):
 		push_error("CampaignRuntime: Could not create the initial campaign checkpoint.")
 		return
 	_apply_last_checkpoint()
