@@ -14,15 +14,25 @@ var _missions: MissionManager
 var _checkpoints: CheckpointManager
 var _restore_applied := false
 var _is_restoring := false
+var _pending_player_transfer: Dictionary = {}
+
+## Called while the outgoing player is still alive, before its scene is freed.
+func capture_player_state_for_transition() -> void:
+	if not _ready_to_save():
+		return
+	_pending_player_transfer = {
+		"progression": _progression.export_campaign_state(),
+		"occupation": _occupation.export_campaign_state(),
+		"mastery": _mastery.export_campaign_state()
+	}
 
 func configure(progression: CharacterProgression, occupation: OccupationController, mastery: OccupationAbilityRuntime, missions: MissionManager, checkpoints: CheckpointManager) -> void:
-	# Preserve player-owned campaign state before replacing scene-local player nodes.
-	var should_transfer_state := _progression != null and _occupation != null and _mastery != null and (
-		_progression != progression or _occupation != occupation or _mastery != mastery
-	)
-	var progression_state: Dictionary = _progression.export_campaign_state() if should_transfer_state else {}
-	var occupation_state: Dictionary = _occupation.export_campaign_state() if should_transfer_state else {}
-	var mastery_state: Dictionary = _mastery.export_campaign_state() if should_transfer_state else {}
+	# scene_changed fires after the outgoing scene has been freed. Use the snapshot
+	# captured from tree_exiting rather than dereferencing old scene-local nodes.
+	var should_transfer_state := not _pending_player_transfer.is_empty()
+	var progression_state: Dictionary = _pending_player_transfer.get("progression", {})
+	var occupation_state: Dictionary = _pending_player_transfer.get("occupation", {})
+	var mastery_state: Dictionary = _pending_player_transfer.get("mastery", {})
 
 	_progression = progression
 	_occupation = occupation
@@ -44,6 +54,8 @@ func configure(progression: CharacterProgression, occupation: OccupationControll
 		_is_restoring = false
 		if not restored:
 			push_error("SaveManager: Could not transfer player campaign state to the replacement player.")
+		else:
+			_pending_player_transfer.clear()
 
 func _on_occupation_selected(_definition: OccupationDefinition) -> void:
 	if not _is_restoring:

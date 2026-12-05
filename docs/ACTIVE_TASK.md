@@ -366,3 +366,11 @@ Antigravity verified exact HEAD 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7 on Godo
 - Android device and release verification remain unclaimed.
 
 - Test review follow-up: replacement-player persistence assertions compare scalar snapshots captured before the previous scene is freed; no old-scene node references are dereferenced after transition.
+
+
+## M5-002 corrective round 2 — pre-free player snapshot
+
+- Antigravity verification on `ea5b2c22283149549d2d23183025b76cb4d5c55a` passed import, seven static checks, M5-001 (42/42), M1–M4 regressions (353/353), editor startup and M2 smoke. M5-002 passed 23/26; only replacement-player XP, occupation and mastery state failed.
+- Confirmed cause: Godot frees the outgoing scene/player before `scene_changed` fires, so exporting old player nodes during `SaveManager.configure()` is invalid.
+- Corrective approach: capture progression, occupation and mastery state from the outgoing player's `tree_exiting` signal; restore the pending snapshot when the replacement player binds; clear it only after successful restoration.
+- **Status:** source correction committed; exact-HEAD verification required. M5 remains OPEN. Android/release verification not claimed.

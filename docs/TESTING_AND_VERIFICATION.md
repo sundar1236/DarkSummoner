@@ -530,3 +530,11 @@ Antigravity verified exact HEAD `fa83a992446df0946a68860e1e131cc5ecf73bfa` using
 - M5-002 integration suite failed because `SceneTree.scene_changed` emits zero arguments while `CampaignRuntime._on_scene_changed` expected one. The callback did not bind replacement players after scene transitions. A null marker dereference then aborted the test before cleanup. M5-002 acceptance is not met.
 - A read-only lethal-damage probe passed 11/11 only after manually invoking the bind callback; this is diagnostic, not a substitute for the full suite.
 - Corrective source and test changes are in the subsequent commit. Antigravity must rerun all required checks on that new exact HEAD. No Android device or release verification is claimed.
+
+
+## M5-002 corrective round 2 verification record
+
+- Tested HEAD: `ea5b2c22283149549d2d23183025b76cb4d5c55a`, Godot 4.7.2.stable.official.ed1daf0bf on Windows.
+- Import and seven static checks passed; M5-002 23/26 (three replacement-player persistence failures); M5-001 and M1–M4 regression suites passed 395/395; editor startup and windowed M2 smoke passed.
+- Confirmed scene-change callback works and checkpoint routing succeeds. Same-scene lethal-damage recovery passed. Cross-scene objective progress and health were preserved, but replacement player lost XP, selected occupation and mastery points.
+- Root cause: Godot frees outgoing scene nodes before `scene_changed`. Corrective source snapshots state from outgoing player's `tree_exiting` signal and restores on replacement bind. Retest required. No Android/release verification claimed.

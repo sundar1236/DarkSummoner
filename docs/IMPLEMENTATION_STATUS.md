@@ -272,3 +272,10 @@ M2-001 source implementation and desktop/device verification evidence are record
 - **Status:** Corrective source committed; exact-HEAD Godot verification pending. M5-002 remains OPEN. No Android device or release verification is claimed.
 
 - Test lifetime-safety review: cross-scene persistence expectations are captured before the outgoing scene is freed and compared as scalar values against the replacement player.
+
+
+## M5-002 corrective round 2 — pre-free player snapshot
+
+- Verification at `ea5b2c22283149549d2d23183025b76cb4d5c55a`: M5-002 23/26; the three failures were XP, selected occupation and mastery points on replacement player. The scene-change callback and checkpoint routing worked. M5-001 and M1–M4 regression suites passed 395/395 combined; editor and M2 smoke passed.
+- Root cause: outgoing player nodes are freed before `scene_changed`, so state cannot be exported during replacement-player configuration.
+- Source correction snapshots player-owned ledgers during `tree_exiting` and restores them onto the new player during binding. Exact-HEAD Godot retest pending. M5-002 remains OPEN.

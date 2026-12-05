@@ -96,6 +96,8 @@ func _bind_current_scene() -> void:
 			_checkpoint_manager.register_spawn_marker(marker.checkpoint_id, marker.spawn_id, marker)
 	if not _health.died.is_connected(_on_player_died):
 		_health.died.connect(_on_player_died)
+	if not _player.tree_exiting.is_connected(_on_player_tree_exiting):
+		_player.tree_exiting.connect(_on_player_tree_exiting)
 	if not _campaign_initialized:
 		_initialize_campaign(scene.scene_file_path)
 		return
@@ -132,6 +134,11 @@ func _route_to_saved_checkpoint_scene() -> void:
 	if error != OK:
 		_recovery_in_progress = false
 		push_error("CampaignRuntime: Could not route to the saved checkpoint scene (error %s)." % error)
+
+## Capture player-owned ledgers before change_scene_to_file frees the outgoing tree.
+func _on_player_tree_exiting() -> void:
+	if _save_manager != null:
+		_save_manager.capture_player_state_for_transition()
 
 func _on_player_died(_source: Node) -> void:
 	if _recovery_in_progress or _load_blocked or not _campaign_initialized:
