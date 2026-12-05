@@ -46,6 +46,10 @@ func _run() -> void:
 	var objective_count := runtime.get_mission_manager().get_objective_progress(&"m5_recovery_fixture", &"defeat_test_enemy")
 	_check(objective_count == 2, "In-progress objective count is established before death")
 	var marker_transform := marker.global_transform
+	var transient_encounter := Node3D.new()
+	transient_encounter.name = "TransientEncounterProbe"
+	transient_encounter.add_to_group("checkpoint_transients")
+	current_scene.add_child(transient_encounter)
 	var progression := player.get_node("CharacterProgression") as CharacterProgression
 	var occupation := player.get_node("OccupationController") as OccupationController
 	_check(progression.claim_xp(&"m5_recovery_test_seed", 400), "Player progression fixture state is created")
@@ -64,6 +68,7 @@ func _run() -> void:
 	_check(not health.is_dead, "Same-scene recovery clears the dead state")
 	_check(is_equal_approx(health.current_health, health.max_health), "Same-scene recovery restores full health")
 	_check(player.global_position.distance_to(marker_transform.origin) < 0.05, "Same-scene recovery returns to the authored spawn")
+	_check(not is_instance_valid(transient_encounter), "Same-scene recovery removes explicitly marked transient encounter nodes")
 	_check(runtime.get_mission_manager().get_objective_progress(&"m5_recovery_fixture", &"defeat_test_enemy") == objective_count, "Same-scene death preserves objective progress")
 
 	var fixture_error := change_scene_to_file("res://scenes/arenas/m5_recovery_fixture.tscn")

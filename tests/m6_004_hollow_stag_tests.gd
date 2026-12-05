@@ -28,7 +28,8 @@ func _run() -> void:
 	for i in range(expected.size()):
 		var target := _make_target()
 		await process_frame
-		target.global_position = stag.global_position + Vector3(0.0, 0.0, -5.0)
+		var test_direction := Vector3.RIGHT if i == 2 else Vector3.BACK
+		target.global_position = stag.global_position + test_direction * 5.0
 		stag.target = target
 		stag._move_index = i
 		stag._begin_next_move()

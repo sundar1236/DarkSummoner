@@ -534,3 +534,13 @@ The next implementation unit in `M6_ASHENBROOK_VERTICAL_SLICE_SPEC.md` is M6-002
 - **Verification required:** Godot 4.7.2 headless import/editor check; `--check-only` on the new controller and focused suite; run the focused M6-002D suite and every existing M1–M6-002C suite; editor startup; Ashenbrook smoke; runtime probes for charge collision, lateral dodge, each move's distinct telegraph/hit zone, one hit per move, recovery punish window, exactly-once defeat forwarding, and checkpoint recovery while an encounter instance is active.
 - **Checkpoint boundary:** the Stag is not inserted into the production Ashenbrook route because the approved specification does not yet locate/author the encounter placement. Test checkpoint recovery by spawning the Stag into the active Ashenbrook scene, dying during its encounter, confirming checkpoint reload, and confirming the transient encounter instance is cleared. Do not claim this probe passed until Antigravity runs it.
 - **Status:** source committed; Godot verification pending Antigravity. No Android device/export/release verification is claimed.
+
+
+### M6-002D corrective implementation — Antigravity failures addressed (2026-12-05)
+
+- **Corrective base HEAD:** `8ae17db60c39b28a9a92841ecab39f6e53021d94`.
+- Focused suite now waits two physics frames after assigning physics-body transforms before running shape queries. Directional tell coverage includes a +X orientation and target movement during TELEGRAPH.
+- Telegraph meshes are top-level Node3D children with global yaw derived from the locked attack direction. TELEGRAPH no longer rotates the Stag toward a moving target after the warning has been positioned.
+- Hollow Stag is explicitly grouped as `checkpoint_transients`. Same-scene checkpoint recovery removes only marked transient nodes under the active scene before applying the checkpoint transform.
+- M5-002 checkpoint suite now includes a same-scene transient-node cleanup assertion (expected 27 assertions).
+- **Status:** corrective source committed; M6-002D remains OPEN pending Antigravity rerun of all 17 suites, M5-002 checkpoint regression and natural-physics runtime probe.

@@ -198,6 +198,7 @@ func _recover_player_at_checkpoint() -> void:
 			push_error("CampaignRuntime: Checkpoint scene transition failed (error %s)." % error)
 		return
 	await get_tree().process_frame
+	await _clear_checkpoint_transients()
 	if not _apply_last_checkpoint():
 		_recovery_in_progress = false
 		return
@@ -218,3 +219,16 @@ func _apply_last_checkpoint() -> bool:
 	_health.reset_health()
 	_recovery_in_progress = false
 	return true
+
+
+## Remove temporary encounter actors before restoring a same-scene checkpoint.
+## Only nodes explicitly marked checkpoint_transients are cleared; player, mission
+## state, authored scene geometry and permanent scene actors remain untouched.
+func _clear_checkpoint_transients() -> void:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	for transient in get_tree().get_nodes_in_group("checkpoint_transients"):
+		if is_instance_valid(transient) and scene.is_ancestor_of(transient):
+			transient.queue_free()
+	await get_tree().process_frame

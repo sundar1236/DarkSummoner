@@ -36,3 +36,19 @@ Follow the exact commands and runtime checklist in `docs/TESTING_AND_VERIFICATIO
 Checkpoint integration is not represented as a production encounter placement: the approved spec does not yet identify where the Stag belongs in Ashenbrook. For the checkpoint probe, spawn the Stag dynamically during the Ashenbrook scene, die while it is telegraphing/attacking, and confirm the existing checkpoint reload returns the player to `ashenbrook_entry` / `entry` and clears the transient Stag instance. Report the probe separately from the automated test count.
 
 **Verification boundary:** ChatGPT has not run Godot. Do not mark this milestone verified until Antigravity reports the exact tested HEAD, Godot import/static/editor results, focused and regression suite totals, runtime probes, warnings/errors and cleanup. Android physical-device, export and release verification are also not claimed.
+
+
+## Corrective update — 2026-12-05
+
+Antigravity verified the initial source at `8ae17db60c39b28a9a92841ecab39f6e53021d94`:
+- Import, editor and script checks passed; all 16 regression suites passed (499/499).
+- Focused suite failed 42/45 because PhysicsServer transforms needed two physics frames to synchronize before shape-query assertions.
+- Natural-physics runtime probe passed 24/26; directional tells double-rotated for non--Z directions and followed parent rotation during TELEGRAPH.
+- Same-scene checkpoint recovery retained the dynamically spawned Stag.
+
+Corrective changes:
+1. Focused test awaits two physics frames after setting physics-body transforms; test coverage includes +X orientation and moving target during TELEGRAPH.
+2. Tell meshes are top-level Node3D children using global yaw from the locked attack direction. The Stag no longer faces a moving target during TELEGRAPH.
+3. Stag joins `checkpoint_transients`; CampaignRuntime clears only explicitly marked transient nodes beneath the active scene before applying a same-scene checkpoint. The M5-002 suite adds a cleanup assertion.
+
+**Status:** corrective source committed; verification pending Antigravity. Re-run all 17 suites and the natural-physics runtime/checkpoint probes. No Android/device/export/release verification is claimed.

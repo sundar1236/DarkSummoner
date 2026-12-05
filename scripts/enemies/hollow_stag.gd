@@ -33,6 +33,7 @@ const MOVE_NAMES: Array[StringName] = [
 
 func _ready() -> void:
 	super._ready()
+	add_to_group("checkpoint_transients")
 	is_boss = true
 	detection_radius = stag_detection_radius
 	chase_speed = stag_chase_speed
@@ -73,7 +74,6 @@ func _physics_process(delta: float) -> void:
 				_face_target()
 				_begin_next_move()
 		StagState.TELEGRAPH:
-			_face_target()
 			velocity.x = 0.0
 			velocity.z = 0.0
 			_stag_timer -= delta
@@ -212,10 +212,10 @@ func _position_telegraph() -> void:
 	var sweep := _tell_nodes[2]
 	var circle := _tell_nodes[3]
 	rush.global_position = _move_origin + _move_direction * 3.5 + Vector3.UP * 0.045
-	rush.rotation.y = atan2(-_move_direction.x, -_move_direction.z)
+	rush.global_rotation.y = atan2(-_move_direction.x, -_move_direction.z)
 	rend.global_position = _move_origin + _move_direction * 1.6 + Vector3.UP * 0.05
 	sweep.global_position = _move_origin + _move_direction * 1.8 + Vector3.UP * 0.055
-	sweep.rotation.y = atan2(-_move_direction.x, -_move_direction.z)
+	sweep.global_rotation.y = atan2(-_move_direction.x, -_move_direction.z)
 	circle.global_position = _move_origin + Vector3.UP * 0.06
 
 func _show_telegraph(move: int) -> void:
@@ -248,6 +248,7 @@ func _add_tell(node_name: String, mesh: Mesh, tint: Color) -> void:
 	var tell := MeshInstance3D.new()
 	tell.name = node_name
 	tell.mesh = mesh
+	tell.top_level = true
 	var material := StandardMaterial3D.new()
 	material.albedo_color = tint
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

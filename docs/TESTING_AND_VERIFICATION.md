@@ -646,3 +646,15 @@ Antigravity verified exact HEAD `fa83a992446df0946a68860e1e131cc5ecf73bfa` using
 - Checkpoint probe: spawn a Stag instance during an Ashenbrook encounter, die during an active telegraph/attack, allow the existing Ashenbrook checkpoint reload, and verify the transient boss instance is cleared and the player returns at `ashenbrook_entry` / `entry`. This is an integration probe, not a claim that the Stag is authored into the campaign route.
 - Report exact tested HEAD, Godot version, OS/GPU/renderer, suite counts, probe assertions, warnings/errors and working-tree cleanup. Android device/export and release/Gradle/AAB verification remain separate and must not be inferred.
 - No Godot verification is claimed by this source commit.
+
+
+## M6-002D corrective verification target
+
+- Corrective source commit: pending final commit SHA.
+- Run headless import/editor check and `--check-only` for `scripts/enemies/hollow_stag.gd`, `scripts/campaign/campaign_runtime.gd`, `tests/m6_004_hollow_stag_tests.gd`, and `tests/m5_002_checkpoint_recovery_tests.gd`.
+- Run the focused M6-002D suite plus all 16 M1–M6-002C regression suites (17 suites total). The M5-002 suite now includes one additional same-scene transient cleanup assertion; expected M5-002 result is 27/27.
+- Confirm the three former area-hitbox assertions pass after the two-physics-frame synchronization.
+- Run the M5-002 checkpoint suite and the Ashenbrook checkpoint runtime probe. Confirm only `checkpoint_transients` beneath the active scene are freed, Stag is absent after same-scene recovery, player returns to `ashenbrook_entry` / `entry`, health is restored, and mission objective/event ledgers remain unchanged.
+- Runtime probe with +X and other non--Z directions: directional tells stay aligned with the locked move direction while the player moves during TELEGRAPH. Confirm no parent-follow drift or double rotation.
+- Repeat wall collision, lateral dodge, each attack's inside/outside hit zone, dodge protected-window, recovery punish, death cleanup and exactly-once defeat forwarding checks.
+- M6-002D remains OPEN until Antigravity reports exact tested HEAD and all results. Android device/export/release verification remains separate.

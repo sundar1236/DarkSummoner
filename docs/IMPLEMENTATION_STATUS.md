@@ -366,3 +366,16 @@ M2-001 source implementation and desktop/device verification evidence are record
 - Added optional stable defeat-event metadata and CampaignRuntime forwarding into the persistent MissionManager event API, including enemies added after scene startup.
 - Added focused M6-002C encounter tests. Scene tuning values are provisional greybox defaults only; final combat balance remains open.
 - Source implementation status: committed; Godot verification pending Antigravity.
+
+
+## M6-002D corrective implementation — verification pending (2026-12-05)
+
+Antigravity reported three failures at `8ae17db60c39b28a9a92841ecab39f6e53021d94`: three focused area-hitbox assertions caused by one-physics-frame transform synchronization, non-axis-aligned telegraph double rotation/parent drift, and a dynamically spawned Stag surviving same-scene checkpoint recovery.
+
+Corrective source changes:
+- Focused test waits two physics frames after moving physics bodies; coverage now includes a +X tell direction and a target moving during TELEGRAPH.
+- Telegraph meshes are top-level Node3D children with global yaw; TELEGRAPH no longer rotates the parent toward a moving target.
+- Hollow Stag joins `checkpoint_transients`; same-scene checkpoint recovery clears only explicitly marked transient nodes beneath the active scene before applying the checkpoint transform.
+- M5-002 checkpoint suite includes an explicit transient cleanup assertion.
+
+**Status: OPEN pending Antigravity verification.** No Godot verification is claimed for the corrective change. Android device/export/release verification not performed.
