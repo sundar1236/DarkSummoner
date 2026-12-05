@@ -49,6 +49,39 @@ Continuity: The Stillness is not identified as an established entity before Ch8.
 
 Chapter settings: Ch1 Ashenbrook; Ch2 Hollow Sanctum; Ch3 Veyr/Greyhaven; Ch4 Ashen Marches/Cinderhold; Ch5 Veiled Expanse/Aethrion/City Beneath/Mnemonic Spire; Ch6 Shattered Deep/Vhal'Kora; Ch7 Null Expanse/Threshold/Boundary/Silent Axis; Ch8 Pale Dominion.
 
+### Chapter 1 — approved Ashenbrook campaign baseline
+
+The approved nine-main-mission sequence is:
+
+1. The Unfinished Battle
+2. A Place to Call Home
+3. The Missing
+4. Beyond the Watch
+5. Voices Beneath Stone
+6. The Records That Changed
+7. The Abandoned Outpost
+8. No Way Back
+9. The Hunter
+
+The approved settlement outcome is Direction B: Ashenbrook survives the Hunter's capture event, but the settlement is changed by it. It is not destroyed or wholly lost.
+
+Daren is the Ashenbrook blacksmith and equipment contact. His established personal thread concerns a missing family member; his workshop and the settlement's ability to endure are part of the local story. The Unfinished Battle is main mission 1, not Daren's optional side mission.
+
+The Forgotten Soul encounter's recorded dialogue is:
+- “Don't let them take the names.”
+- “You can hear me?”
+- “Apparently.”
+- “They said no one would remember.”
+- “I don't know who you are.”
+- “Then remember what I say.”
+
+Its memory imagery includes a lantern, a covered carriage, escorted people and a symbol on a metal container. The encounter communicates through fragmented memories and impressions, not a permanent spirit companion.
+
+The Chapter 1 reward path is established qualitatively: basic weapon/starter equipment from the settlement; first meaningful equipment upgrade in the wilderness; memory-related crafting material at a shrine; rare upgrade material and an experimental-equipment clue at the abandoned outpost; unique accessory or special crafting component from the optional Memory Keeper encounter. The Hunter finale is a story capture event, not an ordinary boss-loot payout.
+
+Chapter 1's main-story XP budget is 850 XP. Mission-by-mission allocation remains open. Exact equipment catalogue entries, item identity, rarity and base stats also remain open; do not infer them from the qualitative reward path.
+
+
 ## Progression/combat
 - One skill point per level-up; 3 mastery branches x 4 nodes per occupation.
 - Branch costs 1+2+2+4=9; full tree 27 points.

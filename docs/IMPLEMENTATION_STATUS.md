@@ -283,3 +283,15 @@ M2-001 source implementation and desktop/device verification evidence are record
 - Integration risks: M2-only initial checkpoint; mission registry is empty; one active mission at a time; objective events lack stable event-ID deduplication; save validation depends on the registered mission definition set.
 - The specification follows the approved four-slot equipment design. It carries forward the 10–15 minute slice / 90–110 minute Chapter 1 duration targets, 30 FPS minimum / 60 FPS recommended Android target, and four-move Hollow Stag baseline (Antler Rush, Ground Rend, Branch Sweep, Predator’s Circle). Item identity/stats, XP allocation, mission title reconciliation, exact dialogue and minimum-tier Android device remain open.
 - No gameplay source, scene or asset changes. No Godot import, static/editor/runtime, Android device, export or release verification was performed for M6-001.
+
+
+## M6-001 — Chapter 1 campaign-document reconciliation (2026-12-05)
+
+- Reconciled the Ashenbrook vertical-slice draft with the earlier approved Chapter 1 campaign baseline and recorded it in `docs/DECISIONS.md`.
+- Approved main-mission sequence: The Unfinished Battle; A Place to Call Home; The Missing; Beyond the Watch; Voices Beneath Stone; The Records That Changed; The Abandoned Outpost; No Way Back; The Hunter.
+- The Unfinished Battle is main mission 1. The Missing is main mission 3 and the M6 slice focus; the slice entry state follows completion of missions 1 and 2.
+- Settlement outcome: Direction B — Ashenbrook survives the Hunter's capture event but is changed. Daren is the blacksmith/equipment contact; his established personal thread concerns a missing family member and the workshop/settlement's survival.
+- Restored Forgotten Soul dialogue and associated fragmented memory imagery in the M6 spec. The Names Beneath remains a working title pending exact source confirmation.
+- Added the qualitative Chapter 1 reward progression without inventing item stats or per-mission XP values.
+- Open: exact Daren optional side-story title/objectives/dialogue; final discovery title/XP; exact settlement contact/dialogue; per-mission XP allocation; first equipment identity/rarity/stats; inventory/equipment persistence scope.
+- **M6-001 remains draft / pending user approval. M6-002 is not authorised.** This is a documentation-only reconciliation; no gameplay code, scenes or assets changed, and no Godot verification is claimed.

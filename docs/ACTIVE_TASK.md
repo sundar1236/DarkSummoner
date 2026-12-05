@@ -407,3 +407,15 @@ Antigravity verified exact HEAD 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7 on Godo
 - The draft defines a connected route, candidate main/side mission and Forgotten Soul discovery, enemy/boss contracts, reward constraints, separate occupation test arena, persistence requirements, tests and bounded M6-002 sequence.
 - **Status remains Active — draft ready for user review.** M6-002 is not authorised. Mission titles/dialogue, XP allocations, guaranteed item identity/stats and minimum-tier Android device remain open for approval. Carried-forward targets: 10–15 minute slice, 90–110 minute full Chapter 1, 30 FPS minimum / 60 FPS recommended. Hollow Stag design baseline: Antler Rush, Ground Rend, Branch Sweep and Predator’s Circle; numerical tuning remains open.
 - No gameplay source, scene or asset was changed. No Godot import/editor/runtime/device/release verification was performed for M6-001.
+
+
+### M6-001 Chapter 1 campaign-document reconciliation — 2026-12-05
+
+- Reconciled the Ashenbrook slice against the earlier approved Chapter 1 campaign notes and added the recovered baseline to `docs/DECISIONS.md` and `docs/M6_ASHENBROOK_VERTICAL_SLICE_SPEC.md`.
+- Locked Chapter 1 main-mission order: The Unfinished Battle; A Place to Call Home; The Missing; Beyond the Watch; Voices Beneath Stone; The Records That Changed; The Abandoned Outpost; No Way Back; The Hunter.
+- Corrected mission identity: The Unfinished Battle is main mission 1; The Missing is main mission 3 and the M6 slice's main mission. The slice begins after missions 1 and 2 have completed.
+- Carried forward approved settlement Direction B: Ashenbrook survives the Hunter's capture event but is changed. Daren is the blacksmith/equipment contact; his personal thread concerns a missing family member and the workshop/settlement's survival.
+- Recovered the Forgotten Soul exchange and memory imagery (lantern, covered carriage, escorted people, metal-container symbol). The Names Beneath remains a working discovery label pending confirmation in the authored entry.
+- Recovered the qualitative Chapter 1 equipment/reward path: settlement starter weapon/equipment; wilderness meaningful upgrade; shrine memory crafting material; abandoned outpost rare upgrade material and experimental-equipment clue; optional Memory Keeper unique accessory or special crafting component; Hunter finale is story capture, not ordinary boss loot.
+- Remaining blockers: exact Daren side-story title/objective/dialogue; final Forgotten Soul discovery title and XP; settlement contact/dialogue; per-mission allocation of Chapter 1's 850 XP and optional pool allocations; first equipment item identity/rarity/stats; minimal inventory/equipment persistence contract.
+- **Status remains M6-001 draft pending user approval.** No M6-002 gameplay implementation is authorised. No Godot import/editor/runtime/device/release verification was performed for this documentation reconciliation.

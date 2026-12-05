@@ -45,6 +45,29 @@ The slice must preserve these established facts:
 - The protagonist is unnamed in this design, is pre-awakening, and has the shared innate talent **Communion with Forgotten Souls**. This is not the Soul Binder occupation.
 - The protagonist's central motivation is freedom. The hidden organisation has erased identity/memory and experimented to suppress/control unusual potential. Do not reveal the organisation's complete hierarchy or founders here.
 - Eira investigates independently after Chapter 1. She may appear in Ashenbrook as an investigator, but must not become a permanent companion or solve the investigation for the player. Her deeper relationship with the protagonist remains undefined.
+
+### Approved Chapter 1 campaign baseline
+
+The approved main-mission sequence is:
+
+1. **The Unfinished Battle**
+2. **A Place to Call Home**
+3. **The Missing**
+4. **Beyond the Watch**
+5. **Voices Beneath Stone**
+6. **The Records That Changed**
+7. **The Abandoned Outpost**
+8. **No Way Back**
+9. **The Hunter**
+
+The Ashenbrook slice's main mission is **The Missing**, Chapter 1 main mission 3. The slice begins after the first two main missions have established the settlement and the protagonist's connection to it; do not present The Missing as the opening mission of the full chapter. **The Unfinished Battle is main mission 1**, not Daren's optional side mission.
+
+The approved settlement outcome is **Direction B**: Ashenbrook survives the Hunter's capture event, but the settlement is changed by it. Do not destroy the settlement or treat its people as entirely lost.
+
+Daren is Ashenbrook's **blacksmith and equipment contact**. His established personal thread concerns a missing family member, while his workshop and the settlement's ability to endure are important to the local story. Do not replace this with an invented recovered-weapon quest or relabel The Unfinished Battle as a side mission.
+
+The full Chapter 1 reward progression is documented qualitatively: basic weapon/starter equipment from the settlement; the first meaningful equipment upgrade in the wilderness; a memory-related crafting material at a shrine; a rare upgrade material and experimental-equipment clue at the abandoned outpost; and a unique accessory or special crafting component from the optional Memory Keeper encounter. The Hunter finale is a story capture event, not an ordinary boss-loot payout. Exact item identities, stats, rarity and mission-level reward values remain open.
+
 - Daren, Mira, Garran, Orven and Tovin are established supporting-character names in the Chapter 1 draft. Do not assign unapproved biographies, fates or relationship labels.
 - Forgotten Souls communicate through memories, impressions and clues. They do not become a permanent combat party.
 - The predecessor is not a permanent companion/master and must not fight for the protagonist or solve the slice's problems.
@@ -52,7 +75,7 @@ The slice must preserve these established facts:
 - The Hunter remains an independent elite operative and the Chapter 1 major boss, not the Hollow Stag. The Hunter's capture sequence belongs to the full Chapter 1 finale, outside this slice.
 - No occupation is selected, unlocked or secretly inferred during this slice. Chapter 2 remains the explicit selection point.
 
-The Forgotten Soul phrase **“Don't let them take the names”** appears in the earlier Chapter 1 draft. Retain it as a candidate line for this discovery, pending final dialogue approval; do not expand it into an explanation of the organisation or the late-game entity.
+The Forgotten Soul dialogue and memory imagery recovered from the earlier Chapter 1 draft are recorded in Section 6. Preserve that wording and imagery; do not expand the encounter into an explanation of the organisation or the late-game entity.
 
 ## 3. Player journey and environment contract
 
@@ -92,17 +115,17 @@ The level is one connected scene for the first implementation unless Godot profi
 - Dialogue choices must not secretly change occupation, remove endings or contradict approved campaign decisions.
 - A completed one-time interaction remains completed after death and application restart.
 
-## 4. Main mission — candidate: “The Missing”
+## 4. Main mission — “The Missing” (Chapter 1 main mission 3)
 
 **Category:** Main.  
-**Availability:** Available at the beginning of the slice.  
+**Availability:** Available at the beginning of the M6 slice segment, after Chapter 1 main missions 1 and 2 are complete.  
 **Purpose:** Introduce Ashenbrook, the disappearances, Eira's independent investigation, first hostile woodland contact and the Hollow Stag mini-boss.
 
-The title is drawn from the Chapter 1 draft and is a candidate for this vertical-slice mission; confirm the final mission naming against the consolidated Chapter 1 mission catalogue before content lock.
+The title and its position as Chapter 1 main mission 3 follow the approved nine-mission Chapter 1 sequence above.
 
 ### Objective sequence
 
-1. **Speak with the settlement contact.** Establish that people have gone missing and that the settlement's accounts of them are incomplete. The contact's identity and exact dialogue remain subject to the Chapter 1 cast/mission approval.
+1. **Speak with the settlement contact.** Establish that people have gone missing and that the settlement's accounts of them are incomplete. The precise speaker-to-objective mapping and final dialogue still require reconciliation with the authored mission script; do not invent a new settlement contact.
 2. **Meet Eira and inspect the records/clues.** Eira shares evidence she found independently. She does not join the player as a follower. The player identifies a physical lead toward the woodland.
 3. **Investigate the woodland trail.** Reach the authored trail trigger and defeat the Hollow Crawler blocking the route.
 4. **Follow the deeper trace.** Reach the next evidence marker and defeat the Gloom Hound. The encounter should be avoidable only if the final mission design explicitly allows a bypass; the initial test contract assumes the enemy must be defeated.
@@ -125,30 +148,19 @@ The title is drawn from the Chapter 1 draft and is a candidate for this vertical
 - Forgotten Soul: brief fragmented memory/clue, potentially using “Don't let them take the names”; no full explanation.
 - Return conversation: confirms the evidence is serious and unresolved. Do not identify the Stillness or disclose the Hunter's full role.
 
-Exact dialogue text, speaker-to-mission mapping and the final settlement contact are review items, not locked canon.
+The Forgotten Soul dialogue is preserved in Section 6. The settlement contact's exact mission dialogue and speaker-to-objective mapping remain open until copied from the authored Chapter 1 script; do not fabricate missing lines.
 
-## 5. Side mission — candidate: “The Unfinished Battle”
+## 5. Daren optional side-story — title and objective sequence pending source reconciliation
 
-**Category:** Side.  
-**Availability:** Unlock after “The Missing” completes and the player returns to Ashenbrook. This sequencing deliberately respects the current MissionManager's one-active-mission contract; the first slice does not require concurrent main and side missions.
+**Category:** Optional side content.  
+**Availability:** After the player has access to the Ashenbrook settlement hub.  
+**Established character facts:** Daren is the settlement blacksmith and equipment contact. His personal thread concerns a missing family member; the workshop and the settlement's ability to endure are important to his story.
 
-The earlier Chapter 1 draft associates Daren with a weapon-related side thread. This specification proposes using Daren as the giver and a recovered/returned weapon-related objective as the side mission's functional theme. The exact title, weapon history and dialogue must be confirmed against the approved Chapter 1 side-story catalogue before content lock.
+**Important correction:** **The Unfinished Battle is Chapter 1 main mission 1. It must never be used as the title or implementation identity for Daren's optional side mission.**
 
-### Objective sequence
+The earlier approved Chapter 1 notes establish Daren's role and the missing-family/workshop thread, but the exact optional side-mission title, objective steps, location, dialogue and reward have not yet been recovered in the active campaign Markdown. Keep this as a blocked content dependency rather than inventing a weapon-recovery objective.
 
-1. Speak with Daren in the settlement.
-2. Accept the request and receive a stable objective marker/target ID.
-3. Travel to a small, optional nearby encounter site on the already-authored woodland route.
-4. Defeat or clear the authored obstacle and interact with the requested item/evidence.
-5. Return to Daren and complete the side mission.
-
-### Rules
-
-- The side mission is optional and is never a prerequisite for the Chapter 1 main-story completion.
-- It must not require a random drop. The required item/evidence is authored and guaranteed.
-- Its reward must be one-time and persisted by a stable mission reward ID.
-- Its XP must be allocated from the approved optional-content budget (side missions/chains total 2,400 XP across the full campaign); the amount for this slice is **open** and must not be invented.
-- The side mission may be replayable for dialogue only after completion, but replay must not re-award XP or equipment.
+Implementation must wait until the precise authored side-story entry is located or the user approves a replacement. The mission remains optional and cannot gate Chapter 1 main-story completion. It must use a stable reward ID and one-time claim. Its XP must come from the approved campaign optional side-mission/chain pool of 2,400 XP; this slice's allocation remains open.
 
 ## 6. Forgotten Soul discovery — candidate: “The Names Beneath”
 
@@ -159,6 +171,20 @@ The earlier Chapter 1 draft associates Daren with a weapon-related side thread. 
 
 - The discovery is visible through a distinct environmental cue and a subtle audio/visual placeholder signal; no final VFX/audio is required in M6-001.
 - The player approaches and interacts once. Communion with Forgotten Souls reveals a short memory fragment, not a controllable spirit.
+
+### Recovered Chapter 1 dialogue and memory clues
+
+The earlier Chapter 1 draft records this exchange. Preserve the wording and order:
+
+- Forgotten Soul: **“Don't let them take the names.”**
+- Protagonist: **“You can hear me?”**
+- Forgotten Soul: **“Apparently.”**
+- Forgotten Soul: **“They said no one would remember.”**
+- Protagonist: **“I don't know who you are.”**
+- Forgotten Soul: **“Then remember what I say.”**
+
+The associated memory imagery includes a **lantern**, a **covered carriage**, **escorted people**, and a **symbol on a metal container**. Present these as fragmented memory impressions, not a complete exposition scene. The discovery title **“The Names Beneath”** remains a working label unless the original authored entry confirms it as final.
+
 - The discovery records a stable ID such as `ashenbrook_names_soul_01`.
 - Discovery can be found before or after the main mission's Hollow Stag encounter; it is not a mission prerequisite.
 - The memory can be revisited from a journal/history entry if that UI is approved, but the reward claim remains one-time.
@@ -206,6 +232,7 @@ All final health, damage, speed, cooldown, range and reward values remain **open
 - Main-story-only progression must remain viable; no random drop, optional mission or grinding requirement may block story completion.
 - Equipment has four approved slots: Weapon, Armour, Focus and Relic; 60 equipment entries; Common, Uncommon, Rare, Epic and Legendary tiers; deterministic upgrade ranks 0–5. Exact item catalogue/base stats and vendor prices remain open.
 - The first usable equipment progression is guaranteed in Chapter 1. Do not assume an exact item stat line or vendor price.
+- The established qualitative Chapter 1 reward path is: settlement basic weapon/starter equipment; wilderness first meaningful equipment upgrade; shrine memory-related crafting material; abandoned outpost rare upgrade material plus an experimental-equipment clue; optional Memory Keeper encounter unique accessory or special crafting component. The Hunter finale is a story capture event, not ordinary boss loot. Exact catalogue entries and stats remain open.
 - No premium currency, durability tax, gear-score gate or pay-to-progress mechanic.
 
 ### Slice reward proposal
@@ -215,7 +242,7 @@ All final health, damage, speed, cooldown, range and reward values remain **open
 - Forgotten Soul: one discovery claim with no stat/ability effect unless separately approved; its XP amount is open.
 - Guaranteed equipment: a deterministic first usable Chapter 1 item. Proposed slot is Weapon for immediate readability, but slot, item identity, rarity and stats require approval against the complete Chapter 1 gear path.
 - No random equipment drop is needed to pass the main mission.
-- Reward IDs must be stable and unique, e.g. `mission:ashenbrook_missing`, `mission:ashenbrook_unfinished_battle`, `discovery:ashenbrook_names_soul_01`, `equipment:chapter1_first_weapon`.
+- Reward IDs must be stable and unique, e.g. `mission:ashenbrook_missing`, `side:ashenbrook_daren_optional_thread`, `discovery:ashenbrook_names_soul_01`, `equipment:chapter1_first_weapon`.
 
 **Blocking dependency:** the active branch currently has no production item database/inventory/equipment runtime files. The approved four-slot design is in `docs/DECISIONS.md`, but exact item catalogue/stats remain open. M6-002 must not implement an arbitrary equipment schema or silently replace the four-slot contract. Approve the first guaranteed item's identity/stats and minimal inventory/equip persistence before implementing the reward grant.
 
@@ -369,9 +396,9 @@ The following are intentionally unresolved. M6-002 must not guess them.
 
 | ID | Open decision | Why it matters |
 |---|---|---|
-| D1 | Confirm the final Chapter 1 mission title/sequence and which existing draft title is used for the slice's main mission | Several Chapter 1 mission-title variants exist in prior drafts |
-| D2 | Confirm the side mission title, giver and exact Daren/weapon objective | The side-story catalogue has multiple draft threads; current mapping is provisional |
-| D3 | Confirm final Forgotten Soul discovery name, location detail, exact memory line and whether it grants XP | Narrative canon and optional XP allocation |
+| D1 | Confirm how the slice loads the already-completed first two Chapter 1 main missions before starting The Missing (main mission 3) | Several Chapter 1 mission-title variants exist in prior drafts |
+| D2 | Locate/confirm Daren's optional side-story title and exact missing-family/workshop objective sequence; do not substitute The Unfinished Battle | The side-story catalogue has multiple draft threads; current mapping is provisional |
+| D3 | Confirm the final discovery title and whether the recovered dialogue/memory fragment grants XP | Narrative canon and optional XP allocation |
 | D4 | Confirm exact settlement contact for the main mission and final dialogue text for Eira/Daren | Avoid inventing cast relationships or dialogue |
 | D5 | Allocate the Chapter 1 850 XP budget among missions/discovery and allocate the side mission from the 2,400 optional side-mission pool | Existing code needs concrete first-clear values |
 | D6 | Approve the guaranteed first Chapter 1 equipment item's slot, identity, rarity and base stats | Four slots are approved, but item catalogue/stats are open and no item runtime exists |
@@ -385,7 +412,7 @@ The following are intentionally unresolved. M6-002 must not guess them.
 
 - The approved `DECISIONS.md` specifies **four** equipment slots: Weapon, Armour, Focus and Relic.
 - No item database/inventory implementation was found in the active branch during this audit. The vertical slice must follow the four-slot approved decision; do not implement a six-slot system based on any unrelated/older draft.
-- The Chapter 1 story draft contains several mission-title variants. This spec uses “The Missing” and “The Unfinished Battle” only as candidates until reconciled with the consolidated Chapter 1 campaign design.
+- The approved Chapter 1 sequence is The Unfinished Battle; A Place to Call Home; The Missing; Beyond the Watch; Voices Beneath Stone; The Records That Changed; The Abandoned Outpost; No Way Back; The Hunter. The Missing is main mission 3. The Unfinished Battle is main mission 1, never Daren's side mission.
 - The Chapter 1 total XP budget is approved at 850, but per-mission allocations are not. Do not assign arbitrary XP values.
 
 ## 16. M6-001 completion checklist
