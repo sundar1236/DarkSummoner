@@ -2,6 +2,10 @@
 
 This file is the navigation hub. Start here; do not guess which old handoff is authoritative.
 
+## Scope lock — redesigned game only
+
+The repository documents only the redesigned Dark Summoner. Pre-redesign GDDs, implementation documents, game concepts and content are explicitly out of scope and must not be used as source material or migrated. Existing source code and old test reports may be referenced only for technical reuse/verification history, never as game-design authority. Do not preserve legacy design documents as part of the new design set.
+
 ## Read order for every agent
 
 1. `AGENTS.md` — repository-wide agent contract.

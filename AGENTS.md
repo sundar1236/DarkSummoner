@@ -16,6 +16,10 @@ Read `docs/DOCUMENTATION_INDEX.md`, then `docs/PROJECT_RULES.md`, `docs/DECISION
 
 ## Design authority
 
+- **The redesigned Dark Summoner is the only game-design source of truth.** Do not import, merge, quote as requirements, or revive any pre-redesign game concept, GDD, mission, character, system, balance value, asset plan or progression model. The user explicitly does not want past-game design data carried forward.
+- Use only redesign decisions explicitly approved in the current project conversations and recorded in `docs/DECISIONS.md` and the three canonical Bibles. If a redesign detail is missing, mark it Open and ask; do not fill it from legacy documents.
+- Existing repository code and verification history may be inspected only to understand reusable technical implementation. They are not authority for redesigned game content. Reuse code only after checking it against the redesign.
+
 - `docs/DECISIONS.md` is the approval ledger. Only Approved items authorise implementation.
 - Canonical readable design lives in the Game Design, Campaign Content and Systems Design Bibles.
 - A chat message, AI output, prototype value or old draft does not silently supersede an approved decision.

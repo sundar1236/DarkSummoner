@@ -11,6 +11,10 @@ Active branch: `development/godot-4.7.2-foundation`. It is the clean 3D replacem
 
 ## 2. Mandatory design authority
 
+**Redesigned game only:** The user has explicitly excluded all pre-redesign game-design data. Do not consult old GDDs, old implementation/design documents, old mission lists, characters, mechanics, progression, art direction or assets as source material for the redesigned game. Do not migrate them into the canonical Bibles. The approved redesign in current project decisions and `DECISIONS.md` is the sole authority. If an approved redesign detail is absent, record it as Open rather than borrowing a legacy answer.
+
+Existing repository source code, tests and historical verification records are not automatically deleted: they may be inspected strictly as technical implementation history. Any code reused must be checked against the redesigned game's approved requirements. Technical history must never reintroduce old game content.
+
 Read `docs/DOCUMENTATION_INDEX.md` first. `docs/DECISIONS.md` is the formal approval ledger. The canonical readable references are:
 - `GAME_DESIGN_BIBLE.md` — product identity, protagonist, occupations, story canon and endings.
 - `CAMPAIGN_CONTENT_BIBLE.md` — chapters, missions, characters, side chains, bosses, decisions, rewards and continuity.

@@ -2,6 +2,10 @@
 
 A fully 3D, stylised dark-fantasy survival-action RPG built with Godot 4.7.2. Android-first, landscape, with Windows and iOS planned.
 
+## Design scope
+
+This repository is being developed for the **redesigned Dark Summoner only**. Pre-redesign game concepts and documents are excluded from the design baseline and must not be migrated into the new game. Existing technical code may be reused only after it passes a redesign compatibility review.
+
 ## Start here
 
 1. [Documentation Index](docs/DOCUMENTATION_INDEX.md)

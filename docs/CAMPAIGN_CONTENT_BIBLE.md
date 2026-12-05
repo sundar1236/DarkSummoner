@@ -1,7 +1,9 @@
 # Dark Summoner — Campaign Content Bible
 
 **Purpose:** Single durable register for chapter stories, missions, side chains, characters, bosses, decisions, continuity and rewards.  
-**Authority:** Only explicitly approved content is canon. This register is deliberately honest about gaps; do not fill open sections with invented content.
+**Authority:** Only explicitly approved redesigned content is canon. This register is deliberately honest about gaps; do not fill open sections with invented content.
+
+**Legacy exclusion:** Do not migrate any pre-redesign campaign, mission, side quest, character, boss, dialogue, reward or lore from old game documents. Populate this register only from the user's approved redesigned-game decisions. If the redesigned campaign content is not available in the current approval record, leave it Open and request the missing redesigned material.
 
 ## Campaign overview
 

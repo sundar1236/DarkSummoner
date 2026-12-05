@@ -6,6 +6,8 @@
 
 ## 1. Product identity
 
+> **Scope lock — redesigned game only.** This Bible describes the redesigned Dark Summoner. All pre-redesign game concepts, storylines, characters, mission structures, systems, art direction and progression models are excluded. Do not import or infer redesigned requirements from legacy GDDs or implementation documents. Missing redesign details remain Open until approved.
+
 - Genre: 3D dark-fantasy survival-action RPG with roguelite progression elements.
 - Presentation: fully 3D, premium stylised low-poly (not toy-like), angled top-down camera.
 - Primary orientation: landscape, 16:9 reference composition with responsive landscape support.
