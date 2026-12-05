@@ -272,3 +272,14 @@ M2-001 source implementation and desktop/device verification evidence are record
 - **Deliverables:** repository inventory; player journey/environment boundary; main mission, side mission and Forgotten Soul discovery; Hollow Crawler/Gloom Hound encounters and Hollow Stag mini-boss; reward contract; separate three-occupation test arena; asset/licence list; persistence/recovery and regression test plan; unresolved decisions register; implementation sequence.
 - **Guardrails:** Chapter 1 precedes occupation selection; preserve campaign continuity; main-story viability without optional grinding; use approved values only; explicitly flag repository/design conflicts. No M6 gameplay code or Android/release verification in this task.
 - **M6-002 implementation must wait** for review and approval of the M6-001 specification.
+
+
+## M6-001 — Ashenbrook vertical-slice specification audit (2026-12-05)
+
+- **Status:** Draft specification committed; user review/approval pending. No M6-002 implementation authorised.
+- **Specification:** [M6_ASHENBROOK_VERTICAL_SLICE_SPEC.md](M6_ASHENBROOK_VERTICAL_SLICE_SPEC.md), commit `1c8334ecf5dfff3c1f13b7d098265d8c16724ef0`.
+- **Handoff:** `docs/ACTIVE_TASK.md`, updated in commit `48ce16fc9f4024f32fe5600ef301907b0ab10e60`.
+- Repository audit found reusable M1–M5 foundations for player movement/combat, health, occupations, progression, mission state, checkpoint recovery and autosave. No Ashenbrook environment, authored mission registry, interaction/dialogue/journal UI, dedicated Crawler/Hound/Stag content, or production inventory/equipment runtime was found in the active branch.
+- Integration risks: M2-only initial checkpoint; mission registry is empty; one active mission at a time; objective events lack stable event-ID deduplication; save validation depends on the registered mission definition set.
+- The specification follows the approved four-slot equipment design and leaves item identity/stats, XP allocation, mission title reconciliation, exact dialogue, Hollow Stag pattern details and Android performance targets open.
+- No gameplay source, scene or asset changes. No Godot import, static/editor/runtime, Android device, export or release verification was performed for M6-001.
