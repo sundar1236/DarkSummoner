@@ -401,9 +401,9 @@ Antigravity verified exact HEAD 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7 on Godo
 ### M6-001 specification audit update — 2026-12-05
 
 - Specification draft: [M6_ASHENBROOK_VERTICAL_SLICE_SPEC.md](M6_ASHENBROOK_VERTICAL_SLICE_SPEC.md).
-- Draft committed at `1c8334ecf5dfff3c1f13b7d098265d8c16724ef0`.
+- Initial draft commit: `1c8334ecf5dfff3c1f13b7d098265d8c16724ef0`; target/design-baseline reconciliation: `442a0e9bf0c3c98cff5eab6f824a8b7154f149ad`.
 - Repository audit completed for player/combat/enemy, mission, checkpoint/save, progression/occupation, test arenas, touch UI, equipment design authority and asset register.
 - Key gaps recorded: no Ashenbrook scene or authored mission registry; no interaction/dialogue/journal UI; no Crawler/Hound/Stag authored behaviours; no item database/inventory runtime; CampaignRuntime has an M2-only initial checkpoint; MissionManager has one active mission and no event-ID dedupe.
 - The draft defines a connected route, candidate main/side mission and Forgotten Soul discovery, enemy/boss contracts, reward constraints, separate occupation test arena, persistence requirements, tests and bounded M6-002 sequence.
-- **Status remains Active — draft ready for user review.** M6-002 is not authorised. Mission titles/dialogue, XP allocations, guaranteed item identity/stats, Stag pattern set and Android performance targets remain open for approval.
+- **Status remains Active — draft ready for user review.** M6-002 is not authorised. Mission titles/dialogue, XP allocations, guaranteed item identity/stats and minimum-tier Android device remain open for approval. Carried-forward targets: 10–15 minute slice, 90–110 minute full Chapter 1, 30 FPS minimum / 60 FPS recommended. Hollow Stag design baseline: Antler Rush, Ground Rend, Branch Sweep and Predator’s Circle; numerical tuning remains open.
 - No gameplay source, scene or asset was changed. No Godot import/editor/runtime/device/release verification was performed for M6-001.
