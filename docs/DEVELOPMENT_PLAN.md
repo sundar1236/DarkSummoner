@@ -1,49 +1,84 @@
-# Dark Summoner Development Plan
+# Dark Summoner — Development Plan
 
-M0 Project Foundation → M1 Player/Camera/Input → M2 Combat/Enemies → M3 Occupations → M4 Progression/Equipment → M5 Missions/Save → M6 Vertical Slice → M7 Campaign Production → M8 Full Integration → M9 Polish/Release.
+## Production approach
 
-## Dependency rules
+Use maximum practical AI automation with strict quality gates. ChatGPT handles design/architecture, source implementation and documentation where repository tools permit. Antigravity handles Godot editor/import/runtime, visual, device and export verification. The user relays handoffs and develops Godot design/editor skills while the real project is built.
 
-- Validate the asset and technical pipeline before scaling content.
-- Build shared combat architecture before occupation abilities.
-- Test all three occupations in a dedicated arena; Chapter 1 occurs before awakening.
-- Main campaign must be completable without optional-content grinding.
-- Do not finalise damage/economy values without prototype tests.
-- No calendar estimate until vertical-slice throughput is known.
-- Keep desktop, Android device, export and release verification as separate evidence levels.
+Do not promise a calendar date from code-generation speed alone. Throughput depends on asset creation, Godot integration, campaign content, playtesting, mobile performance and release readiness. The 12–18 month target is an aggressive planning hypothesis to revisit after a stable polished vertical slice, not a guaranteed schedule.
+
+## Dependency-ordered milestones
+
+M0 Foundation → M1 Player/Camera/Input → M2 Combat/Enemies → M3 Occupations/Abilities → M4 Progression/Equipment → M5 Missions/Save → M6 Ashenbrook Vertical Slice → M7 Campaign Production → M8 Full Integration/Content Complete → M9 Polish/Release.
+
+## Current priority
+
+Close M6-002D Hollow Stag corrective verification first. Do not begin the next bounded task until Antigravity reports exact evidence and ChatGPT reviews it. Then resolve M6 open design gates before reward/equipment or additional campaign content is implemented.
 
 ## M6 — Ashenbrook vertical slice
 
-The approved roadmap target is a compact, connected Chapter 1 slice in Ashenbrook containing:
+Target slice: 10–15 minutes; full Chapter 1 target: 90–110 minutes (design targets, not measured playtime).
 
-- A small explorable environment and a settlement interaction.
-- One main mission and one side mission.
-- One Forgotten Soul discovery.
-- Hollow Crawler and Gloom Hound ordinary enemy archetypes.
-- Hollow Stag mini-boss encounter.
-- One guaranteed reward package.
-- Dialogue and environmental storytelling.
-- Checkpoint, death recovery, save and reload integration.
-- A separate occupation test arena for Soul Binder, Shadow Assassin and Shadow Mage.
+M6-002 bounded tasks:
+A. Ashenbrook scene/checkpoint/perimeter — closed.
+B. Interaction/dialogue/mission-event bridge — closed.
+C. Hollow Crawler/Gloom Hound variants — closed.
+D. Hollow Stag mini-boss — corrective verification pending.
+E. Guaranteed reward/minimal equipment persistence — requires item identity/stats and inventory contract approval.
+F. Forgotten Soul discovery/journal feedback — after narrative/reward approval.
+G. Separate occupation test arena — test-only fixtures; no campaign selection leakage.
+H. Full slice integration/regression closeout.
 
-### M6 gates
+M6-003 acceptance: full player journey through main/side content, discovery, mini-boss, reward, checkpoint death recovery and save/reload; all three occupations tested independently in a separate arena; performance measured on approved target Android hardware. Desktop, Android device, export and release evidence remain distinct.
 
-**M6-001 — Specification and readiness (active):** inspect the current repository and produce a complete implementation-ready contract. Define the player journey, mission/objective state, narrative beats, encounters, reward contract, environment/asset requirements, save/recovery interactions, acceptance tests and implementation sequence. Inventory existing reusable code and identify gaps. Record unresolved design decisions rather than guessing. No gameplay implementation is included in this gate.
+## M7 — Campaign production
 
-**M6-002 — Vertical-slice implementation (not authorised yet):** begins only after M6-001 is reviewed and approved. Implement the approved slice as coherent, testable features with one complete process per commit. Use Godot verification after each bounded integration point.
+After vertical slice quality is accepted:
+- Implement remaining Chapter 1 content and chapters 2–8 from the approved Campaign Content Bible.
+- Use data-driven mission/encounter/region templates without flattening unique story beats.
+- Reuse validated enemy roles, boss state-machine patterns, modular environment pieces, dialogue and reward systems.
+- Every chapter receives narrative continuity review, mission/reward pacing audit, boss/encounter acceptance and save/reload regression.
+- Do not author unapproved item catalogues, Soul Legacy effects or economy totals.
 
-**M6-003 — Vertical-slice acceptance (future):** verify the full player journey from entry through mission/side content, discovery, mini-boss, reward, checkpoint death recovery and save/reload; regression-test all three occupations in the separate arena; measure performance on supported hardware. Android device and release verification remain separate gates.
+## M8 — Full integration and content complete
 
-## M6-001 completion criteria
+- Complete occupation ability presentation, UI, animations/VFX/SFX and all progression flows.
+- Verify campaign decisions, conditional character returns, ending availability and chapter continuity.
+- Complete equipment, inventory, crafting/material/vendor and journal systems only to approved design.
+- Run full-campaign save migration, checkpoint, reward idempotency and regression tests.
+- Complete localisation/accessibility and controller/touch consistency decisions where approved.
 
-- Repository inventory identifies exact reusable scenes/scripts/resources and missing pieces.
-- Main/side mission and Forgotten Soul discovery have explicit prerequisites, objective steps, completion/failure conditions and story/dialogue beats.
-- Enemy and mini-boss encounters have distinct roles, readable telegraphs and testable behaviour; unapproved final balance values remain open.
-- Reward and XP/equipment/material consequences use approved decisions only.
-- Chapter 1 remains before occupation selection/awakening.
-- Asset requirements include provenance/licence checks and a placeholder policy.
-- Save/checkpoint/death recovery and reward idempotency have explicit test cases.
-- Every implementation subtask has bounded scope, file targets, tests and acceptance evidence.
-- Conflicts between repository state and approved design are escalated before implementation.
+## M9 — Polish and release
 
-M0 is complete only when ACTIVE_TASK.md acceptance criteria pass with evidence.
+- Visual quality, animation, audio, UI and readability pass.
+- Balance across all occupations, bosses, enemy combinations, equipment tiers and player levels.
+- Profile frame time, draw calls, memory, load times, thermal/battery impact on named minimum-tier Android device.
+- Android export, signing, AAB, store listing, privacy/compliance and release candidate checks.
+- Windows/iOS platform checks as separately scoped.
+- No release claim until release verification evidence is recorded.
+
+## AI tooling and procedural generation
+
+See `AI_TOOLING_AND_DEPENDENCIES.md`. Evaluate Godot MCP and procedural generation in isolated sample projects before production integration. Main story routes and boss arenas remain handcrafted; procedural tools may accelerate optional dungeons, blockouts and encounter-room variants. Generated layouts must be deterministic, editable, connected, collision/navigation-safe and mobile-profiled.
+
+## Godot learning alongside production
+
+The user is learning Godot from a beginner level (currently knows export and running debug code). Pair real project tasks with short practical lessons:
+- Editor/scene tree/Inspector/Node3D/CharacterBody3D/Area3D.
+- Transforms, collision, signals, groups and resources.
+- 3D level layout, camera, lighting, materials, navigation and terrain.
+- GDScript fundamentals, state machines, combat and save flow.
+- AnimationTree, skeletal animation, particles, UI and profiling.
+- Android debugging/export and release workflow.
+
+Aim for 30–45 minutes of practical learning on development days when feasible. Do not block the project on completing a separate tutorial curriculum; teach concepts when they appear in the actual feature.
+
+## Quality and dependency rules
+
+- Validate asset/technical pipeline before scaling content.
+- Shared combat architecture before occupation abilities.
+- Test all three occupations independently; Chapter 1 occurs before awakening.
+- Main campaign must be completable without optional-content grinding.
+- Prototype values are not final balance.
+- One coherent feature/process per commit, exact HEAD and evidence.
+- Third-party code/assets require exact licence/version and isolated compatibility/security/performance checks.
+- Keep Windows, Android device, Android export and release verification separate.

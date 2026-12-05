@@ -658,3 +658,14 @@ Antigravity verified exact HEAD `fa83a992446df0946a68860e1e131cc5ecf73bfa` using
 - Runtime probe with +X and other non--Z directions: directional tells stay aligned with the locked move direction while the player moves during TELEGRAPH. Confirm no parent-follow drift or double rotation.
 - Repeat wall collision, lateral dodge, each attack's inside/outside hit zone, dodge protected-window, recovery punish, death cleanup and exactly-once defeat forwarding checks.
 - M6-002D remains OPEN until Antigravity reports exact tested HEAD and all results. Android device/export/release verification remains separate.
+
+
+---
+
+## Documentation consolidation — 2026-12-06
+
+- Consolidated canonical design navigation and current task/status summaries.
+- Added Game Design, Campaign Content, Systems Design and AI Tooling/Dependencies Bibles.
+- This documentation commit does not alter Godot source, scenes, resources, tests or project configuration.
+- No Godot import/editor/runtime/device/export test was run for this documentation-only change.
+- The active M6-002D verification target remains `17190a49fa6b9908b14e348d022f06f78de34dda`; Antigravity must pull the new documentation commit and verify the unchanged implementation at the recorded source ancestry/current branch HEAD.
