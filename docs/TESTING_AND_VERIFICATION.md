@@ -628,3 +628,21 @@ Antigravity verified exact HEAD `fa83a992446df0946a68860e1e131cc5ecf73bfa` using
 - Run headless import/editor check, focused enemy suite, all M1–M6-002B regressions, editor startup and Ashenbrook windowed smoke.
 - Runtime probe: Crawler telegraph/melee/once/recovery; Hound pursuit/lunge path visibility/committed movement/hit or dodge/recovery; death cleanup and exactly one stable defeat event forwarded through CampaignRuntime. Confirm the Hound can be dodged laterally and does not become a continuous collision trap.
 - No Godot verification is claimed by the source implementation commit.
+
+
+## M6-002D — Hollow Stag mini-boss verification handoff
+
+- Focused suite: `tests/m6_004_hollow_stag_tests.gd`.
+- New source: `scripts/enemies/hollow_stag.gd`, `scenes/enemies/hollow_stag.tscn`.
+- Run headless import/editor check:
+  - `godot --headless --path . --editor --quit`
+  - `godot --headless --path . --check-only --script scripts/enemies/hollow_stag.gd`
+  - `godot --headless --path . --check-only --script tests/m6_004_hollow_stag_tests.gd`
+  - `godot --headless --path . --script tests/m6_004_hollow_stag_tests.gd`
+- Run every existing M1–M6-002C automated suite listed in this document; include `tests/m6_003_ashenbrook_enemy_tests.gd`, both M6-002B suites, M6-002A, M5, M4, M3, M2 and M1.
+- Open `scenes/enemies/hollow_stag.tscn` in the editor and verify all four telegraph shapes are readable from the angled camera; no tell relies on colour alone.
+- Runtime probe: allow each move to run from telegraph through attack and recovery; confirm Antler Rush is stopped by solid collision, can be avoided by lateral movement/dodge, and cannot hit twice; confirm Ground Rend, Branch Sweep and Predator's Circle each hit only inside their shown zone; verify dodge protected-window behaviour and recovery punish windows.
+- Verify death hides all tells, disables attacks/collision and forwards `ashenbrook:hollow_stag:01` once through CampaignRuntime.
+- Checkpoint probe: spawn a Stag instance during an Ashenbrook encounter, die during an active telegraph/attack, allow the existing Ashenbrook checkpoint reload, and verify the transient boss instance is cleared and the player returns at `ashenbrook_entry` / `entry`. This is an integration probe, not a claim that the Stag is authored into the campaign route.
+- Report exact tested HEAD, Godot version, OS/GPU/renderer, suite counts, probe assertions, warnings/errors and working-tree cleanup. Android device/export and release/Gradle/AAB verification remain separate and must not be inferred.
+- No Godot verification is claimed by this source commit.

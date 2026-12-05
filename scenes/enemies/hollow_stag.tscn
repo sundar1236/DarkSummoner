@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/greybox_melee_enemy.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/enemies/hollow_stag.gd" id="2_stag"]
+
+[node name="HollowStag" instance=ExtResource("1_base")]
+script = ExtResource("2_stag")
+is_boss = true
+defeat_event_id = &"ashenbrook:hollow_stag:01"
+defeat_target_id = &"hollow_stag"
