@@ -307,3 +307,16 @@ M2-001 source implementation and desktop/device verification evidence are record
 - **Not included:** mission/NPC/interaction content, enemies, Hollow Stag, rewards/equipment, side mission, Forgotten Soul UI, occupation arena, final assets or tuning.
 - **Source commits:** `a4b2c283162b18ffc0a124b87be4dc05ecbe9fe7`, `1784692ea17faf198320f824c88b72ebfa795c46` (latest exact HEAD).
 - **Source status:** implemented and committed; Godot verification is pending Antigravity. No Godot import, static/editor/runtime, Android device/export or release verification is claimed.
+
+
+## M6-002A Ashenbrook scene/checkpoint and perimeter collision — CLOSED (2026-12-05)
+
+- Verified branch/HEAD: `development/godot-4.7.2-foundation` / `d4979c80a143a13cb801670b1eb148253aa141eb`.
+- Godot `4.7.2.stable.official.ed1daf0bf`, Windows Desktop, Vulkan 1.4.341 / Forward Mobile, NVIDIA GeForce RTX 3050 Laptop GPU.
+- Headless import, headless editor check, three static checks, editor startup and windowed Ashenbrook smoke all passed (exit 0).
+- All 13 automated suites passed: **450/450 assertions** (M6-002A 29/29 plus M1–M5 regression 421/421).
+- East-perimeter physics probe passed **12/12**; all sampled rays hit BoundaryEast at X=23.50m across the full route Z range -66m to +10m.
+- Zero parser/type/import/runtime warnings/errors. Test/probe/smoke saves cleaned. No source changes or commits during verification; 36 generated `.gd.uid` sidecars and pre-existing export/screenshot artifacts remain local/uncommitted. `project.godot` had an empty-diff LF→CRLF notice.
+- Classification: Static-checked, Editor-verified and Runtime-verified on Windows Desktop. Android device/export and release verification were not performed.
+- Evidence: `docs/M6_002A_PERIMETER_COLLISION_HANDOFF.md`.
+- M6-001's full vertical-slice specification remains draft pending user acceptance. M6-002B is the next planned unit, but authored side-story/dialogue/XP/equipment content remains blocked by the specification's open decisions.
