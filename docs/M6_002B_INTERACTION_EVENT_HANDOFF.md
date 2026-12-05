@@ -56,3 +56,10 @@ No Godot import, static, editor, runtime, Android-device or release verification
 - **Status:** source prepared and committed; Godot import/static/editor/runtime verification pending Antigravity. No Godot verification is claimed by ChatGPT.
 - **Required verification:** Godot 4.7.2 headless import; `--check-only` on all changed/new GDScript; focused `tests/m6_002b_interaction_tests.gd` and existing `tests/m6_002b_mission_event_tests.gd`; all M1–M6-002A regressions; editor startup; Ashenbrook windowed smoke; inspect touch interaction button placement in desktop preview and Android landscape safe area. Report exact HEAD, assertions, warnings/errors and working-tree state.
 - **Known limitation:** source-level review only until Antigravity runs Godot. The UI and interaction systems are reusable infrastructure; actual NPC placement/dialogue remains a later content task.
+
+
+### Increment 2 source-review correction
+
+- Post-commit source review found that the dynamically created touch INTERACT button was not laid out until the first viewport/safe-area change. The creation path now immediately reapplies the safe-area layout so the button is placed above the dodge control on initial launch.
+- Hardened `Interactable` validation so both its stable interaction ID and stable mission event ID are required before activation; expanded the focused test for both invalid cases.
+- This is a source-review correction only. Godot verification remains pending; do not infer runtime success from this change.

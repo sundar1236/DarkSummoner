@@ -273,6 +273,7 @@ func _create_interact_button() -> void:
 	_interact_button.pressed.connect(_trigger_interact)
 	_root.add_child(_interact_button)
 	_interact_button.visible = visible
+	_apply_safe_area_layout()
 
 
 func _trigger_interact() -> void:

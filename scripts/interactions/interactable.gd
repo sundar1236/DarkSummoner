@@ -15,7 +15,7 @@ func _ready() -> void:
 	add_to_group("interactables")
 
 func is_valid_interactable() -> bool:
-	return interaction_id != &"" and is_inside_tree()
+	return interaction_id != &"" and event_id != &"" and is_inside_tree()
 
 func activate() -> bool:
 	if not is_valid_interactable():

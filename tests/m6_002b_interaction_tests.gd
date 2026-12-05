@@ -27,9 +27,12 @@ func _run() -> void:
 	_check(interactable.is_valid_interactable(), "Stable interaction identity validates")
 	_check(interactable.activate(), "Valid interactable activates")
 	_check(activated[0] == 1, "Activation emits one explicit interaction signal")
+	interactable.event_id = &""
+	_check(not interactable.activate(), "Interactable without a stable event ID is rejected")
+	interactable.event_id = &"interaction:test_contact:01"
 	interactable.interaction_id = &""
-	_check(not interactable.activate(), "Interactable without stable identity is rejected")
-	_check(not interactable.is_valid_interactable(), "Invalid identity is not selectable")
+	_check(not interactable.activate(), "Interactable without stable interaction identity is rejected")
+	_check(not interactable.is_valid_interactable(), "Invalid interaction identity is not selectable")
 	interactable.queue_free()
 	adapter.queue_free()
 	await process_frame
