@@ -253,29 +253,22 @@ M2-001 source implementation and desktop/device verification evidence are record
 - Antigravity must verify this exact HEAD, including active mission resume and saved objective counts. No Godot verification is claimed yet.
 
 
-## M5-002 — Checkpoint death recovery and scene routing
 
-- **Source commit:** `5171572d5aa1cc86f25fdac3469d2d18fd8371ff` on `development/godot-4.7.2-foundation`.
-- Added `CampaignRuntime` as a persistent autoload that owns SaveManager, MissionManager and CheckpointManager across scene changes.
-- Added the authored M2 arena checkpoint marker `m2_arena_start/start`, initial campaign bootstrap, active-player component binding, death signal routing, checkpoint scene transition, spawn-transform application, full-health reset and transient dodge-state reset.
-- Death recovery does not reload the save or reset the active mission, so current in-memory objective progress is retained. Application restart still uses the latest committed autosave state.
-- Invalid existing save data blocks automatic new-campaign overwrite.
-- Added the M5-002 integration test for death recovery, full health, spawn placement and objective retention.
-- **Verification pending:** no Godot 4.7.2 import, static, editor, runtime or regression verification has been performed on this commit. M5 remains open until Antigravity verifies same-scene recovery and cross-scene routing. Android device and release verification are not claimed.
+## M5-002 — Checkpoint death recovery and scene routing — CLOSED
 
+- **Verified HEAD:** 6f6bce5e46686dce6c440204bdf67dac99d54a5d on development/godot-4.7.2-foundation.
+- Windows Desktop verification: headless import, 7/7 static checks, editor startup and windowed M2 smoke all passed (exit 0).
+- Twelve automated suites passed **421/421**; focused read-only runtime probe passed **44/44**.
+- Runtime acceptance includes same-scene and cross-scene lethal damage recovery, full health/checkpoint transform/dodge reset, active mission objective retention, XP and claim-ledger persistence, selected occupation, mastery points/unlocked nodes, pre-free snapshot timing, autosave suppression, and pending snapshot success/failure semantics.
+- Classification: Static-checked, Editor-verified and Runtime-verified on Windows Desktop.
+- Android device, Android export and release verification were not performed. Do not infer them from desktop success.
+- Verification produced no source changes or commits. Local generated UID sidecars and the empty-diff line-ending notice were not committed; disposable save files were cleaned.
 
-## M5-002 corrective source handoff — 2026-12-05
+## M6-001 — Ashenbrook Vertical Slice Specification and Readiness
 
-- Antigravity verification on `60474cefd25d424bd6b3976069afa89b16fee6df` failed the M5-002 integration suite because `SceneTree.scene_changed` emits no arguments while `CampaignRuntime._on_scene_changed` required one. Scene rebinding therefore did not run after scene transitions.
-- The integration test also dereferenced a null checkpoint marker and exited before its cleanup path. M5-001 passed 42/42 and M1–M4 regressions passed 353/353; these do not close M5-002.
-- Corrective source: zero-argument scene-change callback; SaveManager transfers progression, occupation and mastery state to replacement player components; M5-002 test now guards marker lookups, cleans save artifacts in its finalizer, and asserts replacement-player state preservation.
-- **Status:** Corrective source committed; exact-HEAD Godot verification pending. M5-002 remains OPEN. No Android device or release verification is claimed.
-
-- Test lifetime-safety review: cross-scene persistence expectations are captured before the outgoing scene is freed and compared as scalar values against the replacement player.
-
-
-## M5-002 corrective round 2 — pre-free player snapshot
-
-- Verification at `ea5b2c22283149549d2d23183025b76cb4d5c55a`: M5-002 23/26; the three failures were XP, selected occupation and mastery points on replacement player. The scene-change callback and checkpoint routing worked. M5-001 and M1–M4 regression suites passed 395/395 combined; editor and M2 smoke passed.
-- Root cause: outgoing player nodes are freed before `scene_changed`, so state cannot be exported during replacement-player configuration.
-- Source correction snapshots player-owned ledgers during `tree_exiting` and restores them onto the new player during binding. Exact-HEAD Godot retest pending. M5-002 remains OPEN.
+- **Status:** Active; documentation/design audit only.
+- **Base:** 6f6bce5e46686dce6c440204bdf67dac99d54a5.
+- **Goal:** inspect the current repository and produce an implementation-ready Ashenbrook vertical-slice specification before gameplay implementation.
+- **Deliverables:** repository inventory; player journey/environment boundary; main mission, side mission and Forgotten Soul discovery; Hollow Crawler/Gloom Hound encounters and Hollow Stag mini-boss; reward contract; separate three-occupation test arena; asset/licence list; persistence/recovery and regression test plan; unresolved decisions register; implementation sequence.
+- **Guardrails:** Chapter 1 precedes occupation selection; preserve campaign continuity; main-story viability without optional grinding; use approved values only; explicitly flag repository/design conflicts. No M6 gameplay code or Android/release verification in this task.
+- **M6-002 implementation must wait** for review and approval of the M6-001 specification.
