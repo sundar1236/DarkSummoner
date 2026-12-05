@@ -103,6 +103,9 @@ func _bind_current_scene() -> void:
 		if marker_node is CheckpointSpawnMarker:
 			var marker := marker_node as CheckpointSpawnMarker
 			_checkpoint_manager.register_spawn_marker(marker.checkpoint_id, marker.spawn_id, marker)
+	# Bind enemies that were already in the scene before CampaignRuntime finished binding.
+	for enemy_node in get_tree().get_nodes_in_group("enemies"):
+		_bind_enemy_defeat_events(enemy_node)
 	if not _health.died.is_connected(_on_player_died):
 		_health.died.connect(_on_player_died)
 	var interaction_controller := _player.get_node_or_null("InteractionController") as PlayerInteractionController
@@ -115,6 +118,21 @@ func _bind_current_scene() -> void:
 		return
 	if _recovery_in_progress or _checkpoint_manager.last_scene_path == scene.scene_file_path:
 		_apply_last_checkpoint()
+
+## SceneTree.node_added also catches enemies spawned after the current scene is bound.
+func _on_runtime_node_added(node: Node) -> void:
+	_bind_enemy_defeat_events(node)
+
+func _bind_enemy_defeat_events(node: Node) -> void:
+	if not node is EnemyController:
+		return
+	var enemy := node as EnemyController
+	if not enemy.defeat_event_committed.is_connected(_on_enemy_defeat_event_committed):
+		enemy.defeat_event_committed.connect(_on_enemy_defeat_event_committed)
+
+func _on_enemy_defeat_event_committed(event_id: StringName, objective_type: int, target_id: StringName) -> void:
+	if _mission_manager != null:
+		_mission_manager.record_objective_event_once(event_id, objective_type, target_id)
 
 func _on_player_interaction_committed(event_id: StringName, objective_type: int, target_id: StringName) -> void:
 	if _mission_manager != null:

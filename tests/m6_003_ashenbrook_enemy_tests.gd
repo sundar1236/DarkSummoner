@@ -56,7 +56,13 @@ func _run() -> void:
 	hound._timer = 0.01
 	hound._physics_process(0.02)
 	_check(hound.state == EnemyController.State.ATTACK, "Hound commits after wind-up")
-	hound._physics_process(0.4)
+	# CharacterBody3D.move_and_slide() uses the engine physics tick, not the
+	# arbitrary delta passed to a manual _physics_process() call. Let real ticks
+	# advance the committed lunge so this test measures actual movement.
+	for _physics_tick in range(60):
+		if hound.state == EnemyController.State.RECOVERY:
+			break
+		await physics_frame
 	_check(hound.state == EnemyController.State.RECOVERY, "Hound recovers after one lunge")
 	_check(hound_hits[0] == 1, "Hound attack resolution occurs once")
 	_check(health.current_health < health_before, "Hound lunge connects after closing distance")
