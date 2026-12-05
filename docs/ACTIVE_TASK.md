@@ -438,3 +438,20 @@ Antigravity verified exact HEAD 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7 on Godo
 - **Source commit:** `a4b2c283162b18ffc0a124b87be4dc05ecbe9fe7`; follow-up scene/test hardening commit recorded below. No Godot import, static, editor, runtime, device or release verification is claimed.
 
 - **Source hardening follow-up:** corrected scene resource load-step accounting and side-boundary collider dimensions; made the focused test reset the isolated campaign bootstrap so it does not depend on autoload/main-scene ordering.
+
+
+## M6-002A — Ashenbrook scene/checkpoint and perimeter collision — CLOSED (2026-12-05)
+
+- **Verified branch / exact HEAD:** `development/godot-4.7.2-foundation` / `d4979c80a143a13cb801670b1eb148253aa141eb`.
+- Source correction: `6888bbf541548e691a80dc75a8618d478a83a681`; regression assertions: `8bef97e7e83704a9cb5307c3184794713382d912`.
+- Godot `4.7.2.stable.official.ed1daf0bf`, Windows Desktop, Vulkan 1.4.341 / Forward Mobile, NVIDIA GeForce RTX 3050 Laptop GPU.
+- Headless import, headless editor check, three static checks, editor startup and windowed Ashenbrook smoke all PASS (exit 0).
+- Automated suites: 13/13 PASS, **450/450 assertions** (M6-002A 29; M1–M5 421).
+- East-perimeter physics probe: **12/12 PASS**; sampled raycasts confirmed BoundaryEast at X=23.50m from Z=-65.9m through +9.9m, covering the complete route boundary Z=-66m to +10m.
+- Zero parser/type/import/runtime warnings or errors. Save/test/probe artifacts cleaned. No source edits or commits during verification; 36 generated `.gd.uid` sidecars and pre-existing export/screenshot artifacts remain local/uncommitted. `project.godot` had an empty-diff LF→CRLF notice.
+- Classification: **Static-checked, Editor-verified and Runtime-verified on Windows Desktop**. Android device, Android export and release verification are not claimed.
+- Detailed evidence: [M6_002A_PERIMETER_COLLISION_HANDOFF.md](M6_002A_PERIMETER_COLLISION_HANDOFF.md).
+
+### Next task gate — M6-002B
+
+The next implementation unit in `M6_ASHENBROOK_VERTICAL_SLICE_SPEC.md` is M6-002B (reusable interaction, dialogue presentation and mission-event bridge). The M6-001 specification remains marked draft pending user acceptance. Its unresolved content decisions remain open, including Daren's exact side-story, the main-mission settlement speaker/dialogue, XP allocations, equipment identity/stats and inventory persistence. M6-002B may implement reusable infrastructure only after the user accepts the specification boundary; it must not invent or author those unresolved content decisions.
