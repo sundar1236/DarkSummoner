@@ -13,16 +13,19 @@ const ACTION_MOVE_RIGHT: StringName = &"move_right"
 const ACTION_MOVE_UP: StringName = &"move_up"
 const ACTION_MOVE_DOWN: StringName = &"move_down"
 const ACTION_DODGE: StringName = &"dodge"
+const ACTION_INTERACT: StringName = &"interact"
 
 @export_range(0.05, 0.5, 0.01) var gamepad_deadzone: float = 0.20
 
 var _touch_move_vector: Vector2 = Vector2.ZERO
 var _touch_active: bool = false
 var _touch_dodge_queued: bool = false
+var _touch_interact_queued: bool = false
 
 var _test_override_enabled: bool = false
 var _test_move_vector: Vector2 = Vector2.ZERO
 var _test_dodge_queued: bool = false
+var _test_interact_queued: bool = false
 
 var _active_source: String = SOURCE_NONE
 var _last_source: String = SOURCE_NONE
@@ -75,6 +78,10 @@ static func ensure_input_actions() -> void:
 	_ensure_action(ACTION_DODGE, [
 		_make_key_event(KEY_SPACE),
 		_make_joy_button_event(JOY_BUTTON_A),
+	], 0.2)
+	_ensure_action(ACTION_INTERACT, [
+		_make_key_event(KEY_E),
+		_make_joy_button_event(JOY_BUTTON_X),
 	], 0.2)
 
 
@@ -129,6 +136,30 @@ func consume_dodge_pressed() -> bool:
 	return false
 
 
+func consume_interact_pressed() -> bool:
+	if _test_interact_queued:
+		_test_interact_queued = false
+		_last_source = SOURCE_KEYBOARD
+		return true
+	if _touch_interact_queued:
+		_touch_interact_queued = false
+		_last_source = SOURCE_TOUCH
+		return true
+	if Input.is_action_just_pressed(ACTION_INTERACT):
+		_last_source = _last_hardware_source
+		return true
+	return false
+
+
+func trigger_touch_interact() -> void:
+	_touch_interact_queued = true
+	_last_source = SOURCE_TOUCH
+
+
+func trigger_test_interact() -> void:
+	_test_interact_queued = true
+
+
 func set_touch_move_vector(vec: Vector2, active: bool) -> void:
 	_touch_active = active
 	_touch_move_vector = _clamp_radial(vec) if active else Vector2.ZERO
@@ -171,6 +202,7 @@ func _is_movement_or_dodge_event(event: InputEvent) -> bool:
 		or event.is_action(ACTION_MOVE_UP)
 		or event.is_action(ACTION_MOVE_DOWN)
 		or event.is_action(ACTION_DODGE)
+		or event.is_action(ACTION_INTERACT)
 	)
 
 

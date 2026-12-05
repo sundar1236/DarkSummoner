@@ -332,3 +332,13 @@ M2-001 source implementation and desktop/device verification evidence are record
 - Classification: Static-checked, Editor-verified and Runtime-verified on Windows Desktop. Android device and release verification not performed.
 - Full M6-002B remains open for player proximity interaction, input, reusable dialogue presentation and mission-event runtime wiring.
 - Evidence: `docs/M6_002B_INTERACTION_EVENT_HANDOFF.md`.
+
+
+## M6-002B — Increment 2 source implementation (2026-12-05)
+
+- Added stable-ID `Interactable` nodes and a player interaction controller that selects the nearest target within tunable range/facing tolerance.
+- Added shared `interact` input action: keyboard E, gamepad X, and a safe-area-positioned touch INTERACT button all queue the same edge-triggered adapter action.
+- Added a reusable dialogue presenter with prompt, line-by-line progression and close behaviour. It accepts content but contains no authored story text.
+- Wired the reusable player scene and Ashenbrook scene; CampaignRuntime forwards committed interactions to the persistent idempotent MissionManager event API.
+- Added focused interaction input/component tests. No NPCs, mission resources, dialogue strings, XP or equipment values were invented.
+- **Source status:** implemented in source; Godot static/import/editor/runtime verification pending Antigravity. Android device and release verification not performed.

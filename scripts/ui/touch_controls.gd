@@ -20,6 +20,7 @@ extends CanvasLayer
 
 var _input_adapter: PlayerInputAdapter = null
 var _dodge_controller: DodgeController = null
+var _interact_button: Button
 
 var _force_visible_for_test: bool = false
 var _joystick_touch_index: int = -1
@@ -36,6 +37,7 @@ func _ready() -> void:
 	_check_cli_preview_flag()
 	_refresh_visibility()
 	_apply_safe_area_layout()
+	_create_interact_button()
 
 
 func _process(_delta: float) -> void:
@@ -112,6 +114,8 @@ func get_dodge_rect() -> Rect2:
 
 func _refresh_visibility() -> void:
 	visible = is_touch_platform_default() or _force_visible_for_test
+	if _interact_button != null:
+		_interact_button.visible = visible
 
 
 func _check_cli_preview_flag() -> void:
@@ -160,6 +164,9 @@ func _apply_safe_area_layout() -> void:
 		_joystick_center = _joystick_base.position + _joystick_base.size * 0.5
 		_center_knob()
 
+	if _interact_button != null:
+		_interact_button.scale = Vector2.ONE * ui_scale
+		_interact_button.position = Vector2(maxf(0.0, safe_size.x - 132.0 * ui_scale), maxf(0.0, safe_size.y - 244.0 * ui_scale))
 	var dodge_size: float = 112.0 * ui_scale
 	if _dodge_zone != null:
 		_dodge_zone.custom_minimum_size = Vector2(dodge_size, dodge_size)
@@ -250,6 +257,28 @@ func _center_knob() -> void:
 	if _joystick_base == null or _joystick_knob == null:
 		return
 	_joystick_knob.position = (_joystick_base.size - _joystick_knob.size) * 0.5
+
+
+func _create_interact_button() -> void:
+	_interact_button = Button.new()
+	_interact_button.name = "InteractButton"
+	_interact_button.text = "INTERACT"
+	_interact_button.custom_minimum_size = Vector2(116.0, 52.0)
+	_interact_button.size = _interact_button.custom_minimum_size
+	_interact_button.anchor_left = 0.0
+	_interact_button.anchor_top = 0.0
+	_interact_button.anchor_right = 0.0
+	_interact_button.anchor_bottom = 0.0
+	_interact_button.focus_mode = Control.FOCUS_NONE
+	_interact_button.pressed.connect(_trigger_interact)
+	_root.add_child(_interact_button)
+	_interact_button.visible = visible
+
+
+func _trigger_interact() -> void:
+	var adapter: PlayerInputAdapter = _get_adapter()
+	if adapter != null:
+		adapter.trigger_touch_interact()
 
 
 func _trigger_dodge() -> void:

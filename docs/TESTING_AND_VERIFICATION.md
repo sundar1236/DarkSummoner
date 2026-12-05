@@ -594,3 +594,13 @@ Antigravity verified exact HEAD `fa83a992446df0946a68860e1e131cc5ecf73bfa` using
 - **Warnings/errors:** zero parser, type, import or runtime warnings/errors.
 - **Cleanup / working tree:** all M6/M5 test/probe and smoke save files removed. No source edits or commits occurred during verification. `project.godot` showed an LF→CRLF status notice with empty diff. 36 generated `.gd.uid` sidecars plus pre-existing `export/`, `screenshot_test.png` and `.import` remain uncommitted local artifacts.
 - **Classification:** Static-checked, Editor-verified and Runtime-verified on Windows Desktop. Physical Android device, Android export and release/Gradle/AAB/store verification were not performed.
+
+
+## M6-002B Increment 2 — interaction/input/dialogue source handoff
+
+- Exact source HEAD: see latest commit recorded in the handoff message.
+- New focused suite: `tests/m6_002b_interaction_tests.gd`.
+- Required static checks: `scripts/interactions/interactable.gd`, `scripts/interactions/player_interaction_controller.gd`, `scripts/input/player_input_adapter.gd`, `scripts/ui/touch_controls.gd`, `scripts/ui/dialogue_presenter.gd`, `scripts/campaign/campaign_runtime.gd`, and the new focused test.
+- Run `godot --headless --path . --editor --quit`; run both M6-002B focused suites; run all M1–M6-002A regression suites; run the Ashenbrook windowed smoke test.
+- Inspect touch INTERACT button placement in `--touch-ui` preview and Android landscape safe area. Verify keyboard E, gamepad X, and touch each trigger exactly once; verify target range/facing selection; verify dialogue progression; verify stable event ID reaches MissionManager and duplicate event cannot double-count.
+- No Godot import, static, editor, runtime, Android device or release verification is claimed by this source change.

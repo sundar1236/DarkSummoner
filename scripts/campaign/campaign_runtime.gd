@@ -103,6 +103,9 @@ func _bind_current_scene() -> void:
 			_checkpoint_manager.register_spawn_marker(marker.checkpoint_id, marker.spawn_id, marker)
 	if not _health.died.is_connected(_on_player_died):
 		_health.died.connect(_on_player_died)
+	var interaction_controller := _player.get_node_or_null("InteractionController") as PlayerInteractionController
+	if interaction_controller != null and not interaction_controller.interaction_committed.is_connected(_on_player_interaction_committed):
+		interaction_controller.interaction_committed.connect(_on_player_interaction_committed)
 	if not _player.tree_exiting.is_connected(_on_player_tree_exiting):
 		_player.tree_exiting.connect(_on_player_tree_exiting)
 	if not _campaign_initialized:
@@ -110,6 +113,10 @@ func _bind_current_scene() -> void:
 		return
 	if _recovery_in_progress or _checkpoint_manager.last_scene_path == scene.scene_file_path:
 		_apply_last_checkpoint()
+
+func _on_player_interaction_committed(event_id: StringName, objective_type: int, target_id: StringName) -> void:
+	if _mission_manager != null:
+		_mission_manager.record_objective_event_once(event_id, objective_type, target_id)
 
 func _initial_checkpoint_for_scene(scene_path: String) -> StringName:
 	return ASHENBROOK_CHECKPOINT_ID if scene_path == ASHENBROOK_CHECKPOINT_SCENE else INITIAL_CHECKPOINT_ID

@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/player/dodge_controller.gd" id="2_dodge"]
@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/occupations/occupation_ability_runtime.gd" id="8_occupation_abilities"]
 [ext_resource type="Script" path="res://scripts/progression/character_progression.gd" id="9_progression"]
 [ext_resource type="Script" path="res://scripts/combat/ability_state_runtime.gd" id="10_state_runtime"]
+[ext_resource type="Script" path="res://scripts/interactions/player_interaction_controller.gd" id="11_interaction"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.4
@@ -80,3 +81,7 @@ script = ExtResource("9_progression")
 
 [node name="AbilityStateRuntime" type="Node" parent="."]
 script = ExtResource("10_state_runtime")
+
+[node name="InteractionController" type="Node" parent="."]
+script = ExtResource("11_interaction")
+input_adapter_path = NodePath("../../PlayerInputAdapter")

@@ -483,3 +483,17 @@ The next implementation unit in `M6_ASHENBROOK_VERTICAL_SLICE_SPEC.md` is M6-002
 - No source modifications or commits during verification. Local generated `.gd.uid` files and pre-existing export/screenshot artifacts remain untracked; `project.godot` has an empty-diff LF→CRLF status notice.
 - Classification: Increment 1 is Static-checked, Editor-verified and Runtime-verified on Windows Desktop. Android device verification and release verification were not performed.
 - Full M6-002B remains open for proximity interaction, touch/keyboard/gamepad input, reusable dialogue presentation and runtime event wiring.
+
+
+## M6-002B — Increment 2: proximity interaction, shared input and dialogue presentation
+
+- **Owner:** ChatGPT source implementation/tests/docs; Antigravity Godot verification.
+- **Branch:** `development/godot-4.7.2-foundation`.
+- **Base HEAD:** `721bd09018de1d05943eeafa1baa50d399409548`.
+- **Scope delivered:** reusable stable-ID `Interactable` component; player proximity/facing selector; keyboard/gamepad/touch interaction input; touch-screen INTERACT control; reusable dialogue/prompt presenter; Ashenbrook scene wiring; CampaignRuntime bridge to `MissionManager.record_objective_event_once`; focused interaction tests.
+- **Content boundary:** no NPC identities, dialogue strings, mission resources, XP, item stats or blocked side-story content were invented. Dialogue presentation accepts authored line arrays; current Ashenbrook scene intentionally has no authored interactable NPCs until content decisions are resolved.
+- **Changed files:** `scripts/interactions/interactable.gd`, `scripts/interactions/player_interaction_controller.gd`, `scripts/input/player_input_adapter.gd`, `scripts/ui/touch_controls.gd`, `scripts/ui/dialogue_presenter.gd`, `scenes/ui/dialogue_presenter.tscn`, `scenes/player/player.tscn`, `scenes/campaign/ashenbrook_slice.tscn`, `scripts/campaign/campaign_runtime.gd`, `tests/m6_002b_interaction_tests.gd`.
+- **Acceptance:** stable IDs required for activation; nearest target within tunable range and facing tolerance; E / gamepad X / touch share one edge-triggered action; dialogue can advance/close via shared input or presenter button; successful activation emits stable event metadata and CampaignRuntime submits it through the persistent idempotent mission-event API; no content or reward assumptions are added.
+- **Status:** source prepared and committed; Godot import/static/editor/runtime verification pending Antigravity. No Godot verification is claimed by ChatGPT.
+- **Required verification:** Godot 4.7.2 headless import; `--check-only` on all changed/new GDScript; focused `tests/m6_002b_interaction_tests.gd` and existing `tests/m6_002b_mission_event_tests.gd`; all M1–M6-002A regressions; editor startup; Ashenbrook windowed smoke; inspect touch interaction button placement in desktop preview and Android landscape safe area. Report exact HEAD, assertions, warnings/errors and working-tree state.
+- **Known limitation:** source-level review only until Antigravity runs Godot. The UI and interaction systems are reusable infrastructure; actual NPC placement/dialogue remains a later content task.
