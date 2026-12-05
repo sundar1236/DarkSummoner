@@ -148,8 +148,7 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="BoundaryEast"]
-shape = SubResource("BoundaryShape")
-rotation = Vector3(0, 1.5708, 0)
+shape = SubResource("SideBoundaryShape")
 
 [node name="WorkshopPlaceholder" type="StaticBody3D" parent="."]
 position = Vector3(-8, 2, 3)
