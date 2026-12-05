@@ -46,3 +46,8 @@ Run on the exact new pushed HEAD with Godot `4.7.2.stable.official.ed1daf0bf`:
 9. Report exact commands, exit codes, assertion totals, warnings/errors, working-tree status and exact HEAD.
 
 Do not mark M5-002 complete unless the dedicated integration test and required regressions pass. No Android device or release verification is claimed.
+
+
+### Test lifetime-safety correction
+
+- The replacement-player assertions snapshot expected XP, selected occupation ID and mastery points before the old scene is freed. Assertions compare against those scalar snapshots rather than dereferencing nodes from the destroyed scene.

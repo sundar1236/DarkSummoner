@@ -51,6 +51,10 @@ func _run() -> void:
 	_check(progression.claim_xp(&"m5_recovery_test_seed", 400), "Player progression fixture state is created")
 	_check(occupation.unlock_selection(), "Occupation selection fixture is unlocked")
 	_check(occupation.select_occupation(0), "Occupation fixture is selected")
+	var expected_xp := progression.total_xp
+	var expected_occupation_id := occupation.selected_occupation.occupation_id
+	var mastery := player.get_node("OccupationAbilityRuntime") as OccupationAbilityRuntime
+	var expected_mastery_points := mastery.get_available_skill_points()
 	player.global_position = marker.global_position + Vector3(6.0, 0.0, 4.0)
 	health.current_health = 0.0
 	health.is_dead = true
@@ -92,9 +96,9 @@ func _run() -> void:
 		var recovered_progression := recovered_player.get_node("CharacterProgression") as CharacterProgression
 		var recovered_occupation := recovered_player.get_node("OccupationController") as OccupationController
 		var recovered_mastery := recovered_player.get_node("OccupationAbilityRuntime") as OccupationAbilityRuntime
-		_check(recovered_progression.total_xp == progression.total_xp, "Cross-scene replacement preserves campaign XP")
-		_check(recovered_occupation.selected_occupation != null and recovered_occupation.selected_occupation.occupation_id == occupation.selected_occupation.occupation_id, "Cross-scene replacement preserves selected occupation")
-		_check(recovered_mastery.get_available_skill_points() == player.get_node("OccupationAbilityRuntime").get_available_skill_points(), "Cross-scene replacement preserves mastery points")
+		_check(recovered_progression.total_xp == expected_xp, "Cross-scene replacement preserves campaign XP")
+		_check(recovered_occupation.selected_occupation != null and recovered_occupation.selected_occupation.occupation_id == expected_occupation_id, "Cross-scene replacement preserves selected occupation")
+		_check(recovered_mastery.get_available_skill_points() == expected_mastery_points, "Cross-scene replacement preserves mastery points")
 	_check(runtime.get_mission_manager().get_objective_progress(&"m5_recovery_fixture", &"defeat_test_enemy") == objective_count, "Cross-scene death preserves active objective progress")
 	_finish()
 

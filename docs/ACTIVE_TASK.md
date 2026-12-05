@@ -364,3 +364,5 @@ Antigravity verified exact HEAD 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7 on Godo
 - **Required next step:** Antigravity must pull the new HEAD and rerun import, static checks, M5-002, M5-001, M1–M4 regressions, editor startup, windowed M2 smoke and focused same-/cross-scene runtime probes. Do not close M5-002 until all pass.
 - Previous verification evidence: M5-001 42/42 and M1–M4 regressions 353/353 passed on `60474cefd25d424bd6b3976069afa89b16fee6df`; M5-002 failed. The read-only lethal-damage probe passed 11/11 only after manually invoking the binding callback and is not acceptance evidence.
 - Android device and release verification remain unclaimed.
+
+- Test review follow-up: replacement-player persistence assertions compare scalar snapshots captured before the previous scene is freed; no old-scene node references are dereferenced after transition.

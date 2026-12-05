@@ -270,3 +270,5 @@ M2-001 source implementation and desktop/device verification evidence are record
 - The integration test also dereferenced a null checkpoint marker and exited before its cleanup path. M5-001 passed 42/42 and M1–M4 regressions passed 353/353; these do not close M5-002.
 - Corrective source: zero-argument scene-change callback; SaveManager transfers progression, occupation and mastery state to replacement player components; M5-002 test now guards marker lookups, cleans save artifacts in its finalizer, and asserts replacement-player state preservation.
 - **Status:** Corrective source committed; exact-HEAD Godot verification pending. M5-002 remains OPEN. No Android device or release verification is claimed.
+
+- Test lifetime-safety review: cross-scene persistence expectations are captured before the outgoing scene is freed and compared as scalar values against the replacement player.
