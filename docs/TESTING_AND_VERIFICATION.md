@@ -650,7 +650,7 @@ Antigravity verified exact HEAD `fa83a992446df0946a68860e1e131cc5ecf73bfa` using
 
 ## M6-002D corrective verification target
 
-- Corrective source commit: `bc1b02b8242abd769f604d3e90edb2a6099d172a` (plus focused-test synchronization follow-up in the next commit).
+- Corrective source commit: `bc1b02b8242abd769f604d3e90edb2a6099d172a` and focused-test synchronization follow-up `7dab0b319cea40e87f3de0c4d1e5dd201b70a9c3`.
 - Run headless import/editor check and `--check-only` for `scripts/enemies/hollow_stag.gd`, `scripts/campaign/campaign_runtime.gd`, `tests/m6_004_hollow_stag_tests.gd`, and `tests/m5_002_checkpoint_recovery_tests.gd`.
 - Run the focused M6-002D suite plus all 16 M1–M6-002C regression suites (17 suites total). The M5-002 suite now includes one additional same-scene transient cleanup assertion; expected M5-002 result is 27/27.
 - Confirm the three former area-hitbox assertions pass after the two-physics-frame synchronization.

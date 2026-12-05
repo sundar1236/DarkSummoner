@@ -57,5 +57,5 @@ Corrective changes:
 ## Corrective commit record
 
 - Main corrective source commit: `bc1b02b8242abd769f604d3e90edb2a6099d172a`.
-- A final focused-test synchronization follow-up adds the second physics-frame wait explicitly; see latest branch HEAD.
+- A final focused-test synchronization follow-up adds the second physics-frame wait explicitly; `7dab0b319cea40e87f3de0c4d1e5dd201b70a9c3`.
 - Verification remains pending Antigravity.

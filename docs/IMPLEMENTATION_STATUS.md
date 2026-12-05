@@ -385,5 +385,5 @@ Corrective source changes:
 
 - Fixes the focused suite's physics transform synchronization, non-axis-aligned tell orientation/parent drift, and same-scene checkpoint transient cleanup.
 - Added a same-scene transient cleanup assertion to M5-002 checkpoint recovery tests.
-- A small follow-up corrects the focused suite to await both required physics frames before its shape queries.
+- Focused-test synchronization follow-up: `7dab0b319cea40e87f3de0c4d1e5dd201b70a9c3`, which explicitly awaits both required physics frames before its shape queries.
 - Awaiting Antigravity verification; no Godot verification is claimed.
