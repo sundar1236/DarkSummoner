@@ -342,3 +342,5 @@ M2-001 source implementation and desktop/device verification evidence are record
 - Wired the reusable player scene and Ashenbrook scene; CampaignRuntime forwards committed interactions to the persistent idempotent MissionManager event API.
 - Added focused interaction input/component tests. No NPCs, mission resources, dialogue strings, XP or equipment values were invented.
 - **Source status:** implemented in source; Godot static/import/editor/runtime verification pending Antigravity. Android device and release verification not performed.
+
+- **Latest M6-002B Increment 2 source HEAD:** `b9d6fd33ac409dc13fb7d3a93e1b76114e85e00c` (implementation `e1b9915eccb02def7fef8fc3f27cd6b3bc82aa25` plus source-review correction). Antigravity verification remains pending.

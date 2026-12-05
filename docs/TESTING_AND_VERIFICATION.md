@@ -604,3 +604,5 @@ Antigravity verified exact HEAD `fa83a992446df0946a68860e1e131cc5ecf73bfa` using
 - Run `godot --headless --path . --editor --quit`; run both M6-002B focused suites; run all M1–M6-002A regression suites; run the Ashenbrook windowed smoke test.
 - Inspect touch INTERACT button placement in `--touch-ui` preview and Android landscape safe area. Verify keyboard E, gamepad X, and touch each trigger exactly once; verify target range/facing selection; verify dialogue progression; verify stable event ID reaches MissionManager and duplicate event cannot double-count.
 - No Godot import, static, editor, runtime, Android device or release verification is claimed by this source change.
+
+- **Exact branch HEAD to verify:** `b9d6fd33ac409dc13fb7d3a93e1b76114e85e00c` (Increment 2 implementation and correction commits: `e1b9915eccb02def7fef8fc3f27cd6b3bc82aa25`, `b9d6fd33ac409dc13fb7d3a93e1b76114e85e00c`).

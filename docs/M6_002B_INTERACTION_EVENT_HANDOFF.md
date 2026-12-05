@@ -63,3 +63,6 @@ No Godot import, static, editor, runtime, Android-device or release verification
 - Post-commit source review found that the dynamically created touch INTERACT button was not laid out until the first viewport/safe-area change. The creation path now immediately reapplies the safe-area layout so the button is placed above the dodge control on initial launch.
 - Hardened `Interactable` validation so both its stable interaction ID and stable mission event ID are required before activation; expanded the focused test for both invalid cases.
 - This is a source-review correction only. Godot verification remains pending; do not infer runtime success from this change.
+
+- **Exact branch HEAD for Antigravity verification:** `b9d6fd33ac409dc13fb7d3a93e1b76114e85e00c`.
+- **Implementation commits:** `e1b9915eccb02def7fef8fc3f27cd6b3bc82aa25` (complete Increment 2 source and tests); `b9d6fd33ac409dc13fb7d3a93e1b76114e85e00c` (touch initial layout and stable event-ID validation correction).

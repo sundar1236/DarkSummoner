@@ -497,3 +497,5 @@ The next implementation unit in `M6_ASHENBROOK_VERTICAL_SLICE_SPEC.md` is M6-002
 - **Status:** source prepared and committed; Godot import/static/editor/runtime verification pending Antigravity. No Godot verification is claimed by ChatGPT.
 - **Required verification:** Godot 4.7.2 headless import; `--check-only` on all changed/new GDScript; focused `tests/m6_002b_interaction_tests.gd` and existing `tests/m6_002b_mission_event_tests.gd`; all M1–M6-002A regressions; editor startup; Ashenbrook windowed smoke; inspect touch interaction button placement in desktop preview and Android landscape safe area. Report exact HEAD, assertions, warnings/errors and working-tree state.
 - **Known limitation:** source-level review only until Antigravity runs Godot. The UI and interaction systems are reusable infrastructure; actual NPC placement/dialogue remains a later content task.
+
+- **Latest exact source HEAD:** `b9d6fd33ac409dc13fb7d3a93e1b76114e85e00c` (main Increment 2 implementation: `e1b9915eccb02def7fef8fc3f27cd6b3bc82aa25`; touch-layout/stable-ID correction: `b9d6fd33ac409dc13fb7d3a93e1b76114e85e00c`).
