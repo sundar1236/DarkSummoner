@@ -2,7 +2,7 @@
 
 **Branch:** `development/godot-4.7.2-foundation`  
 **Base HEAD:** `1bdfaea0919698ab92df12c52d2e104cfcb58f2d`  
-**Status:** First bounded source increment implemented; Godot verification pending.
+**Status:** Increment 1 implemented and verified PASS on Windows Desktop at `0f9f214239ff25726bc464892f8aa4f062ffd276`.
 
 ## Delivered in this increment
 
@@ -29,3 +29,16 @@ Run with Godot 4.7.2:
 - Report exact HEAD, command output, assertion totals, warnings/errors and working-tree status.
 
 No Godot import, static, editor, runtime, Android-device or release verification is claimed by this source commit.
+
+
+## Increment 1 verification — PASS (Windows Desktop, 2026-12-05)
+
+- Verified branch/HEAD: `development/godot-4.7.2-foundation` / `0f9f214239ff25726bc464892f8aa4f062ffd276`.
+- Godot `4.7.2.stable.official.ed1daf0bf`; Windows Desktop; Vulkan 1.4.341 / Forward Mobile; NVIDIA GeForce RTX 3050 Laptop GPU.
+- Headless import, both M6-002B static checks, editor startup and all 14 automated suites passed (exit 0).
+- Automated total: **466 passed / 0 failed**. M6-002B focused suite: 16/16.
+- Legacy schema-v1 save compatibility and failed-autosave rollback probe: **12 passed / 0 failed**.
+- Zero parser, type, import or runtime warnings/errors.
+- No source modifications or commits during verification. Local generated `.gd.uid` files and pre-existing export/screenshot artifacts remain untracked; `project.godot` has an empty-diff LF→CRLF status notice.
+- Classification: Increment 1 is Static-checked, Editor-verified and Runtime-verified on Windows Desktop. Android device verification and release verification were not performed.
+- Full M6-002B remains open for proximity interaction, touch/keyboard/gamepad input, reusable dialogue presentation and runtime event wiring.

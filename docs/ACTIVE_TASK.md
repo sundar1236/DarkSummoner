@@ -462,7 +462,7 @@ The next implementation unit in `M6_ASHENBROOK_VERTICAL_SLICE_SPEC.md` is M6-002
 - **Owner:** ChatGPT — source implementation, review, tests, documentation and commits; Antigravity — Godot import/static/editor/runtime verification.
 - **Branch:** `development/godot-4.7.2-foundation`.
 - **Approved baseline:** User approved M6-001 as the implementation baseline on 2026-12-05. This authorises the bounded M6-002 sequence only; unresolved content decisions remain blocked.
-- **Status:** First bounded source increment committed; Godot verification pending.
+- **Status:** Increment 1 verified PASS on Windows Desktop; remaining interaction/UI increments are next.
 - **Base SHA:** `1bdfaea0919698ab92df12c52d2e104cfcb58f2d`.
 - **Delivered in first increment:** Stable mission-event ID deduplication, persistent event ledger in mission state, save-failure rollback, backward-compatible restoration for existing mission saves, and focused tests.
 - **Source commit:** `6b59a045834c7f98061907aa00482d26e27536ba`; repository-tree preservation correction: `7af6538d2d1be3873a84e370020ab852cb3c8bf8`.
@@ -470,3 +470,16 @@ The next implementation unit in `M6_ASHENBROOK_VERTICAL_SLICE_SPEC.md` is M6-002
 - **Explicitly blocked:** Daren's exact side-story title/objectives/dialogue; main-mission settlement speaker and final dialogue; XP allocations; guaranteed equipment identity/stats; inventory/equipment persistence contract; discovery title/XP; final Android minimum-tier hardware and performance budgets.
 - **Files in first increment:** `scripts/missions/mission_manager.gd`, `tests/m6_002b_mission_event_tests.gd`, `docs/M6_002B_INTERACTION_EVENT_HANDOFF.md`, `docs/ACTIVE_TASK.md`.
 - **Verification:** Antigravity must run Godot 4.7.2 import, static checks, focused M6-002B test, M1–M6-002A regression suites, editor startup and windowed Ashenbrook smoke. No Godot/device/release verification is claimed by ChatGPT.
+
+
+## Increment 1 verification — PASS (Windows Desktop, 2026-12-05)
+
+- Verified branch/HEAD: `development/godot-4.7.2-foundation` / `0f9f214239ff25726bc464892f8aa4f062ffd276`.
+- Godot `4.7.2.stable.official.ed1daf0bf`; Windows Desktop; Vulkan 1.4.341 / Forward Mobile; NVIDIA GeForce RTX 3050 Laptop GPU.
+- Headless import, both M6-002B static checks, editor startup and all 14 automated suites passed (exit 0).
+- Automated total: **466 passed / 0 failed**. M6-002B focused suite: 16/16.
+- Legacy schema-v1 save compatibility and failed-autosave rollback probe: **12 passed / 0 failed**.
+- Zero parser, type, import or runtime warnings/errors.
+- No source modifications or commits during verification. Local generated `.gd.uid` files and pre-existing export/screenshot artifacts remain untracked; `project.godot` has an empty-diff LF→CRLF status notice.
+- Classification: Increment 1 is Static-checked, Editor-verified and Runtime-verified on Windows Desktop. Android device verification and release verification were not performed.
+- Full M6-002B remains open for proximity interaction, touch/keyboard/gamepad input, reusable dialogue presentation and runtime event wiring.

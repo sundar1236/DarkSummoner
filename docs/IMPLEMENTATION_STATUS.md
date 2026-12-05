@@ -320,3 +320,15 @@ M2-001 source implementation and desktop/device verification evidence are record
 - Classification: Static-checked, Editor-verified and Runtime-verified on Windows Desktop. Android device/export and release verification were not performed.
 - Evidence: `docs/M6_002A_PERIMETER_COLLISION_HANDOFF.md`.
 - M6-001's full vertical-slice specification remains draft pending user acceptance. M6-002B is the next planned unit, but authored side-story/dialogue/XP/equipment content remains blocked by the specification's open decisions.
+
+
+## M6-002B Interaction and mission-event bridge — Increment 1 VERIFIED (2026-12-05)
+
+- Verified branch/HEAD: `development/godot-4.7.2-foundation` / `0f9f214239ff25726bc464892f8aa4f062ffd276`.
+- Godot 4.7.2 Windows Desktop; headless import, two static checks, editor startup and 14 automated suites passed.
+- **466/466 automated assertions passed**; M6-002B focused suite 16/16.
+- Legacy schema-v1 save compatibility and autosave-failure rollback probe: **12/12 passed**.
+- Zero parser/type/import/runtime warnings or errors.
+- Classification: Static-checked, Editor-verified and Runtime-verified on Windows Desktop. Android device and release verification not performed.
+- Full M6-002B remains open for player proximity interaction, input, reusable dialogue presentation and mission-event runtime wiring.
+- Evidence: `docs/M6_002B_INTERACTION_EVENT_HANDOFF.md`.
