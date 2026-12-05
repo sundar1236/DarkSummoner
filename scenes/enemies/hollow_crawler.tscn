@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/greybox_melee_enemy.tscn" id="1_base"]
+
+[sub_resource type="StandardMaterial3D" id="CrawlerMaterial"]
+albedo_color = Color(0.24, 0.34, 0.27, 1)
+roughness = 0.92
+
+[node name="HollowCrawler" instance=ExtResource("1_base")]
+detection_radius = 8.5
+attack_range = 1.8
+chase_speed = 2.7
+telegraph_duration = 0.9
+recovery_duration = 1.0
+attack_damage = 8.5
+attack_style = 0
+
+[node name="Body" parent="." index="1"]
+surface_material_override/0 = SubResource("CrawlerMaterial")

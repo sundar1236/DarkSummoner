@@ -1,0 +1,22 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/greybox_melee_enemy.tscn" id="1_base"]
+
+[sub_resource type="StandardMaterial3D" id="HoundMaterial"]
+albedo_color = Color(0.38, 0.3, 0.16, 1)
+roughness = 0.88
+
+[node name="GloomHound" instance=ExtResource("1_base")]
+detection_radius = 10.0
+attack_range = 1.8
+chase_speed = 4.1
+telegraph_duration = 0.7
+recovery_duration = 1.0
+attack_damage = 10.0
+attack_style = 1
+lunge_trigger_range = 4.8
+lunge_speed = 8.0
+lunge_duration = 0.32
+
+[node name="Body" parent="." index="1"]
+surface_material_override/0 = SubResource("HoundMaterial")

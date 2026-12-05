@@ -66,3 +66,16 @@ No Godot import, static, editor, runtime, Android-device or release verification
 
 - **Exact branch HEAD for Antigravity verification:** `b9d6fd33ac409dc13fb7d3a93e1b76114e85e00c`.
 - **Implementation commits:** `e1b9915eccb02def7fef8fc3f27cd6b3bc82aa25` (complete Increment 2 source and tests); `b9d6fd33ac409dc13fb7d3a93e1b76114e85e00c` (touch initial layout and stable event-ID validation correction).
+
+
+## M6-002B Increment 2 — VERIFIED PASS (Windows Desktop, 2026-12-05)
+
+- Verified branch/HEAD: development/godot-4.7.2-foundation / e5619ad9250e52afc211152a70cd1c97ed5efac5.
+- Environment: Godot 4.7.2.stable.official.ed1daf0bf; Windows Desktop; Vulkan 1.4.341 / Forward Mobile; NVIDIA GeForce RTX 3050 Laptop GPU.
+- Headless import, headless editor check, all 7 static checks, editor startup, desktop and --touch-ui Ashenbrook windowed smoke runs all PASS (exit 0).
+- Automated regression: 15/15 suites, 477 passed / 0 failed. Focused M6-002B interaction and mission-event suites: 11/11 and 16/16.
+- Landscape runtime probe: 17/17 PASS. Verified INTERACT placement at 1280x720 without overlap; keyboard E, gamepad X and touch each trigger once per press; dialogue advances and closes; stable mission events commit once and duplicate events remain idempotent.
+- Zero parser/type/import/runtime warnings or errors.
+- No source edits or commits during verification. project.godot had an empty-diff LF-to-CRLF notice; 41 generated .gd.uid sidecars and pre-existing export/screenshot artifacts remain local/untracked. Test/probe/smoke save files were cleaned.
+- Classification: Static-checked, Editor-verified and Runtime-verified on Windows Desktop. Android physical-device, Android export and release verification are not claimed.
+- Non-blocking polish notes: hardware Input.is_action_just_pressed is frame-wide (currently one interaction-controller consumer); prompt text displays [E] independent of active input device. Track for later UI polish; no increment reopening required.

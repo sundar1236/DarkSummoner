@@ -499,3 +499,26 @@ The next implementation unit in `M6_ASHENBROOK_VERTICAL_SLICE_SPEC.md` is M6-002
 - **Known limitation:** source-level review only until Antigravity runs Godot. The UI and interaction systems are reusable infrastructure; actual NPC placement/dialogue remains a later content task.
 
 - **Latest exact source HEAD:** `b9d6fd33ac409dc13fb7d3a93e1b76114e85e00c` (main Increment 2 implementation: `e1b9915eccb02def7fef8fc3f27cd6b3bc82aa25`; touch-layout/stable-ID correction: `b9d6fd33ac409dc13fb7d3a93e1b76114e85e00c`).
+
+
+## M6-002B Increment 2 — VERIFIED PASS (Windows Desktop, 2026-12-05)
+
+- Verified branch/HEAD: development/godot-4.7.2-foundation / e5619ad9250e52afc211152a70cd1c97ed5efac5.
+- Environment: Godot 4.7.2.stable.official.ed1daf0bf; Windows Desktop; Vulkan 1.4.341 / Forward Mobile; NVIDIA GeForce RTX 3050 Laptop GPU.
+- Headless import, headless editor check, all 7 static checks, editor startup, desktop and --touch-ui Ashenbrook windowed smoke runs all PASS (exit 0).
+- Automated regression: 15/15 suites, 477 passed / 0 failed. Focused M6-002B interaction and mission-event suites: 11/11 and 16/16.
+- Landscape runtime probe: 17/17 PASS. Verified INTERACT placement at 1280x720 without overlap; keyboard E, gamepad X and touch each trigger once per press; dialogue advances and closes; stable mission events commit once and duplicate events remain idempotent.
+- Zero parser/type/import/runtime warnings or errors.
+- No source edits or commits during verification. project.godot had an empty-diff LF-to-CRLF notice; 41 generated .gd.uid sidecars and pre-existing export/screenshot artifacts remain local/untracked. Test/probe/smoke save files were cleaned.
+- Classification: Static-checked, Editor-verified and Runtime-verified on Windows Desktop. Android physical-device, Android export and release verification are not claimed.
+- Non-blocking polish notes: hardware Input.is_action_just_pressed is frame-wide (currently one interaction-controller consumer); prompt text displays [E] independent of active input device. Track for later UI polish; no increment reopening required.
+
+
+## M6-002C — Hollow Crawler and Gloom Hound encounter variants
+
+- Owner: ChatGPT source/tests/docs; Antigravity Godot verification.
+- Base HEAD: e5619ad9250e52afc211152a70cd1c97ed5efac5.
+- Scope: EnemyController gains an opt-in committed-lunge attack style while preserving default melee behaviour; add distinct Hollow Crawler and Gloom Hound inherited greybox scenes; add directional Hound runway telegraph; add stable one-shot defeat-event signal and CampaignRuntime forwarding to MissionManager.
+- Balance boundary: scene values are provisional greybox test defaults only, not approved final Chapter 1 health/damage/speed/cooldown values. No reward, XP, drops, authored mission, or story content is added.
+- Acceptance: Crawler remains a single close-range melee attacker; Hound has faster pursuit and one committed telegraphed lunge; each attack resolves once; both recover; defeat disables the enemy and emits at most one stable DEFEAT_ENEMY event when authored IDs are present; CampaignRuntime forwards defeat events through persistent event deduplication.
+- Verification required: Godot 4.7.2 import, static checks on all changed/new GDScript, focused tests/m6_003_ashenbrook_enemy_tests.gd, all M1–M6-002B suites, editor startup, Ashenbrook smoke, and runtime probe for Hound lunge collision/dodge counterplay and stable defeat event. Report warnings/errors and working-tree cleanup.

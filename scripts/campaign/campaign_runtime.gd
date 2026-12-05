@@ -31,6 +31,8 @@ func _ready() -> void:
 	_checkpoint_manager = CheckpointManager.new()
 	_checkpoint_manager.name = "CheckpointManager"
 	add_child(_checkpoint_manager)
+	if not get_tree().node_added.is_connected(_on_runtime_node_added):
+		get_tree().node_added.connect(_on_runtime_node_added)
 	if not get_tree().scene_changed.is_connected(_on_scene_changed):
 		get_tree().scene_changed.connect(_on_scene_changed)
 	call_deferred("_on_scene_changed")

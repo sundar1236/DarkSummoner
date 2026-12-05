@@ -5,26 +5,37 @@ signal state_changed(previous_state: int, new_state: int)
 signal attack_telegraphed(target: Node3D)
 signal attack_resolved(hit: bool)
 signal enemy_died
+signal defeat_event_committed(event_id: StringName, objective_type: int, target_id: StringName)
 enum State { IDLE, CHASE, TELEGRAPH, ATTACK, RECOVERY, DEAD }
+enum AttackStyle { MELEE, LUNGE }
 @export_range(1.0, 20.0, 0.1) var detection_radius: float = 9.0
 @export_range(0.5, 4.0, 0.1) var attack_range: float = 1.8
 @export_range(0.5, 5.0, 0.1) var chase_speed: float = 3.2
 @export_range(0.1, 3.0, 0.05) var telegraph_duration: float = 0.75
 @export_range(0.1, 2.0, 0.05) var recovery_duration: float = 0.8
 @export_range(0.1, 100.0, 0.5) var attack_damage: float = 10.0
+@export var attack_style: AttackStyle = AttackStyle.MELEE
+@export_range(2.0, 8.0, 0.1) var lunge_trigger_range: float = 4.8
+@export_range(1.0, 20.0, 0.1) var lunge_speed: float = 8.0
+@export_range(0.1, 1.0, 0.01) var lunge_duration: float = 0.32
 @export var is_boss: bool = false
+@export var defeat_event_id: StringName = &""
+@export var defeat_target_id: StringName = &""
 var state: State = State.IDLE
 var target: Node3D
 var is_marked := false
 var _health: HealthComponent
 var _timer := 0.0
 var _attack_consumed := false
+var _defeat_event_emitted := false
+var _attack_direction := Vector3.ZERO
 var _root_remaining := 0.0
 var _slow_remaining := 0.0
 var _slow_multiplier := 1.0
 var _mark_remaining := 0.0
 var _outgoing_reduction_by_target: Dictionary = {}
 @onready var _telegraph: MeshInstance3D = get_node_or_null("Telegraph") as MeshInstance3D
+@onready var _lunge_telegraph: MeshInstance3D = get_node_or_null("LungePath") as MeshInstance3D
 func _ready() -> void:
 	add_to_group("enemies")
 	_health = get_node_or_null("HealthComponent") as HealthComponent
@@ -32,6 +43,8 @@ func _ready() -> void:
 		_health.died.connect(_on_died)
 	if _telegraph != null:
 		_telegraph.visible = false
+	if _lunge_telegraph != null:
+		_lunge_telegraph.visible = false
 func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
 		return
@@ -56,7 +69,8 @@ func _physics_process(delta: float) -> void:
 		return
 	match state:
 		State.IDLE, State.CHASE:
-			if distance <= attack_range:
+			var trigger_range := lunge_trigger_range if attack_style == AttackStyle.LUNGE else attack_range
+			if distance <= trigger_range:
 				_begin_telegraph()
 			else:
 				_transition(State.CHASE)
@@ -78,13 +92,32 @@ func _physics_process(delta: float) -> void:
 			_timer -= delta
 			if _timer <= 0.0:
 				_transition(State.ATTACK)
-				_resolve_attack_once()
-				_timer = 0.12
+				if attack_style == AttackStyle.LUNGE:
+					_attack_direction = target.global_position - global_position if is_instance_valid(target) else -global_transform.basis.z
+					_attack_direction.y = 0.0
+					_attack_direction = _attack_direction.normalized()
+					_timer = lunge_duration
+				else:
+					_resolve_attack_once()
+					_timer = 0.12
 		State.ATTACK:
-			_timer -= delta
-			if _timer <= 0.0:
-				_transition(State.RECOVERY)
-				_timer = recovery_duration
+			if attack_style == AttackStyle.LUNGE:
+				velocity.x = _attack_direction.x * lunge_speed
+				velocity.z = _attack_direction.z * lunge_speed
+				velocity.y -= 24.0 * delta
+				move_and_slide()
+				_timer -= delta
+				if _timer <= 0.0:
+					velocity.x = 0.0
+					velocity.z = 0.0
+					_resolve_attack_once()
+					_transition(State.RECOVERY)
+					_timer = recovery_duration
+			else:
+				_timer -= delta
+				if _timer <= 0.0:
+					_transition(State.RECOVERY)
+					_timer = recovery_duration
 		State.RECOVERY:
 			_timer -= delta
 			if _timer <= 0.0:
@@ -205,6 +238,9 @@ func _begin_telegraph() -> void:
 	_attack_consumed = false
 	if _telegraph != null:
 		_telegraph.visible = true
+	if _lunge_telegraph != null:
+		_lunge_telegraph.visible = attack_style == AttackStyle.LUNGE
+	_face_target()
 	attack_telegraphed.emit(target)
 func _resolve_attack_once() -> void:
 	if _attack_consumed:
@@ -212,6 +248,8 @@ func _resolve_attack_once() -> void:
 	_attack_consumed = true
 	if _telegraph != null:
 		_telegraph.visible = false
+	if _lunge_telegraph != null:
+		_lunge_telegraph.visible = false
 	var did_hit := false
 	if is_instance_valid(target) and _distance_to_target() <= attack_range + 0.25:
 		var hp := target.get_node_or_null("HealthComponent") as HealthComponent
@@ -250,9 +288,14 @@ func _on_died(_source: Node) -> void:
 	set_physics_process(false)
 	if _telegraph != null:
 		_telegraph.visible = false
+	if _lunge_telegraph != null:
+		_lunge_telegraph.visible = false
 	collision_layer = 0
 	collision_mask = 0
 	enemy_died.emit()
+	if not _defeat_event_emitted and defeat_event_id != &"" and defeat_target_id != &"":
+		_defeat_event_emitted = true
+		defeat_event_committed.emit(defeat_event_id, MissionObjectiveDefinition.ObjectiveType.DEFEAT_ENEMY, defeat_target_id)
 func get_state_name() -> String:
 	return State.keys()[state]
 func _distance_to(actor: Node3D) -> float:
