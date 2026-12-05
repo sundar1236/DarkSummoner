@@ -5,7 +5,8 @@
 - **Status:** OPEN — awaiting Antigravity verification of the latest corrective/documentation HEAD.
 - **Owner:** Antigravity for Godot verification; ChatGPT for review and any required corrective source work.
 - **Branch:** `development/godot-4.7.2-foundation`
-- **Exact HEAD to pull and verify:** `17190a49fa6b9908b14e348d022f06f78de34dda`
+- **Current branch HEAD to pull and verify:** `a28a53c372ab28ece3347e367158c25271c873e7`
+- **Implementation source ancestry / last source change:** `7dab0b319cea40e87f3de0c4d1e5dd201b70a9c3`; the later commits are documentation-only.
 - **Implementation scope:** Hollow Stag mini-boss source, telegraph orientation/locked direction, checkpoint transient cleanup and focused test physics synchronisation.
 - **Do not:** add the Stag to the production Ashenbrook route, change approved story/mission/reward/economy values, or claim Android/release verification.
 
@@ -14,6 +15,7 @@
 - `bc1b02b8242abd769f604d3e90edb2a6099d172a` — Stag transient cleanup on same-scene checkpoint recovery; non-axis-aligned telegraph orientation; locked direction during TELEGRAPH; regression tests.
 - `7dab0b319cea40e87f3de0c4d1e5dd201b70a9c3` — explicit second physics-frame wait before focused area-hitbox shape queries.
 - `17190a49fa6b9908b14e348d022f06f78de34dda` — verification target/documentation closeout.
+- `a28a53c372ab28ece3347e367158c25271c873e7` — documentation consolidation only; no Godot source or test changes.
 
 ### Required Antigravity verification
 

@@ -1,7 +1,8 @@
 # Implementation Status
 
 **Active branch:** `development/godot-4.7.2-foundation`  
-**Current HEAD at this documentation consolidation:** `17190a49fa6b9908b14e348d022f06f78de34dda`  
+**Current HEAD:** `a28a53c372ab28ece3347e367158c25271c873e7`  
+**Latest gameplay-source corrective commit:** `7dab0b319cea40e87f3de0c4d1e5dd201b70a9c3`  
 **Engine baseline:** Godot `4.7.2.stable.official.ed1daf0bf`
 
 ## Current milestone
@@ -11,7 +12,7 @@
 | M0 Foundation | Closed | Windows editor/runtime verification recorded in historical handoff |
 | M1 Player/camera/input | Closed | Windows static/editor/runtime; Android evidence is from later debug-build work, not a release claim |
 | M2 Combat/enemies | Closed for documented scope | Windows static/editor/runtime and reported Android debug APK device verification; release signing/store remains unverified |
-| M3 Occupation foundation/ability kits | Implemented; verification status varies by increment | Check exact source/verification evidence in ACTIVE_TASK history and TESTING_AND_VERIFICATION |
+| M3 Occupation foundation/ability kits | Implemented; verification status varies by increment | Check exact source/verification evidence in historical handoffs and TESTING_AND_VERIFICATION |
 | M4-001A Progression | Closed for documented scope | Windows desktop verification recorded |
 | M4-001B Baseline + 36-node mastery | Closed for documented scope | Windows desktop verification recorded; Android/release not claimed |
 | M5-001 Mission/save | Closed for documented scope | Windows desktop verification recorded |
@@ -29,7 +30,7 @@
 - Checkpoint recovery clears only explicitly marked transient nodes beneath the active scene, preserving player, mission state and authored geometry.
 - Focused area-hitbox tests wait two physics frames after body transform assignment.
 - Corrective source commits: `bc1b02b8242abd769f604d3e90edb2a6099d172a` and `7dab0b319cea40e87f3de0c4d1e5dd201b70a9c3`.
-- Latest exact verification target: `17190a49fa6b9908b14e348d022f06f78de34dda`.
+- Latest full branch verification target includes documentation-only commit `a28a53c372ab28ece3347e367158c25271c873e7`.
 
 ## Platform verification matrix
 
