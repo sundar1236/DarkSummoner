@@ -38,6 +38,15 @@ func _run() -> void:
 	_check(fixture.get_node_or_null("BoundarySouth/CollisionShape3D") is CollisionShape3D, "South boundary collision exists")
 	_check(fixture.get_node_or_null("BoundaryWest/CollisionShape3D") is CollisionShape3D, "West boundary collision exists")
 	_check(fixture.get_node_or_null("BoundaryEast/CollisionShape3D") is CollisionShape3D, "East boundary collision exists")
+	var west_boundary := fixture.get_node_or_null("BoundaryWest/CollisionShape3D") as CollisionShape3D
+	var east_boundary := fixture.get_node_or_null("BoundaryEast/CollisionShape3D") as CollisionShape3D
+	_check(west_boundary != null and west_boundary.shape is BoxShape3D, "West perimeter uses a box collision shape")
+	_check(east_boundary != null and east_boundary.shape is BoxShape3D, "East perimeter uses a box collision shape")
+	if west_boundary != null and east_boundary != null and west_boundary.shape is BoxShape3D and east_boundary.shape is BoxShape3D:
+		var west_size := (west_boundary.shape as BoxShape3D).size
+		var east_size := (east_boundary.shape as BoxShape3D).size
+		_check(west_size == Vector3(1, 2, 76) and east_size == west_size, "Both side boundaries cover the complete 76m route length")
+		_check(east_boundary.rotation.is_zero_approx(), "East side boundary uses the same unrotated axis-aligned collider as west")
 	_check(fixture.get_node_or_null("MainTrail") is MeshInstance3D, "Main trail visual links settlement and woodland route")
 	_check(fixture.get_node_or_null("SettlementPlaza") is MeshInstance3D, "Settlement plaza visual exists")
 	fixture.free()
