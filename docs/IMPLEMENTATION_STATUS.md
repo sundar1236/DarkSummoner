@@ -277,9 +277,9 @@ M2-001 source implementation and desktop/device verification evidence are record
 ## M6-001 — Ashenbrook vertical-slice specification audit (2026-12-05)
 
 - **Status:** Draft specification committed; user review/approval pending. No M6-002 implementation authorised.
-- **Specification:** [M6_ASHENBROOK_VERTICAL_SLICE_SPEC.md](M6_ASHENBROOK_VERTICAL_SLICE_SPEC.md), commit `1c8334ecf5dfff3c1f13b7d098265d8c16724ef0`.
+- **Specification:** [M6_ASHENBROOK_VERTICAL_SLICE_SPEC.md](M6_ASHENBROOK_VERTICAL_SLICE_SPEC.md), commit `1c8334ecf5dfff3c1f13b7d098265d8c16724ef0`; reconciled in `442a0e9bf0c3c98cff5eab6f824a8b7154f149ad`.
 - **Handoff:** `docs/ACTIVE_TASK.md`, updated in commit `48ce16fc9f4024f32fe5600ef301907b0ab10e60`.
 - Repository audit found reusable M1–M5 foundations for player movement/combat, health, occupations, progression, mission state, checkpoint recovery and autosave. No Ashenbrook environment, authored mission registry, interaction/dialogue/journal UI, dedicated Crawler/Hound/Stag content, or production inventory/equipment runtime was found in the active branch.
 - Integration risks: M2-only initial checkpoint; mission registry is empty; one active mission at a time; objective events lack stable event-ID deduplication; save validation depends on the registered mission definition set.
-- The specification follows the approved four-slot equipment design and leaves item identity/stats, XP allocation, mission title reconciliation, exact dialogue, Hollow Stag pattern details and Android performance targets open.
+- The specification follows the approved four-slot equipment design. It carries forward the 10–15 minute slice / 90–110 minute Chapter 1 duration targets, 30 FPS minimum / 60 FPS recommended Android target, and four-move Hollow Stag baseline (Antler Rush, Ground Rend, Branch Sweep, Predator’s Circle). Item identity/stats, XP allocation, mission title reconciliation, exact dialogue and minimum-tier Android device remain open.
 - No gameplay source, scene or asset changes. No Godot import, static/editor/runtime, Android device, export or release verification was performed for M6-001.
