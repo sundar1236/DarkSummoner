@@ -11,6 +11,7 @@ var _progression: CharacterProgression
 var _mastery: OccupationAbilityRuntime
 var _save_manager: SaveManager
 var _active_mission_id: StringName = &""
+var _consumed_event_ids: Dictionary = {}
 
 func configure(progression: CharacterProgression, save_manager: SaveManager = null) -> void:
 	_progression = progression
@@ -21,6 +22,7 @@ func register_missions(definitions: Array[MissionDefinition]) -> bool:
 	_definitions.clear()
 	_progress.clear()
 	_active_mission_id = &""
+	_consumed_event_ids.clear()
 	for definition in definitions:
 		if definition == null or not definition.is_valid() or _definitions.has(definition.mission_id):
 			_definitions.clear()
@@ -78,6 +80,30 @@ func record_objective_event(objective_type: int, target_id: StringName, amount: 
 		objective_progress_changed.emit(_active_mission_id, objective.objective_id, updated, objective.required_count)
 		changed += updated - current
 	return changed
+
+## Records a stable authored event once and persists its ID with mission progress.
+## If the save transaction fails, both the objective progress and event claim roll back.
+func record_objective_event_once(event_id: StringName, objective_type: int, target_id: StringName, amount: int = 1) -> int:
+	if event_id == &"" or _consumed_event_ids.has(event_id) or _active_mission_id == &"" or amount <= 0:
+		return 0
+	var mission_id := _active_mission_id
+	var progress_before: Dictionary = _progress[mission_id].duplicate(true)
+	var changed := record_objective_event(objective_type, target_id, amount)
+	if changed <= 0:
+		return 0
+	_consumed_event_ids[event_id] = true
+	if _save_manager != null and not _save_manager.save_campaign():
+		_progress[mission_id] = progress_before
+		_consumed_event_ids.erase(event_id)
+		var definition: MissionDefinition = _definitions[mission_id]
+		for objective in definition.objectives:
+			var restored := int(progress_before["objectives"].get(objective.objective_id, 0))
+			objective_progress_changed.emit(mission_id, objective.objective_id, restored, objective.required_count)
+		return 0
+	return changed
+
+func has_consumed_event(event_id: StringName) -> bool:
+	return _consumed_event_ids.has(event_id)
 
 func is_active_mission_ready_to_complete() -> bool:
 	if _active_mission_id == &"":
@@ -141,11 +167,24 @@ func export_campaign_state() -> Dictionary:
 		for objective_id in entry["objectives"]:
 			objectives[String(objective_id)] = int(entry["objectives"][objective_id])
 		missions[String(mission_id)] = {"state": int(entry["state"]), "objectives": objectives}
-	return {"active_mission_id": String(_active_mission_id), "missions": missions}
+	var event_ids: Array[String] = []
+	for event_id in _consumed_event_ids:
+		event_ids.append(String(event_id))
+	event_ids.sort()
+	return {"active_mission_id": String(_active_mission_id), "missions": missions, "consumed_event_ids": event_ids}
 
 func validate_campaign_state(data: Dictionary) -> bool:
 	if not data.has("missions") or not data["missions"] is Dictionary:
 		return false
+	var event_ids: Variant = data.get("consumed_event_ids", [])
+	if not event_ids is Array:
+		return false
+	var seen_events: Dictionary = {}
+	for raw_event_id in event_ids:
+		var event_id := String(raw_event_id)
+		if event_id.strip_edges().is_empty() or seen_events.has(event_id):
+			return false
+		seen_events[event_id] = true
 	var incoming: Dictionary = data["missions"]
 	if incoming.size() != _definitions.size():
 		return false
@@ -186,6 +225,9 @@ func restore_campaign_state(data: Dictionary) -> bool:
 		restored[mission_id] = {"state": int(saved["state"]), "objectives": objectives}
 	_progress = restored
 	_active_mission_id = StringName(data.get("active_mission_id", ""))
+	_consumed_event_ids.clear()
+	for raw_event_id in data.get("consumed_event_ids", []):
+		_consumed_event_ids[StringName(raw_event_id)] = true
 	return true
 
 func _new_progress(definition: MissionDefinition) -> Dictionary:
