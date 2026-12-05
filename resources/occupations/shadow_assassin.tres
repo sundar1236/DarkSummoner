@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="OccupationDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/occupations/occupation_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+occupation_id = 1
+display_name = "Shadow Assassin"
+mastery_branches = Array[StringName]([&"Shadow Movement", &"Lethal Precision", &"Veil Techniques"])
