@@ -18,7 +18,7 @@ enum StagMove { ANTLER_RUSH, GROUND_REND, BRANCH_SWEEP, PREDATORS_CIRCLE }
 @export_range(0.1, 2.0, 0.05) var antler_rush_duration := 0.48
 
 var stag_state: StagState = StagState.INTRO
-var current_move: StagMove = StagMove.ANTLER_RUSH
+var current_move: int = StagMove.ANTLER_RUSH
 var _stag_timer := 0.65
 var _move_index := 0
 var _move_direction := Vector3.FORWARD
@@ -60,6 +60,7 @@ func _physics_process(delta: float) -> void:
 			_set_stag_state(StagState.IDLE)
 		return
 	if target == null:
+		_hide_telegraphs()
 		if stag_state != StagState.IDLE:
 			_set_stag_state(StagState.IDLE)
 		velocity.x = move_toward(velocity.x, 0.0, stag_chase_speed * delta)
@@ -106,7 +107,7 @@ func _physics_process(delta: float) -> void:
 				_set_stag_state(StagState.IDLE)
 
 func _begin_next_move() -> void:
-	current_move = StagMove(_move_index % MOVE_NAMES.size())
+	current_move = _move_index % MOVE_NAMES.size()
 	_move_index += 1
 	_move_origin = global_position
 	_move_consumed = false
@@ -145,9 +146,10 @@ func _resolve_current_move() -> void:
 	match current_move:
 		StagMove.ANTLER_RUSH:
 			var rush_box := BoxShape3D.new()
-			rush_box.size = Vector3(2.2, 2.0, 7.0)
+			var travelled := Vector2(global_position.x - _move_origin.x, global_position.z - _move_origin.z).length()
+			rush_box.size = Vector3(2.2, 2.0, maxf(travelled + 1.0, 1.2))
 			shape = rush_box
-			shape_transform = _oriented_transform(_move_origin + _move_direction * 3.5, _move_direction)
+			shape_transform = _oriented_transform(_move_origin + _move_direction * (travelled * 0.5), _move_direction)
 		StagMove.GROUND_REND:
 			var rend_sphere := SphereShape3D.new()
 			rend_sphere.radius = 2.8
@@ -216,7 +218,7 @@ func _position_telegraph() -> void:
 	sweep.rotation.y = atan2(-_move_direction.x, -_move_direction.z)
 	circle.global_position = _move_origin + Vector3.UP * 0.06
 
-func _show_telegraph(move: StagMove) -> void:
+func _show_telegraph(move: int) -> void:
 	_hide_telegraphs()
 	_tell_nodes[move].visible = true
 

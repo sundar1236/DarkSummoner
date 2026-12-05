@@ -43,6 +43,7 @@ func _run() -> void:
 		_check(stag.stag_state == HollowStag.StagState.ATTACK, "Move enters ATTACK after telegraph")
 		match i:
 			0:
+				stag.global_position = stag._move_origin + stag._move_direction * 6.0
 				target.global_position = stag._move_origin + stag._move_direction * 3.5
 			1:
 				target.global_position = stag._move_origin + stag._move_direction * 1.6

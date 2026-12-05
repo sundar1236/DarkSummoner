@@ -21,7 +21,7 @@ The implementation follows the approved Hollow Stag contract in `docs/M6_ASHENBR
 - `scenes/enemies/hollow_stag.tscn`
 - `tests/m6_004_hollow_stag_tests.gd`
 
-The inherited scene reuses the shared enemy health component, collision body, defeat signal and CampaignRuntime forwarding. The controller creates four ground-plane telegraphs at runtime and cycles through the four approved moves in a fixed order. Antler Rush uses CharacterBody3D movement and `move_and_slide()`; the other moves use distinct box/sphere shape queries. Damage respects the existing dodge protected window and enemy outgoing-damage reduction cap.
+The inherited scene reuses the shared enemy health component, collision body, defeat signal and CampaignRuntime forwarding. The controller creates four ground-plane telegraphs at runtime and cycles through the four approved moves in a fixed order. Antler Rush uses CharacterBody3D movement and `move_and_slide()`; its damage corridor is bounded by the actual travelled distance, so a wall-blocked charge cannot apply damage beyond the blocked path. The other moves use distinct box/sphere shape queries. Losing the target cancels the tell rather than leaving a stale warning visible. Damage respects the existing dodge protected window and enemy outgoing-damage reduction cap.
 
 ## Provisional tuning only
 
