@@ -35,7 +35,7 @@ This is a **slice of Chapter 1**, not the complete Chapter 1 campaign. It must n
 
 ### Provisional session target
 
-A first playable pass of approximately **10–15 minutes** is a planning target, not an approved performance or content-duration requirement. Measure actual completion time during M6-003 and adjust only with review.
+The vertical-slice playthrough target is **10–15 minutes**. The full Chapter 1 production target is **90–110 minutes**. Measure actual completion time during M6-003; report the slice and full-chapter targets separately.
 
 ## 2. Canon and narrative constraints
 
@@ -189,7 +189,7 @@ All final health, damage, speed, cooldown, range and reward values remain **open
 - Narrative role: a territorial woodland victim corrupted/altered by the wider events. It is not the Chapter 1 major boss and must not be presented as an intelligent mastermind.
 - Encounter role: first authored multi-phase-feeling mini-boss test, but keep the initial implementation to a small, deterministic pattern set.
 - Approved prior direction: a territorial forest mini-boss with telegraphed charge attacks.
-- Proposed first-pass pattern: (A) a committed straight charge after a clear wind-up, ending at a collision-safe boundary or authored recovery distance; (B) a close-range antler sweep only if the charge alone proves insufficient to create a distinct close-range response. Pattern B is proposed, not locked.
+- First-pass pattern set from the existing encounter proposal: **Antler Rush**, **Ground Rend**, **Branch Sweep** and **Predator’s Circle**. Treat these as the intended four-move design baseline; exact sequencing, telegraph durations, damage, cooldowns, hitboxes and recovery windows remain prototype-tuning tasks. Each move must have a distinct readable tell and collision-safe counterplay. Do not implement them as unavoidable overlapping attacks.
 - State flow: INTRO/IDLE → TELEGRAPH → CHARGE/ATTACK → RECOVERY → REPOSITION/CHASE; death disables attacks and emits exactly one defeat event.
 - Player counterplay: observe the wind-up, move laterally or dodge, punish during recovery. Do not require a specific occupation ability.
 - Arena: bounded but not cramped; clear sightline to the Stag; no lethal environmental hazards in the first test.
@@ -294,7 +294,7 @@ Inventory below is based on source/document inspection at the M6-001 base revisi
 
 ### Performance readiness
 
-The minimum supported Android hardware and numerical frame/memory budgets are still open. M6-002 should add profiling counters and measure scene frame time, draw calls, visible lights/shadows, texture memory and load time on an agreed physical device. Do not publish arbitrary performance pass thresholds before the target device class is approved.
+Performance target: **30 FPS minimum, 60 FPS recommended** on the agreed minimum-tier Android hardware. The precise device class and measurable memory/load-time budgets remain open. M6-002 should add profiling counters and measure scene frame time, draw calls, visible lights/shadows, texture memory and load time on a physical device. Do not claim the target is met until the minimum-tier device is named and tested.
 
 ## 12. Save, checkpoint and reward integration
 
@@ -376,10 +376,10 @@ The following are intentionally unresolved. M6-002 must not guess them.
 | D5 | Allocate the Chapter 1 850 XP budget among missions/discovery and allocate the side mission from the 2,400 optional side-mission pool | Existing code needs concrete first-clear values |
 | D6 | Approve the guaranteed first Chapter 1 equipment item's slot, identity, rarity and base stats | Four slots are approved, but item catalogue/stats are open and no item runtime exists |
 | D7 | Approve minimal inventory/equipment persistence scope for the vertical slice | Required to make a guaranteed item a real usable reward |
-| D8 | Confirm Hollow Stag's final attack pattern set (charge-only first pass or charge plus sweep) and tuning after prototype playtest | Only telegraphed charge direction is previously established |
+| D8 | Confirm exact sequencing and numerical tuning of Antler Rush, Ground Rend, Branch Sweep and Predator’s Circle after prototype playtest | Four-move design baseline carried forward; exact mechanics/tuning remain open |
 | D9 | Confirm whether the Forgotten Soul discovery can be replayed in a journal and what the player sees after discovery | Requires UI/content decision |
-| D10 | Confirm minimum Android test device class and measurable performance budgets | Needed for meaningful mobile performance acceptance |
-| D11 | Confirm whether the provisional 10–15 minute target is desired | This duration was used as a planning target, not treated as a locked requirement |
+| D10 | Confirm minimum Android test device class and measurable memory/load-time budgets | Performance target is 30 FPS minimum / 60 FPS recommended; hardware-specific validation remains open |
+| D11 | No open decision: duration targets carried forward | Vertical slice 10–15 minutes; full Chapter 1 90–110 minutes |
 
 ### Known conflict / correction
 
@@ -398,6 +398,9 @@ The following are intentionally unresolved. M6-002 must not guess them.
 - [x] Defined a bounded Ashenbrook route, mission/discovery/encounter contracts, reward constraints and test-only occupation arena.
 - [x] Defined save/recovery dependencies, acceptance tests and implementation sequence.
 - [ ] User approval of mission/narrative/reward/open-decision items.
+- [x] Carried forward the established 10–15 minute slice target and 90–110 minute Chapter 1 target.
+- [x] Carried forward the 30 FPS minimum / 60 FPS recommended Android performance target; minimum-tier device remains to be named.
+- [x] Carried forward the four-move Hollow Stag design baseline; numerical tuning remains for prototype.
 - [ ] M6-001 accepted; M6-002 authorised.
 
 **M6-001 remains a design draft pending user review. No gameplay implementation is authorised by this document alone.**
