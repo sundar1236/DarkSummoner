@@ -354,23 +354,45 @@ Antigravity verified exact HEAD 982c331c7284c3cfb8938fb3b0ab2550e7c6b4e7 on Godo
 - Antigravity must verify this exact HEAD, including active mission resume and saved objective counts. No Godot verification is claimed yet.
 
 
-## M5-002 — Checkpoint death recovery and scene routing
 
-- **Status:** Corrective source committed; Antigravity verification required on the new exact HEAD. M5 remains OPEN.
-- **Previous verification target:** `60474cefd25d424bd6b3976069afa89b16fee6df`.
-- **Failure:** Godot `SceneTree.scene_changed` emits zero arguments, but the original callback expected one. The callback failed on every scene transition, preventing replacement-player binding and cross-scene recovery. The first M5-002 test also dereferenced a missing marker and hung before cleanup.
-- **Correction:** `CampaignRuntime._on_scene_changed()` now has a zero-argument signature. `SaveManager.configure()` transfers progression, occupation and mastery state to replacement player nodes while suppressing autosave during restoration. The integration test now uses null-safe marker lookup, always cleans disposable save files in `_finish()`, and asserts replacement-player campaign state.
-- **Test and handoff:** [M5_002_CHECKPOINT_RECOVERY_HANDOFF.md](M5_002_CHECKPOINT_RECOVERY_HANDOFF.md), `tests/m5_002_checkpoint_recovery_tests.gd`.
-- **Required next step:** Antigravity must pull the new HEAD and rerun import, static checks, M5-002, M5-001, M1–M4 regressions, editor startup, windowed M2 smoke and focused same-/cross-scene runtime probes. Do not close M5-002 until all pass.
-- Previous verification evidence: M5-001 42/42 and M1–M4 regressions 353/353 passed on `60474cefd25d424bd6b3976069afa89b16fee6df`; M5-002 failed. The read-only lethal-damage probe passed 11/11 only after manually invoking the binding callback and is not acceptance evidence.
-- Android device and release verification remain unclaimed.
+## M5-002 — Checkpoint death recovery and scene routing — CLOSED
 
-- Test review follow-up: replacement-player persistence assertions compare scalar snapshots captured before the previous scene is freed; no old-scene node references are dereferenced after transition.
+- **Status:** Complete for Windows Desktop verification.
+- **Verified branch / exact HEAD:** development/godot-4.7.2-foundation / 6f6bce5e46686dce6c440204bdf67dac99d54a5d.
+- **Corrective implementation:** capture player-owned campaign state from the outgoing player's tree_exiting signal, restore the snapshot onto the replacement player during scene binding, and clear the pending snapshot only after successful restoration.
+- **Antigravity verification:** Godot 4.7.2.stable.official.ed1daf0bf, Windows desktop, Vulkan Forward Mobile, NVIDIA GeForce RTX 3050 Laptop GPU.
+- **Import/static/editor:** headless import PASS (exit 0); seven GDScript static checks PASS (7/7, exit 0); editor startup PASS (exit 0); windowed M2 arena smoke PASS (exit 0).
+- **Automated tests:** all 12 suites PASS, **421 passed / 0 failed**. M5-002 26; M5-001 42; M1 51; M2 17; M3-001 31; M3-002 70; M4-001A 38; M4-001B 32; shared M4 combat rules 14; Soul Binder 36; Shadow Assassin 29; Shadow Mage 35.
+- **Focused runtime probe:** **44/44 PASS**. Confirmed pre-free snapshot timing, XP/claim ledger, occupation and mastery transfer, successful pending-snapshot clearing, failed-restore retention, no intermediate autosaves, same-scene and cross-scene lethal-damage recovery, full health, checkpoint placement, dodge reset and mission-objective retention.
+- **Warnings/errors:** no unintended parser, type or runtime warnings/errors. One expected push_error was emitted by the synthetic invalid-payload test to verify failed-restoration retention.
+- **Local verification artifacts:** generated .gd.uid sidecars, pre-existing local exports/screenshots and an empty-diff line-ending notice were reported; no source modifications or commits were made during verification. The smoke-generated campaign save was removed.
+- **Classification:** Static-checked, Editor-verified and Runtime-verified on Windows Desktop.
+- **Not verified:** Android device, Android export and release/Gradle/store readiness. These remain separate gates.
+- **Evidence:** M5-002 verification handoff and testing record.
 
+## M6-001 — Ashenbrook Vertical Slice Specification and Readiness
 
-## M5-002 corrective round 2 — pre-free player snapshot
-
-- Antigravity verification on `ea5b2c22283149549d2d23183025b76cb4d5c55a` passed import, seven static checks, M5-001 (42/42), M1–M4 regressions (353/353), editor startup and M2 smoke. M5-002 passed 23/26; only replacement-player XP, occupation and mastery state failed.
-- Confirmed cause: Godot frees the outgoing scene/player before `scene_changed` fires, so exporting old player nodes during `SaveManager.configure()` is invalid.
-- Corrective approach: capture progression, occupation and mastery state from the outgoing player's `tree_exiting` signal; restore the pending snapshot when the replacement player binds; clear it only after successful restoration.
-- **Status:** source correction committed; exact-HEAD verification required. M5 remains OPEN. Android/release verification not claimed.
+- **Owner:** ChatGPT — repository/source inspection, design specification and documentation; Antigravity — Godot inspection/probes only where editor/runtime evidence is required.
+- **Branch:** development/godot-4.7.2-foundation.
+- **Base SHA:** 6f6bce5e46686dce6c440204bdf67dac99d54a5d.
+- **Status:** Active — specification and readiness audit only. No M6 gameplay implementation is authorised by this task.
+- **Objective:** turn the roadmap's Ashenbrook vertical-slice outline into one complete, testable, implementation-ready contract grounded in the current repository and approved design decisions.
+- **Required scope:**
+  1. Audit current scenes, scripts, resources, mission/save/checkpoint systems, onboarding, equipment/progression and test fixtures. Record reusable systems and missing pieces.
+  2. Define the slice boundary, player entry point, connected explorable route, settlement interaction, return path and checkpoint/save/reload loop.
+  3. Specify one main mission, one side mission and one Forgotten Soul discovery, including prerequisites, objective steps, completion/failure conditions, dialogue beats and continuity checks.
+  4. Define Hollow Crawler and Gloom Hound combat roles, readable telegraphs, encounter placement and tuning inputs; define the Hollow Stag mini-boss encounter and its distinct mechanics without inventing unapproved final balance values.
+  5. Define one guaranteed reward package and its XP/equipment/material consequences using only approved progression/economy rules; identify any unresolved reward values explicitly.
+  6. Define the separate occupation test arena and test coverage for Soul Binder, Shadow Assassin and Shadow Mage without making occupation selection available during Chapter 1.
+  7. Specify environment/prop/NPC/enemy asset requirements, provenance/licence checks, performance budgets to be measured, and placeholder policy.
+  8. Map acceptance tests across mission flow, objective persistence, death recovery, checkpoint routing, save/reload, reward idempotency, combat, and all three occupation test paths.
+- **Dependencies / design constraints:** preserve the approved eight-chapter continuity and Chapter 1 Ashenbrook setting; Chapter 1 precedes occupation awakening/selection; main-story progression must not depend on optional grinding; reuse the verified M1–M5 foundations; no unapproved final damage, economy, Soul Legacy, identity, story or monetisation decisions.
+- **Explicit exclusions:** no gameplay source changes, new scenes, art imports, asset purchases, final audio/VFX, platform export work or balance changes during M6-001. No Android/release verification claim.
+- **Acceptance criteria:**
+  - Repository inventory identifies exact reusable files and gaps.
+  - A complete M6 vertical-slice specification exists with a clear player journey, mission/objective state model, dialogue/story beats, encounter designs, reward contract, asset list and implementation sequence.
+  - Every value is either linked to an approved decision, marked prototype-only, or listed as an open decision; no silent invention.
+  - All cross-system dependencies and contradictions are resolved or explicitly escalated before implementation.
+  - Each implementation task has bounded scope, file targets, automated tests, runtime probes and acceptance evidence.
+  - Documentation is internally consistent and committed as one coherent documentation change.
+- **Next task after acceptance:** M6-002 — implement the approved Ashenbrook vertical slice in small, independently verifiable coherent commits. Do not start M6-002 until M6-001 is reviewed and approved.
