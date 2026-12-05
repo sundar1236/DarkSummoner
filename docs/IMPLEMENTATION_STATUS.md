@@ -379,3 +379,11 @@ Corrective source changes:
 - M5-002 checkpoint suite includes an explicit transient cleanup assertion.
 
 **Status: OPEN pending Antigravity verification.** No Godot verification is claimed for the corrective change. Android device/export/release verification not performed.
+
+
+### M6-002D corrective source commit — `bc1b02b8242abd769f604d3e90edb2a6099d172a`
+
+- Fixes the focused suite's physics transform synchronization, non-axis-aligned tell orientation/parent drift, and same-scene checkpoint transient cleanup.
+- Added a same-scene transient cleanup assertion to M5-002 checkpoint recovery tests.
+- A small follow-up corrects the focused suite to await both required physics frames before its shape queries.
+- Awaiting Antigravity verification; no Godot verification is claimed.

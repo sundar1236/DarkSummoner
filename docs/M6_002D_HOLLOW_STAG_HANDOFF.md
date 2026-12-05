@@ -52,3 +52,10 @@ Corrective changes:
 3. Stag joins `checkpoint_transients`; CampaignRuntime clears only explicitly marked transient nodes beneath the active scene before applying a same-scene checkpoint. The M5-002 suite adds a cleanup assertion.
 
 **Status:** corrective source committed; verification pending Antigravity. Re-run all 17 suites and the natural-physics runtime/checkpoint probes. No Android/device/export/release verification is claimed.
+
+
+## Corrective commit record
+
+- Main corrective source commit: `bc1b02b8242abd769f604d3e90edb2a6099d172a`.
+- A final focused-test synchronization follow-up adds the second physics-frame wait explicitly; see latest branch HEAD.
+- Verification remains pending Antigravity.

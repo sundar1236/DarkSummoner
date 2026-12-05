@@ -53,6 +53,7 @@ func _run() -> void:
 			3:
 				target.global_position = stag._move_origin
 		await physics_frame
+		await physics_frame
 		var health_before := (target.get_node("HealthComponent") as HealthComponent).current_health
 		stag._resolve_current_move()
 		var health_after := (target.get_node("HealthComponent") as HealthComponent).current_health
